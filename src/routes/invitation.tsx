@@ -4,7 +4,7 @@ import { InvitationCard } from "@/components/InvitationCard";
 import { DEMO, decodeInvitation } from "@/lib/invitation";
 
 export const Route = createFileRoute("/invitation")({
-  validateSearch: (s: Record<string, unknown>): { d?: string; n?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { d?: string | undefined; n?: string | undefined } => ({
     d: typeof s["d"] === "string" ? s["d"] : undefined,
     n: typeof s["n"] === "string" ? s["n"] : undefined,
   }),
