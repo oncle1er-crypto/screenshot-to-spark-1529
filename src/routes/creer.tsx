@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { InvitationCard } from "@/components/InvitationCard";
-import { DEMO, EVENT_TYPES, THEMES, encodeInvitation, type Invitation, type ThemeId } from "@/lib/invitation";
+import { DEMO, EVENT_TYPES, PROVIDERS, THEMES, encodeInvitation, type Invitation, type ThemeId } from "@/lib/invitation";
 
 export const Route = createFileRoute("/creer")({
   validateSearch: (s: Record<string, unknown>): { theme?: ThemeId } => (typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}),
@@ -26,7 +26,8 @@ function Creer() {
   const [inv, setInv] = useState<Invitation>({ ...DEMO, theme: theme && THEMES.some((t) => t.id === theme) ? theme : DEMO.theme });
   const [guest, setGuest] = useState("");
   const [copied, setCopied] = useState(false);
-  const set = (k: keyof Invitation) => (e: { target: { value: string } }) => setInv({ ...inv, [k]: e.target.value });
+  const set = (k: "title" | "hosts" | "date" | "time" | "place" | "address" | "message" | "dress" | "giftNote") =>
+    (e: { target: { value: string } }) => setInv({ ...inv, [k]: e.target.value });
 
   const code = encodeInvitation(inv);
   const share = () => {
@@ -83,8 +84,46 @@ function Creer() {
             <label className="sm:col-span-2 text-sm">Dress code<input className={field} value={inv.dress} onChange={set("dress")} /></label>
           </section>
 
+          <section className="space-y-3">
+            <h2 className="text-xl">4. Programme de la journée</h2>
+            {inv.program.map((s, i) => (
+              <div key={i} className="flex gap-2">
+                <input type="time" className={`${field} w-32`} value={s.time}
+                  onChange={(e) => setInv({ ...inv, program: inv.program.map((x, j) => (j === i ? { ...x, time: e.target.value } : x)) })} />
+                <input className={field} value={s.label} placeholder="Étape (ex. Dîner)"
+                  onChange={(e) => setInv({ ...inv, program: inv.program.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
+                <button aria-label="Supprimer l'étape" className="px-2 text-muted-foreground"
+                  onClick={() => setInv({ ...inv, program: inv.program.filter((_, j) => j !== i) })}>✕</button>
+              </div>
+            ))}
+            <button className="rounded-full border px-4 py-1.5 text-sm"
+              onClick={() => setInv({ ...inv, program: [...inv.program, { time: "", label: "" }] })}>+ Ajouter une étape</button>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-xl">5. Enveloppe digitale</h2>
+            <label className="block text-sm">Message<textarea rows={2} className={field} value={inv.giftNote} onChange={set("giftNote")} /></label>
+            {inv.payments.map((p, i) => {
+              const upd = (k: keyof typeof p, v: string) =>
+                setInv({ ...inv, payments: inv.payments.map((x, j) => (j === i ? { ...x, [k]: v } : x)) });
+              return (
+                <div key={i} className="grid gap-2 rounded-md border bg-card p-3 sm:grid-cols-[150px_1fr_1fr_auto]">
+                  <select className={field} value={p.provider} onChange={(e) => upd("provider", e.target.value)}>
+                    {PROVIDERS.map((x) => <option key={x}>{x}</option>)}
+                  </select>
+                  <input className={field} value={p.number} placeholder="Numéro ou RIB" onChange={(e) => upd("number", e.target.value)} />
+                  <input className={field} value={p.holder} placeholder="Titulaire" onChange={(e) => upd("holder", e.target.value)} />
+                  <button aria-label="Supprimer" className="px-2 text-muted-foreground"
+                    onClick={() => setInv({ ...inv, payments: inv.payments.filter((_, j) => j !== i) })}>✕</button>
+                </div>
+              );
+            })}
+            <button className="rounded-full border px-4 py-1.5 text-sm"
+              onClick={() => setInv({ ...inv, payments: [...inv.payments, { provider: "Wave", number: "", holder: "" }] })}>+ Ajouter un moyen</button>
+          </section>
+
           <section className="rounded-md border bg-card p-5">
-            <h2 className="mb-3 text-xl">4. Partager</h2>
+            <h2 className="mb-3 text-xl">6. Partager</h2>
             <label className="text-sm">Nom de l'invité (facultatif, affiché sur l'enveloppe)
               <input className={field} value={guest} onChange={(e) => setGuest(e.target.value)} placeholder="M. et Mme Traoré" />
             </label>
