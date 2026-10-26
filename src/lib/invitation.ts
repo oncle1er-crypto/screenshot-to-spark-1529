@@ -13,6 +13,11 @@ export const EVENT_TYPES = [
   "Mariage", "Anniversaire", "Baptême", "Dot", "Conférence", "Gala", "Événement professionnel", "Autre événement",
 ];
 
+export type ProgramStep = { time: string; label: string };
+export type PaymentMethod = { provider: string; number: string; holder: string };
+
+export const PROVIDERS = ["Wave", "Orange Money", "MTN MoMo", "Moov Money", "Virement bancaire"];
+
 export type Invitation = {
   type: string;
   title: string;
@@ -24,6 +29,9 @@ export type Invitation = {
   message: string;
   dress: string;
   theme: ThemeId;
+  program: ProgramStep[];
+  payments: PaymentMethod[];
+  giftNote: string;
 };
 
 export const DEMO: Invitation = {
@@ -37,6 +45,17 @@ export const DEMO: Invitation = {
   message: "Ont la joie de vous convier à la célébration de leur union.",
   dress: "Tenue de soirée — touches dorées",
   theme: "royal",
+  program: [
+    { time: "14:00", label: "Cérémonie civile" },
+    { time: "16:00", label: "Bénédiction nuptiale" },
+    { time: "18:30", label: "Cocktail & vin d'honneur" },
+    { time: "20:00", label: "Dîner & soirée dansante" },
+  ],
+  payments: [
+    { provider: "Wave", number: "+225 07 00 00 00 00", holder: "Awa Koné" },
+    { provider: "Orange Money", number: "+225 07 00 00 00 01", holder: "Kouadio N'Guessan" },
+  ],
+  giftNote: "Votre présence est notre plus beau cadeau. Pour ceux qui le souhaitent, une enveloppe digitale est disponible.",
 };
 
 export function encodeInvitation(inv: Invitation): string {
