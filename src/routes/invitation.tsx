@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { InvitationCard } from "@/components/InvitationCard";
+import { ActionsBlock, CountdownBlock, GiftBlock, ProgramBlock } from "@/components/InvitationExtras";
 import { DEMO, decodeInvitation } from "@/lib/invitation";
 
 export const Route = createFileRoute("/invitation")({
@@ -59,14 +60,14 @@ function InvitationPage() {
             </button>
           </div>
         ) : (
-          <div className="w-full max-w-md animate-reveal space-y-6 text-center">
+          <div className="w-full max-w-md animate-reveal space-y-8 text-center">
             {n && <p className="font-display text-xl italic">Cher(e) {n},</p>}
             <InvitationCard inv={inv} />
             {inv.dress && <p className="text-sm"><span className="inv-accent">Dress code · </span>{inv.dress}</p>}
-            <a className="inv-border inline-block rounded-full border px-6 py-2.5 text-sm"
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${inv.place} ${inv.address}`)}`} target="_blank" rel="noreferrer">
-              Voir l'itinéraire
-            </a>
+            <CountdownBlock inv={inv} />
+            <ProgramBlock inv={inv} />
+            <ActionsBlock inv={inv} />
+            <GiftBlock inv={inv} />
             <p className="pt-6 text-xs opacity-60">
               Créé avec <Link to="/" className="underline">ECF Invitations IA</Link>
             </p>
