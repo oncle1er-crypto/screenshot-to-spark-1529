@@ -5,7 +5,7 @@ import { InvitationCard } from "@/components/InvitationCard";
 import { DEMO, EVENT_TYPES, THEMES, encodeInvitation, type Invitation, type ThemeId } from "@/lib/invitation";
 
 export const Route = createFileRoute("/creer")({
-  validateSearch: (s: Record<string, unknown>) => ({ theme: (s.theme as ThemeId | undefined) ?? undefined }),
+  validateSearch: (s: Record<string, unknown>): { theme?: ThemeId } => (typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}),
   head: () => ({
     meta: [
       { title: "Créer une invitation — ECF Invitations IA" },
