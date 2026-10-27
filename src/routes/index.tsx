@@ -67,7 +67,7 @@ function Index() {
             </Link>
           </div>
           <div className="mt-12 flex gap-9 text-xs tracking-wide text-muted-foreground">
-            <span><b className="block font-display text-2xl font-medium text-foreground">6</b>univers graphiques</span>
+            <span><b className="block font-display text-2xl font-medium text-foreground">7</b>univers graphiques</span>
             <span><b className="block font-display text-2xl font-medium text-foreground">2 min</b>pour créer</span>
             <span><b className="block font-display text-2xl font-medium text-foreground">∞</b>partages WhatsApp</span>
           </div>
@@ -97,7 +97,7 @@ function Index() {
 
       <section id="modeles" className="border-t py-20">
         <div className="mx-auto max-w-6xl px-5">
-          <h2 className="text-4xl md:text-5xl">Six univers, mille émotions</h2>
+          <h2 className="text-4xl md:text-5xl">Sept univers, mille émotions</h2>
           <p className="mt-3 text-muted-foreground">Touchez un modèle pour le personnaliser. Chaque univers possède ses ornements, ses textures et sa typographie.</p>
           <div className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-3">
             {THEMES.map((t) => {
@@ -113,7 +113,7 @@ function Index() {
                     )}
                     <div className="inv inv-border absolute inset-3.5 flex flex-col items-center justify-center rounded-xl border bg-transparent text-center">
                       <p className="inv-accent text-[0.55rem] uppercase tracking-[0.45em]">{t.id === "corporate" ? "Gala" : "Mariage"}</p>
-                      <p className={premium ? "mt-2 font-script text-4xl leading-tight" : "mt-2 font-display text-2xl italic"}>Awa &amp; Kouadio</p>
+                      <p className={premium ? (t.id === "jardin" ? "mt-2 font-lora text-3xl leading-tight" : "mt-2 font-script text-4xl leading-tight") : "mt-2 font-display text-2xl italic"}>Awa &amp; Kouadio</p>
                       <p className="mt-2 font-display text-xs tracking-[0.2em]">14 · 02 · 2027</p>
                     </div>
                     <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-foreground/55 px-4 py-3 text-background backdrop-blur-sm">
