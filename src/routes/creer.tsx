@@ -28,6 +28,7 @@ function Creer() {
   const [inv, setInv] = useState<Invitation>({ ...DEMO, theme: theme && THEMES.some((t) => t.id === theme) ? theme : DEMO.theme });
   const [guest, setGuest] = useState("");
   const [copied, setCopied] = useState(false);
+  const [preview, setPreview] = useState(false);
   const set = (k: "title" | "hosts" | "date" | "time" | "place" | "address" | "message" | "dress" | "giftNote" | "welcome" | "families" | "receptionPlace" | "receptionAddress" | "rsvpDeadline" | "tz") =>
     (e: { target: { value: string } }) => setInv({ ...inv, [k]: e.target.value });
 
@@ -238,10 +239,30 @@ function Creer() {
           </section>
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
           <InvitationCard inv={inv} />
         </aside>
       </div>
+      <div className="h-20 lg:hidden" aria-hidden />
+      <button
+        type="button"
+        onClick={() => setPreview(true)}
+        className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-lg transition active:scale-95 lg:hidden"
+      >
+        Voir l'aperçu
+      </button>
+      {preview && (
+        <div role="dialog" aria-modal="true" aria-label="Aperçu de l'invitation"
+          className="fixed inset-0 z-50 overflow-y-auto bg-background/95 p-5 backdrop-blur lg:hidden">
+          <div className="mx-auto max-w-sm">
+            <button type="button" onClick={() => setPreview(false)}
+              className="mb-4 ml-auto block rounded-full border bg-card px-4 py-2 text-sm">
+              Fermer ✕
+            </button>
+            <InvitationCard inv={inv} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
