@@ -20,9 +20,9 @@ export function eventStart(inv: Pick<Invitation, "date" | "time" | "tz">): Date 
   if (isNaN(local.getTime())) return null;
   if (!inv.tz) return local;
   try {
-    const [y, m, d] = inv.date.split("-").map(Number);
-    const [hh, mm] = (inv.time || "00:00").split(":").map(Number);
-    const guess = new Date(Date.UTC(y, (m || 1) - 1, d || 1, hh || 0, mm || 0));
+    const [y = 0, m = 1, d = 1] = inv.date.split("-").map(Number);
+    const [hh = 0, mm = 0] = (inv.time || "00:00").split(":").map(Number);
+    const guess = new Date(Date.UTC(y, m - 1, d, hh, mm));
     return new Date(guess.getTime() - tzOffsetMinutes(inv.tz, guess) * 60000);
   } catch {
     return local;
