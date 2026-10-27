@@ -83,7 +83,7 @@ function JardinNames({ title, className = "" }: { title: string; className?: str
 function JardinEntry({
   inv, n, stage, onOpen,
 }: {
-  inv: Invitation; n?: string; stage: "closed" | "opening"; onOpen: (withMusic: boolean) => void;
+  inv: Invitation; n: string | undefined; stage: "closed" | "opening"; onOpen: (withMusic: boolean) => void;
 }) {
   const hasMusic = !!(inv.music?.enabled && inv.music.url.trim());
   const [withMusic, setWithMusic] = useState(hasMusic);
@@ -144,7 +144,7 @@ function JardinPanel({ children }: { children: React.ReactNode }) {
   );
 }
 
-function JardinOpen({ inv, n }: { inv: Invitation; n?: string }) {
+function JardinOpen({ inv, n }: { inv: Invitation; n: string | undefined }) {
   const [a, b] = splitNames(inv.title);
   const art = THEME_ART.jardin;
   return (
