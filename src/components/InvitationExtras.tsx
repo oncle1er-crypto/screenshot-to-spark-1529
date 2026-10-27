@@ -4,9 +4,9 @@ import { countdown, eventStart, googleCalendarUrl, icsContent, whatsappUrl } fro
 
 const btn = "inv-border inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm transition hover:opacity-80";
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children, bare = false }: { title: string; children: React.ReactNode; bare?: boolean }) {
   return (
-    <section className="inv-border space-y-4 border-t pt-8">
+    <section className={bare ? "space-y-4" : "inv-border space-y-4 border-t pt-8"}>
       <p className="inv-accent text-[0.65rem] uppercase tracking-[0.35em]">{title}</p>
       {children}
     </section>
