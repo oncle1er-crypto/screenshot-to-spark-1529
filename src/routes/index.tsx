@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/SiteHeader";
-import { InvitationCard } from "@/components/InvitationCard";
 import { DEMO, THEMES, encodeInvitation } from "@/lib/invitation";
-import { CINEMATIC_COVER, THEME_ART } from "@/lib/theme-assets";
+import { THEME_ART } from "@/lib/theme-assets";
 
 export const Route = createFileRoute("/")({
   head: () => ({

@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { InvitationCard } from "@/components/InvitationCard";
 import { ActionsBlock, CountdownBlock, GiftBlock, ProgramBlock } from "@/components/InvitationExtras";
-import { DEMO, decodeInvitation } from "@/lib/invitation";
+import { DEMO, decodeInvitation, formatDate, isPremiumTheme, type Invitation } from "@/lib/invitation";
+import { CINEMATIC_COVER, THEME_ART } from "@/lib/theme-assets";
 
 export const Route = createFileRoute("/invitation")({
   validateSearch: (s: Record<string, unknown>): { d?: string | undefined; n?: string | undefined } => ({
@@ -22,9 +23,62 @@ export const Route = createFileRoute("/invitation")({
   component: InvitationPage,
 });
 
+function Reveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={`reveal ${visible ? "is-visible" : ""} ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+function initials(title: string): string {
+  const parts = title.split(/&| et /i).map((s) => s.trim()[0]).filter(Boolean);
+  return parts.length ? parts.join("·").toUpperCase() : "✦";
+}
+
+function PremiumCover({ inv }: { inv: Invitation }) {
+  const isWedding = inv.type.toLowerCase().includes("mariage");
+  const cover = isWedding ? CINEMATIC_COVER : THEME_ART[inv.theme];
+  return (
+    <section className="relative flex min-h-[100svh] w-full flex-col items-center justify-end pb-16 text-center">
+      {cover && <img src={cover} alt="" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />}
+      <div className="cover-veil absolute inset-0" />
+      <div className="cover-fg relative space-y-4 px-6">
+        <p className="text-[0.65rem] uppercase tracking-[0.5em] text-accent">{inv.hosts}</p>
+        <h1 className="font-script text-6xl leading-tight sm:text-7xl">{inv.title || "Votre titre"}</h1>
+        <p className="font-display text-base tracking-[0.25em] uppercase">
+          {formatDate(inv.date)} {inv.place && `· ${inv.place}`}
+        </p>
+        <p className="pt-8 text-[0.6rem] uppercase tracking-[0.4em] opacity-75">
+          Découvrir
+          <span className="mx-auto mt-3 block h-11 w-px bg-gradient-to-b from-accent to-transparent" />
+        </p>
+      </div>
+    </section>
+  );
+}
+
 function InvitationPage() {
   const { d, n } = Route.useSearch();
   const inv = (d && decodeInvitation(d)) || DEMO;
+  const premium = isPremiumTheme(inv.theme);
   const [stage, setStage] = useState<"closed" | "opening" | "open">("closed");
 
   const open = () => {
@@ -48,6 +102,11 @@ function InvitationPage() {
                   style={{ transformStyle: "preserve-3d", ...(stage === "opening" ? { animation: "flap 0.7s ease-in both" } : {}) }}>
                   <div className="inv-env h-full brightness-90" style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)" }} />
                 </div>
+                {premium && stage === "closed" && (
+                  <div className="wax-seal absolute left-1/2 top-[42%] z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center font-script text-xl">
+                    {initials(inv.title)}
+                  </div>
+                )}
                 <div className="absolute inset-x-0 bottom-6 text-center">
                   <p className="text-[0.6rem] uppercase tracking-[0.3em] opacity-70">Pour</p>
                   <p className="font-display text-2xl italic">{n || "Vous"}</p>
@@ -58,6 +117,30 @@ function InvitationPage() {
               className="inv-border rounded-full border px-8 py-3 text-sm tracking-widest uppercase transition hover:opacity-80">
               Ouvrir mon invitation
             </button>
+          </div>
+        ) : premium ? (
+          <div className="w-full animate-reveal">
+            <PremiumCover inv={inv} />
+            <div className="mx-auto max-w-md space-y-8 px-5 py-14 text-center">
+              <Reveal>
+                {n && <p className="font-display text-xl italic">Cher(e) {n},</p>}
+                <p className="mx-auto max-w-sm font-display text-xl italic leading-relaxed opacity-90">« {inv.message} »</p>
+                {inv.dress && <p className="mt-4 text-sm"><span className="inv-accent">Dress code · </span>{inv.dress}</p>}
+              </Reveal>
+              <Reveal><InvitationCard inv={inv} /></Reveal>
+              <Reveal><CountdownBlock inv={inv} /></Reveal>
+              <Reveal><ProgramBlock inv={inv} /></Reveal>
+              <Reveal><ActionsBlock inv={inv} /></Reveal>
+              <Reveal>
+                <div className="wax-seal mx-auto flex h-20 w-20 items-center justify-center font-script text-2xl">
+                  {initials(inv.title)}
+                </div>
+                <GiftBlock inv={inv} />
+              </Reveal>
+              <p className="pt-6 text-xs opacity-60">
+                Créé avec <Link to="/" className="underline">ECF Invitations IA</Link>
+              </p>
+            </div>
           </div>
         ) : (
           <div className="w-full max-w-md animate-reveal space-y-8 text-center">
