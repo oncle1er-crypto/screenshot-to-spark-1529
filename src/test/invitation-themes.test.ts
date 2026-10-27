@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { PREMIUM_THEMES, THEMES, isPremiumTheme } from "@/lib/invitation";
+import { PREMIUM_THEMES, THEMES, clampVolume, decodeInvitation, encodeInvitation, isPremiumTheme, DEMO } from "@/lib/invitation";
 import { THEME_ART } from "@/lib/theme-assets";
 
 describe("theme tiers", () => {
-  it("marks exactly royal, romantique and afrique as premium", () => {
-    expect(PREMIUM_THEMES).toEqual(["royal", "romantique", "afrique"]);
+  it("marks exactly royal, romantique, afrique and jardin as premium", () => {
+    expect(PREMIUM_THEMES).toEqual(["royal", "romantique", "jardin", "afrique"]);
   });
 
   it("gives every premium theme decorative artwork", () => {
@@ -23,5 +23,51 @@ describe("theme tiers", () => {
     for (const t of THEMES) {
       expect(["standard", "premium"]).toContain(t.tier);
     }
+  });
+});
+
+describe("invitation data round-trip", () => {
+  it("keeps new optional fields through encode/decode", () => {
+    const inv = {
+      ...DEMO,
+      theme: "jardin" as const,
+      welcome: "Cordialement invité(e)",
+      families: "Les familles Koné et N'Guessan",
+      receptionPlace: "Salle des fêtes Le Jardin",
+      receptionAddress: "Riviera Golf, Abidjan",
+      photos: ["https://example.com/a.jpg", "https://example.com/b.jpg"],
+      music: { enabled: true, url: "https://example.com/piano.mp3", volume: 0.25 },
+      rsvpDeadline: "2027-01-15",
+      allowGuests: true,
+      tz: "Africa/Abidjan",
+    };
+    const decoded = decodeInvitation(encodeInvitation(inv));
+    expect(decoded).toMatchObject({
+      theme: "jardin",
+      welcome: "Cordialement invité(e)",
+      photos: ["https://example.com/a.jpg", "https://example.com/b.jpg"],
+      music: { enabled: true, url: "https://example.com/piano.mp3", volume: 0.25 },
+      rsvpDeadline: "2027-01-15",
+      allowGuests: true,
+      tz: "Africa/Abidjan",
+    });
+  });
+
+  it("decodes old links without the new fields", () => {
+    const decoded = decodeInvitation(encodeInvitation(DEMO));
+    expect(decoded?.music).toBeUndefined();
+    expect(decoded?.photos).toBeUndefined();
+    expect(decoded?.theme).toBe("royal");
+  });
+});
+
+describe("clampVolume", () => {
+  it("defaults to 25% when unset", () => {
+    expect(clampVolume(undefined)).toBe(0.25);
+  });
+  it("clamps into [0.05, 1]", () => {
+    expect(clampVolume(0)).toBe(0.05);
+    expect(clampVolume(0.3)).toBe(0.3);
+    expect(clampVolume(2)).toBe(1);
   });
 });

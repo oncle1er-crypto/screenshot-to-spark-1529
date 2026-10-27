@@ -2,10 +2,31 @@ import type { Invitation } from "./invitation";
 
 export type Countdown = { days: number; hours: number; minutes: number; seconds: number; past: boolean };
 
-export function eventStart(inv: Pick<Invitation, "date" | "time">): Date | null {
+/** Offset en minutes du fuseau `tz` à l'instant `ref` (via la base IANA du navigateur). */
+export function tzOffsetMinutes(tz: string, ref: Date): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, hour12: false,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  }).formatToParts(ref);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
+  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"), get("second"));
+  return (asUtc - ref.getTime()) / 60000;
+}
+
+export function eventStart(inv: Pick<Invitation, "date" | "time" | "tz">): Date | null {
   if (!inv.date) return null;
-  const d = new Date(`${inv.date}T${inv.time || "00:00"}:00`);
-  return isNaN(d.getTime()) ? null : d;
+  const local = new Date(`${inv.date}T${inv.time || "00:00"}:00`);
+  if (isNaN(local.getTime())) return null;
+  if (!inv.tz) return local;
+  try {
+    const [y = 0, m = 1, d = 1] = inv.date.split("-").map(Number);
+    const [hh = 0, mm = 0] = (inv.time || "00:00").split(":").map(Number);
+    const guess = new Date(Date.UTC(y, m - 1, d, hh, mm));
+    return new Date(guess.getTime() - tzOffsetMinutes(inv.tz, guess) * 60000);
+  } catch {
+    return local;
+  }
 }
 
 export function countdown(target: Date, now: Date): Countdown {

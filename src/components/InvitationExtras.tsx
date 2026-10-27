@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
-import type { Invitation } from "@/lib/invitation";
+import { useEffect, useRef, useState } from "react";
+import { formatDate, type Invitation } from "@/lib/invitation";
 import { countdown, eventStart, googleCalendarUrl, icsContent, whatsappUrl } from "@/lib/invitation-extras";
 
 const btn = "inv-border inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm transition hover:opacity-80";
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children, bare = false }: { title: string; children: React.ReactNode; bare?: boolean }) {
   return (
-    <section className="inv-border space-y-4 border-t pt-8">
+    <section className={bare ? "space-y-4" : "inv-border space-y-4 border-t pt-8"}>
       <p className="inv-accent text-[0.65rem] uppercase tracking-[0.35em]">{title}</p>
       {children}
     </section>
@@ -88,6 +88,191 @@ export function GiftBlock({ inv }: { inv: Invitation }) {
           </div>
         ))}
       </div>
+    </Section>
+  );
+}
+
+/** La cérémonie : message des mariés, familles, lieu, date et heure. */
+export function CeremonyBlock({ inv }: { inv: Invitation }) {
+  return (
+    <Section title="La cérémonie">
+      {inv.message && <p className="mx-auto max-w-sm font-display text-xl italic leading-relaxed opacity-90">« {inv.message} »</p>}
+      {inv.families && <p className="text-sm opacity-80">{inv.families}</p>}
+      <div className="space-y-1 pt-2">
+        <p className="font-display text-lg capitalize">{formatDate(inv.date)}</p>
+        {inv.time && <p className="inv-accent text-xs tracking-widest">{inv.time.replace(":", "H")}</p>}
+        <p className="text-sm font-semibold">{inv.place}</p>
+        {inv.address && <p className="text-xs opacity-70">{inv.address}</p>}
+      </div>
+    </Section>
+  );
+}
+
+/** La réception : lieu, adresse et informations pratiques. Masquée sans contenu. */
+export function ReceptionBlock({ inv }: { inv: Invitation }) {
+  if (!inv.receptionPlace && !inv.receptionAddress) return null;
+  return (
+    <Section title="La réception">
+      <p className="font-display text-lg">{inv.receptionPlace}</p>
+      {inv.receptionAddress && <p className="text-xs opacity-70">{inv.receptionAddress}</p>}
+      <a
+        className={`${btn} mt-2`}
+        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${inv.receptionPlace} ${inv.receptionAddress}`)}`}
+        target="_blank" rel="noreferrer"
+      >
+        Itinéraire
+      </a>
+    </Section>
+  );
+}
+
+/** Galerie de photographies : navigation tactile + boutons accessibles. Masquée sans photo. */
+export function GalleryBlock({ inv }: { inv: Invitation }) {
+  const photos = (inv.photos ?? []).filter((p) => p.trim());
+  const [index, setIndex] = useState(0);
+  const touchX = useRef<number | null>(null);
+  if (!photos.length) return null;
+  const go = (d: number) => setIndex((i) => (i + d + photos.length) % photos.length);
+  return (
+    <Section title="Nos photographies">
+      <div
+        className="inv-border relative overflow-hidden rounded-xl border"
+        onTouchStart={(e) => { touchX.current = e.touches[0]?.clientX ?? null; }}
+        onTouchEnd={(e) => {
+          if (touchX.current === null) return;
+          const dx = (e.changedTouches[0]?.clientX ?? 0) - touchX.current;
+          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+          touchX.current = null;
+        }}
+      >
+        <img
+          key={photos[index]}
+          src={photos[index]}
+          alt={`Photographie ${index + 1} sur ${photos.length}`}
+          loading="lazy"
+          className="aspect-[4/3] w-full object-cover"
+        />
+        {photos.length > 1 && (
+          <>
+            <button aria-label="Photographie précédente" onClick={() => go(-1)}
+              className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white transition hover:bg-black/55">‹</button>
+            <button aria-label="Photographie suivante" onClick={() => go(1)}
+              className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white transition hover:bg-black/55">›</button>
+          </>
+        )}
+      </div>
+      {photos.length > 1 && (
+        <div className="flex justify-center gap-1.5" aria-hidden>
+          {photos.map((_, i) => (
+            <span key={i} className={`h-1.5 w-1.5 rounded-full ${i === index ? "inv-accent bg-current" : "bg-current opacity-25"}`} />
+          ))}
+        </div>
+      )}
+    </Section>
+  );
+}
+
+/** Mini-calendrier du mois de l'événement, date mise en évidence. */
+export function MonthCalendarBlock({ inv }: { inv: Invitation }) {
+  if (!inv.date) return null;
+  const [y, m, d] = inv.date.split("-").map(Number);
+  if (!y || !m || !d) return null;
+  const first = new Date(y, m - 1, 1);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const lead = (first.getDay() + 6) % 7; // semaine commençant le lundi
+  const monthName = first.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  const cells: (number | null)[] = [...Array(lead).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
+  return (
+    <div className="mx-auto mt-6 max-w-xs">
+      <p className="mb-2 font-display text-lg capitalize">{monthName}</p>
+      <div className="grid grid-cols-7 gap-1 text-center text-[0.65rem]">
+        {["L", "M", "M", "J", "V", "S", "D"].map((w, i) => (
+          <span key={i} className="inv-accent py-1 font-semibold uppercase">{w}</span>
+        ))}
+        {cells.map((day, i) => (
+          <span
+            key={i}
+            aria-current={day === d ? "date" : undefined}
+            className={`flex aspect-square items-center justify-center rounded-full tabular-nums ${
+              day === d ? "inv-accent border border-current font-bold" : day ? "opacity-75" : ""
+            }`}
+          >
+            {day ?? ""}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Confirmation de présence. Sans backend connecté, le formulaire fonctionne
+ * en mode démonstration : la saisie n'est ni envoyée ni présentée comme enregistrée.
+ */
+export function RsvpBlock({ inv }: { inv: Invitation }) {
+  const [name, setName] = useState("");
+  const [attending, setAttending] = useState<"yes" | "no">("yes");
+  const [guests, setGuests] = useState(0);
+  const [note, setNote] = useState("");
+  const [error, setError] = useState("");
+  const [demoNotice, setDemoNotice] = useState(false);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      setError("Indiquez votre nom pour confirmer.");
+      setDemoNotice(false);
+      return;
+    }
+    setError("");
+    setDemoNotice(true);
+  };
+
+  const input = "inv-border w-full rounded-lg border bg-white/60 px-3 py-2.5 text-sm outline-none focus:border-current";
+
+  return (
+    <Section title="Confirmer sa présence">
+      {inv.rsvpDeadline && (
+        <p className="text-xs opacity-75">
+          Merci de répondre avant le <b>{formatDate(inv.rsvpDeadline)}</b>.
+        </p>
+      )}
+      <form onSubmit={submit} className="mx-auto max-w-sm space-y-3 text-left" noValidate={false}>
+        <label className="block text-sm">
+          Votre nom
+          <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="M. et Mme Traoré" required />
+        </label>
+        <fieldset className="text-sm">
+          <legend className="sr-only">Serez-vous présent(e) ?</legend>
+          <div className="flex gap-2">
+            {([["yes", "Joyeusement présent(e)"], ["no", "À regret, absent(e)"]] as const).map(([v, l]) => (
+              <label key={v} className={`inv-border flex-1 cursor-pointer rounded-full border px-3 py-2 text-center text-xs transition ${attending === v ? "inv-accent border-current font-semibold" : "opacity-70"}`}>
+                <input type="radio" name="rsvp" value={v} checked={attending === v} onChange={() => setAttending(v)} className="sr-only" />
+                {l}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {inv.allowGuests && attending === "yes" && (
+          <label className="block text-sm">
+            Accompagnants
+            <select className={input} value={guests} onChange={(e) => setGuests(Number(e.target.value))}>
+              {[0, 1, 2, 3, 4].map((g) => <option key={g} value={g}>{g === 0 ? "Je viens seul(e)" : `+${g} accompagnant${g > 1 ? "s" : ""}`}</option>)}
+            </select>
+          </label>
+        )}
+        <label className="block text-sm">
+          Un mot pour les mariés (facultatif)
+          <textarea rows={2} className={input} value={note} onChange={(e) => setNote(e.target.value)} />
+        </label>
+        {error && <p role="alert" className="text-xs font-semibold text-red-700">{error}</p>}
+        <button type="submit" className={`${btn} w-full`}>Envoyer ma réponse</button>
+        {demoNotice && (
+          <p role="status" className="inv-border rounded-lg border border-dashed p-3 text-center text-xs opacity-85">
+            Mode démonstration : votre réponse n'a pas été envoyée. L'enregistrement des réponses sera activé prochainement.
+          </p>
+        )}
+      </form>
     </Section>
   );
 }

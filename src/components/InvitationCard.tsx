@@ -12,7 +12,7 @@ export function InvitationCard({ inv, className = "" }: { inv: Invitation; class
           <p className="inv-accent text-[0.6rem] uppercase tracking-[0.35em]">{inv.type}</p>
           <div className="space-y-3">
             <p className="text-xs opacity-80">{inv.hosts}</p>
-            <h3 className={premium ? "font-script text-5xl leading-tight sm:text-6xl" : "font-display text-4xl leading-none italic sm:text-5xl"}>
+            <h3 className={premium ? (inv.theme === "jardin" ? "font-lora text-4xl leading-tight sm:text-5xl" : "font-script text-5xl leading-tight sm:text-6xl") : "font-display text-4xl leading-none italic sm:text-5xl"}>
               {inv.title || "Votre titre"}
             </h3>
             <div className="inv-accent mx-auto text-lg">✦</div>

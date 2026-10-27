@@ -1,9 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { InvitationCard } from "@/components/InvitationCard";
-import { ActionsBlock, CountdownBlock, GiftBlock, ProgramBlock } from "@/components/InvitationExtras";
+import {
+  ActionsBlock, CeremonyBlock, CountdownBlock, GalleryBlock, GiftBlock,
+  MonthCalendarBlock, ProgramBlock, ReceptionBlock, RsvpBlock,
+} from "@/components/InvitationExtras";
+import { MusicPlayer } from "@/components/MusicPlayer";
 import { DEMO, decodeInvitation, formatDate, isPremiumTheme, type Invitation } from "@/lib/invitation";
-import { CINEMATIC_COVER, THEME_ART } from "@/lib/theme-assets";
+import { CINEMATIC_COVER, JARDIN_PETALS, THEME_ART } from "@/lib/theme-assets";
 
 export const Route = createFileRoute("/invitation")({
   validateSearch: (s: Record<string, unknown>): { d?: string | undefined; n?: string | undefined } => ({
@@ -53,6 +57,177 @@ function initials(title: string): string {
   return parts.length ? parts.join("·").toUpperCase() : "✦";
 }
 
+/** Sépare « Awa & Kouadio » en deux prénoms pour la composition typographique. */
+function splitNames(title: string): [string, string | null] {
+  const parts = title.split(/&| et /i).map((s) => s.trim()).filter(Boolean);
+  return [parts[0] ?? title, parts.length > 1 ? parts.slice(1).join(" ") : null];
+}
+
+/* ---------------- Jardin de Verre — Rose ---------------- */
+
+function JardinNames({ title, className = "" }: { title: string; className?: string }) {
+  const [a, b] = splitNames(title);
+  return (
+    <h1 className={`font-lora leading-tight ${className}`}>
+      {a}
+      {b && (
+        <>
+          <span className="inv-accent mx-2 font-parisienne text-[1.15em]">&</span>
+          <span className="block sm:inline">{b}</span>
+        </>
+      )}
+    </h1>
+  );
+}
+
+function JardinEntry({
+  inv, n, stage, onOpen,
+}: {
+  inv: Invitation; n: string | undefined; stage: "closed" | "opening"; onOpen: (withMusic: boolean) => void;
+}) {
+  const hasMusic = !!(inv.music?.enabled && inv.music.url.trim());
+  const [withMusic, setWithMusic] = useState(hasMusic);
+  return (
+    <div className="relative flex min-h-[100svh] w-full items-center justify-center overflow-hidden px-5 py-10 font-dm">
+      <img src={JARDIN_PETALS} alt="" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />
+      <div
+        className={`glass-panel relative w-full max-w-sm px-8 py-12 text-center ${
+          stage === "opening" ? "animate-entry-out" : "animate-rise"
+        }`}
+      >
+        <div
+          className="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-full text-lg"
+          style={{ background: "var(--inv-accent)", color: "oklch(0.97 0.01 60)", boxShadow: "0 8px 20px -6px oklch(0.52 0.1 12 / 0.55)" }}
+          aria-hidden
+        >
+          ❀
+        </div>
+        <JardinNames title={inv.title || "Votre titre"} className="text-4xl sm:text-5xl" />
+        <div className="gold-hairline mx-auto my-5 w-24" />
+        <p className="font-display text-lg capitalize">{formatDate(inv.date)}</p>
+        <p className="mt-4 text-sm opacity-85">{inv.welcome || "Cordialement invité(e)"}</p>
+        {n && <p className="mt-1 font-display text-base italic">Pour {n}</p>}
+        {hasMusic && (
+          <div className="mt-6 flex justify-center gap-2" role="group" aria-label="Préference musicale">
+            {([true, false] as const).map((v) => (
+              <button
+                key={String(v)}
+                onClick={() => setWithMusic(v)}
+                aria-pressed={withMusic === v}
+                className={`inv-border rounded-full border px-4 py-1.5 text-xs transition ${
+                  withMusic === v ? "inv-accent border-current font-semibold" : "opacity-65"
+                }`}
+              >
+                {v ? "♪ Avec musique" : "Sans musique"}
+              </button>
+            ))}
+          </div>
+        )}
+        <button
+          onClick={() => onOpen(withMusic)}
+          disabled={stage === "opening"}
+          className="mt-7 rounded-full px-8 py-3 text-sm font-medium tracking-wide text-white transition hover:opacity-90 disabled:opacity-60"
+          style={{ background: "var(--inv-accent)" }}
+        >
+          Ouvrir notre invitation
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function JardinPanel({ children }: { children: React.ReactNode }) {
+  return (
+    <Reveal>
+      <div className="glass-panel px-6 py-8">{children}</div>
+    </Reveal>
+  );
+}
+
+function JardinOpen({ inv, n }: { inv: Invitation; n: string | undefined }) {
+  const [a, b] = splitNames(inv.title);
+  const art = THEME_ART.jardin;
+  return (
+    <div className="relative w-full font-dm">
+      <img src={JARDIN_PETALS} alt="" loading="lazy" width={1024} height={1536} className="fixed inset-0 h-full w-full object-cover" />
+      <div className="relative mx-auto max-w-lg space-y-6 px-5 py-12 text-center">
+        {/* 1. Couverture */}
+        <Reveal>
+          <section className="glass-panel overflow-hidden p-0">
+            {art && (
+              <div className="relative">
+                <img src={art} alt="" width={1024} height={1536} className="aspect-[3/2.6] w-full object-cover object-top" />
+              </div>
+            )}
+            <div className="space-y-3 px-6 py-8">
+              <p className="inv-accent text-[0.6rem] uppercase tracking-[0.45em]">{inv.hosts}</p>
+              <JardinNames title={inv.title || "Votre titre"} className="text-5xl" />
+              <div className="gold-hairline mx-auto w-24" />
+              <p className="font-display text-lg capitalize">{formatDate(inv.date)}</p>
+              {inv.place && <p className="text-sm font-semibold">{inv.place}</p>}
+              {n && <p className="pt-2 font-display text-base italic opacity-85">Cher(e) {n},</p>}
+            </div>
+          </section>
+        </Reveal>
+
+        {/* 2. La cérémonie */}
+        <JardinPanel><CeremonyBlock inv={inv} /></JardinPanel>
+
+        {/* 3. Nos photographies */}
+        {(inv.photos ?? []).some((p) => p.trim()) && <JardinPanel><GalleryBlock inv={inv} /></JardinPanel>}
+
+        {/* 4. La réception */}
+        {(inv.receptionPlace || inv.receptionAddress) && <JardinPanel><ReceptionBlock inv={inv} /></JardinPanel>}
+
+        {/* 5. Le grand jour approche : compte à rebours + calendrier */}
+        <JardinPanel>
+          <CountdownBlock inv={inv} />
+          <MonthCalendarBlock inv={inv} />
+        </JardinPanel>
+
+        {/* 6–7. Ajouter au calendrier & nous rejoindre */}
+        <JardinPanel><ActionsBlock inv={inv} /></JardinPanel>
+
+        {/* 8. Dress code */}
+        {inv.dress && (
+          <JardinPanel>
+            <section className="space-y-3">
+              <p className="inv-accent text-[0.65rem] uppercase tracking-[0.35em]">Dress code</p>
+              <p className="font-display text-lg italic">{inv.dress}</p>
+            </section>
+          </JardinPanel>
+        )}
+
+        {/* 9. Programme */}
+        {inv.program.some((s) => s.label) && <JardinPanel><ProgramBlock inv={inv} /></JardinPanel>}
+
+        {/* 10. Confirmer sa présence */}
+        <JardinPanel><RsvpBlock inv={inv} /></JardinPanel>
+
+        {/* Enveloppe digitale */}
+        {inv.payments.some((p) => p.number) && <JardinPanel><GiftBlock inv={inv} /></JardinPanel>}
+
+        {/* 12. Remerciement */}
+        <Reveal>
+          <section className="space-y-3 px-6 py-10">
+            <p className="text-sm opacity-80">Avec tout notre amour,</p>
+            <p className="font-parisienne text-4xl" style={{ color: "var(--inv-accent)" }}>
+              {a}{b ? ` & ${b}` : ""}
+            </p>
+            <p className="text-xs uppercase tracking-[0.3em] opacity-70">{formatDate(inv.date)}</p>
+          </section>
+        </Reveal>
+
+        <p className="pb-8 text-xs opacity-60">
+          Créé avec <Link to="/" className="underline">ECF Invitations IA</Link>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Autres thèmes ---------------- */
+
 function PremiumCover({ inv }: { inv: Invitation }) {
   const isWedding = inv.type.toLowerCase().includes("mariage");
   const cover = isWedding ? CINEMATIC_COVER : THEME_ART[inv.theme];
@@ -79,12 +254,33 @@ function InvitationPage() {
   const { d, n } = Route.useSearch();
   const inv = (d && decodeInvitation(d)) || DEMO;
   const premium = isPremiumTheme(inv.theme);
+  const jardin = inv.theme === "jardin";
   const [stage, setStage] = useState<"closed" | "opening" | "open">("closed");
+  const [autoMusic, setAutoMusic] = useState(false);
 
   const open = () => {
     setStage("opening");
     setTimeout(() => setStage("open"), 1700);
   };
+
+  const openJardin = (withMusic: boolean) => {
+    if (withMusic) setAutoMusic(true);
+    setStage("opening");
+    setTimeout(() => setStage("open"), 900);
+  };
+
+  if (jardin) {
+    return (
+      <div className="theme-jardin inv min-h-screen">
+        {stage !== "open" ? (
+          <JardinEntry inv={inv} n={n} stage={stage === "opening" ? "opening" : "closed"} onOpen={openJardin} />
+        ) : (
+          <JardinOpen inv={inv} n={n} />
+        )}
+        {stage !== "closed" && <MusicPlayer music={inv.music} autoStart={autoMusic} />}
+      </div>
+    );
+  }
 
   return (
     <div className={`theme-${inv.theme} min-h-screen`}>
