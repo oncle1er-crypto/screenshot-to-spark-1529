@@ -88,7 +88,9 @@ function InvitationPage() {
 
   return (
     <div className={`theme-${inv.theme} min-h-screen`}>
-      <div className="inv flex min-h-screen flex-col items-center justify-center px-5 py-10">
+      <div className={premium && stage === "open"
+        ? "inv flex min-h-screen flex-col items-center"
+        : "inv flex min-h-screen flex-col items-center justify-center px-5 py-10"}>
         {stage !== "open" ? (
           <div className="flex flex-col items-center gap-10">
             <div className="relative w-[300px] sm:w-[360px]" style={{ perspective: "1200px" }}>
