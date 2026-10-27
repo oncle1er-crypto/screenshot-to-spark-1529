@@ -7,6 +7,7 @@
 @theme inline {
   --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Great Vibes", "Cormorant Garamond", cursive;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -107,4 +108,39 @@
 .theme-afrique .inv-pattern {
   background-image: repeating-linear-gradient(45deg, color-mix(in oklab, var(--inv-accent) 25%, transparent) 0 6px, transparent 6px 18px),
     repeating-linear-gradient(-45deg, color-mix(in oklab, var(--inv-fg) 12%, transparent) 0 6px, transparent 6px 18px);
+}
+
+/* Premium & cinematic layer */
+@utility phone-mockup {
+  border-radius: 2.9rem;
+  background: oklch(0.13 0.005 60);
+  padding: 0.6rem;
+  box-shadow: 0 60px 100px -40px oklch(0.17 0.012 60 / 0.55), 0 0 0 2px oklch(0.25 0.01 60);
+}
+@utility phone-screen {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  border-radius: 2.35rem;
+  overflow: hidden;
+}
+@utility wax-seal {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 28%, oklch(0.8 0.1 85), oklch(0.62 0.11 75) 58%, oklch(0.45 0.09 65));
+  box-shadow: 0 10px 24px oklch(0 0 0 / 0.5), inset 0 2px 6px oklch(1 0 0 / 0.35);
+  color: oklch(0.28 0.05 60);
+}
+@utility cover-fg { color: oklch(0.95 0.03 90); }
+@utility cover-veil {
+  background: linear-gradient(180deg, oklch(0.1 0.01 60 / 0.3) 0%, transparent 35%, oklch(0.1 0.01 60 / 0.75) 100%);
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s cubic-bezier(.2,.7,.2,1), transform 0.9s cubic-bezier(.2,.7,.2,1);
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .animate-floaty, .animate-rise, .animate-reveal { animation: none; }
 }
