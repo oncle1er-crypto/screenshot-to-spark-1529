@@ -130,28 +130,36 @@ export function ReceptionBlock({ inv }: { inv: Invitation }) {
 export function GalleryBlock({ inv }: { inv: Invitation }) {
   const photos = (inv.photos ?? []).filter((p) => p.trim());
   const [index, setIndex] = useState(0);
-  const touchX = useRef<number | null>(null);
+  const track = useRef<HTMLDivElement | null>(null);
   if (!photos.length) return null;
-  const go = (d: number) => setIndex((i) => (i + d + photos.length) % photos.length);
+  const go = (d: number) => {
+    const next = (index + d + photos.length) % photos.length;
+    const el = track.current;
+    if (el) el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
+    setIndex(next);
+  };
   return (
     <Section title="Nos photographies">
-      <div
-        className="inv-border relative overflow-hidden rounded-xl border"
-        onTouchStart={(e) => { touchX.current = e.touches[0]?.clientX ?? null; }}
-        onTouchEnd={(e) => {
-          if (touchX.current === null) return;
-          const dx = (e.changedTouches[0]?.clientX ?? 0) - touchX.current;
-          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
-          touchX.current = null;
-        }}
-      >
-        <img
-          key={photos[index]}
-          src={photos[index]}
-          alt={`Photographie ${index + 1} sur ${photos.length}`}
-          loading="lazy"
-          className="aspect-[4/3] w-full object-cover"
-        />
+      <div className="inv-border relative overflow-hidden rounded-xl border">
+        <div
+          ref={track}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+            if (i !== index) setIndex(i);
+          }}
+          className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {photos.map((src, i) => (
+            <img
+              key={src + i}
+              src={src}
+              alt={`Photographie ${i + 1} sur ${photos.length}`}
+              loading="lazy"
+              className="aspect-[4/3] w-full shrink-0 snap-center object-cover"
+            />
+          ))}
+        </div>
         {photos.length > 1 && (
           <>
             <button aria-label="Photographie précédente" onClick={() => go(-1)}
