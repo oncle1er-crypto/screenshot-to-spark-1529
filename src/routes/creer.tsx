@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { InvitationCard } from "@/components/InvitationCard";
 import { DEMO, EVENT_TYPES, PROVIDERS, THEMES, TIMEZONES, encodeInvitation, type Invitation, type ThemeId } from "@/lib/invitation";
 import { parseYouTubeId } from "@/lib/invitation-extras";
+import { MusicAdvisor } from "@/components/MusicAdvisor";
 
 export const Route = createFileRoute("/creer")({
   validateSearch: (s: Record<string, unknown>): { theme?: ThemeId } => (typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}),
@@ -137,6 +138,7 @@ function Creer() {
               dont la licence permet cet usage, hébergé en ligne. Sans adresse de piste, aucun lecteur
               ne s'affiche sur l'invitation.
             </p>
+            <MusicAdvisor eventType={inv.type} />
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={inv.music?.enabled ?? false}
                 onChange={(e) => setInv({ ...inv, music: { enabled: e.target.checked, url: inv.music?.url ?? "", volume: inv.music?.volume ?? 0.25 } })} />
