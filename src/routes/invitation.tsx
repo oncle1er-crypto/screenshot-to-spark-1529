@@ -57,6 +57,52 @@ function initials(title: string): string {
   return parts.length ? parts.join("·").toUpperCase() : "✦";
 }
 
+/**
+ * Défilement automatique cinématique après l'ouverture : la page descend
+ * doucement et les sections se révèlent au passage. La moindre interaction
+ * (toucher, molette, clavier) rend immédiatement la main à l'invité.
+ * Désactivé quand l'utilisateur préfère un mouvement réduit.
+ */
+function useAutoScroll(active: boolean): boolean {
+  const [stopped, setStopped] = useState(false);
+  useEffect(() => {
+    if (!active || stopped) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setStopped(true);
+      return;
+    }
+    let raf = 0;
+    let running = true;
+    const stop = () => {
+      if (!running) return;
+      running = false;
+      cancelAnimationFrame(raf);
+      setStopped(true);
+    };
+    const timer = setTimeout(() => {
+      const step = () => {
+        if (!running) return;
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+          stop();
+          return;
+        }
+        window.scrollBy(0, 0.7);
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }, 1400);
+    const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    events.forEach((e) => window.addEventListener(e, stop, { once: true }));
+    return () => {
+      clearTimeout(timer);
+      running = false;
+      cancelAnimationFrame(raf);
+      events.forEach((e) => window.removeEventListener(e, stop));
+    };
+  }, [active, stopped]);
+  return stopped;
+}
+
 /** Sépare « Awa & Kouadio » en deux prénoms pour la composition typographique. */
 function splitNames(title: string): [string, string | null] {
   const parts = title.split(/&| et /i).map((s) => s.trim()).filter(Boolean);
@@ -250,6 +296,37 @@ function PremiumCover({ inv }: { inv: Invitation }) {
   );
 }
 
+function JardinPage({
+  inv, n, stage, onOpen, autoMusic,
+}: {
+  inv: Invitation;
+  n: string | undefined;
+  stage: "closed" | "opening" | "open";
+  onOpen: (withMusic: boolean) => void;
+  autoMusic: boolean;
+}) {
+  const autoScrollDone = useAutoScroll(stage === "open");
+  return (
+    <div className="theme-jardin inv min-h-screen">
+      {stage !== "open" ? (
+        <JardinEntry inv={inv} n={n} stage={stage === "opening" ? "opening" : "closed"} onOpen={onOpen} />
+      ) : (
+        <JardinOpen inv={inv} n={n} />
+      )}
+      {stage === "open" && !autoScrollDone && (
+        <p
+          role="status"
+          className="glass-panel theme-jardin fixed bottom-4 left-4 z-50 max-w-[13rem] px-4 py-2.5 text-[0.7rem] leading-snug"
+          style={{ color: "var(--inv-accent)" }}
+        >
+          Défilement automatique — touchez l'écran pour reprendre la main
+        </p>
+      )}
+      {stage !== "closed" && <MusicPlayer music={inv.music} autoStart={autoMusic} />}
+    </div>
+  );
+}
+
 function InvitationPage() {
   const { d, n } = Route.useSearch();
   const inv = (d && decodeInvitation(d)) || DEMO;
@@ -270,16 +347,7 @@ function InvitationPage() {
   };
 
   if (jardin) {
-    return (
-      <div className="theme-jardin inv min-h-screen">
-        {stage !== "open" ? (
-          <JardinEntry inv={inv} n={n} stage={stage === "opening" ? "opening" : "closed"} onOpen={openJardin} />
-        ) : (
-          <JardinOpen inv={inv} n={n} />
-        )}
-        {stage !== "closed" && <MusicPlayer music={inv.music} autoStart={autoMusic} />}
-      </div>
-    );
+    return <JardinPage inv={inv} n={n} stage={stage} onOpen={openJardin} autoMusic={autoMusic} />;
   }
 
   return (
