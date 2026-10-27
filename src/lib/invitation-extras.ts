@@ -80,3 +80,26 @@ export function whatsappUrl(inv: Invitation, link: string): string {
   const text = `✦ Vous êtes invité(e) ✦\n${inv.type} — ${inv.title}\nOuvrez votre invitation : ${link}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
+
+/** Extrait l'identifiant vidéo d'un lien YouTube (watch, youtu.be, shorts, embed, live). */
+export function parseYouTubeId(url: string): string | null {
+  try {
+    const u = new URL(url.trim());
+    const host = u.hostname.replace(/^www\.|^m\./, "");
+    if (host === "youtu.be") {
+      const id = u.pathname.slice(1).split("/")[0] ?? "";
+      return /^[\w-]{6,}$/.test(id) ? id : null;
+    }
+    if (host === "youtube.com" || host === "youtube-nocookie.com") {
+      if (u.pathname === "/watch") {
+        const v = u.searchParams.get("v");
+        return v && /^[\w-]{6,}$/.test(v) ? v : null;
+      }
+      const m = u.pathname.match(/^\/(embed|shorts|live)\/([\w-]{6,})/);
+      if (m) return m[2] ?? null;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}

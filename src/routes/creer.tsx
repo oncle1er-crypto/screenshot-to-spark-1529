@@ -3,6 +3,7 @@ import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { InvitationCard } from "@/components/InvitationCard";
 import { DEMO, EVENT_TYPES, PROVIDERS, THEMES, TIMEZONES, encodeInvitation, type Invitation, type ThemeId } from "@/lib/invitation";
+import { parseYouTubeId } from "@/lib/invitation-extras";
 
 export const Route = createFileRoute("/creer")({
   validateSearch: (s: Record<string, unknown>): { theme?: ThemeId } => (typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}),
@@ -143,10 +144,17 @@ function Creer() {
             </label>
             {inv.music?.enabled && (
               <>
-                <label className="block text-sm">Adresse de la piste (URL)
-                  <input className={field} value={inv.music.url} placeholder="https://…/piano-doux.mp3"
+                <label className="block text-sm">Adresse de la piste (fichier MP3/OGG ou lien YouTube)
+                  <input className={field} value={inv.music.url} placeholder="https://…/piano-doux.mp3 ou https://youtube.com/watch?v=…"
                     onChange={(e) => setInv({ ...inv, music: { ...inv.music!, url: e.target.value } })} />
                 </label>
+                {parseYouTubeId(inv.music.url) && (
+                  <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
+                    Lien YouTube reconnu : un mini-lecteur visible s'affichera en bas de l'invitation
+                    (YouTube interdit de masquer ses vidéos). N'utilisez qu'une musique dont vous
+                    avez les droits — par exemple une piste de la YouTube Audio Library.
+                  </p>
+                )}
                 <label className="block text-sm">Volume initial — {Math.round((inv.music.volume ?? 0.25) * 100)} %
                   <input type="range" min={5} max={100} value={Math.round((inv.music.volume ?? 0.25) * 100)}
                     aria-label="Volume initial de la musique"
@@ -154,7 +162,17 @@ function Creer() {
                     className="w-full accent-[oklch(0.52_0.1_12)]" />
                 </label>
                 {inv.music.url.trim() ? (
-                  <audio controls preload="none" src={inv.music.url} className="w-full">Préécoute de la piste</audio>
+                  parseYouTubeId(inv.music.url) ? (
+                    <iframe
+                      title="Préécoute de la piste YouTube"
+                      src={`https://www.youtube-nocookie.com/embed/${parseYouTubeId(inv.music.url)}`}
+                      className="aspect-video w-full rounded-md"
+                      allow="encrypted-media; picture-in-picture"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <audio controls preload="none" src={inv.music.url} className="w-full">Préécoute de la piste</audio>
+                  )
                 ) : (
                   <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
                     Aucune piste configurée : le lecteur restera masqué sur l'invitation.
