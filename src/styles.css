@@ -104,6 +104,7 @@
 .theme-moderne { --inv-bg: oklch(0.99 0 0); --inv-fg: oklch(0.15 0 0); --inv-accent: oklch(0.65 0 0); --inv-env: oklch(0.88 0 0); }
 .theme-afrique { --inv-bg: oklch(0.93 0.04 70); --inv-fg: oklch(0.3 0.08 40); --inv-accent: oklch(0.6 0.16 45); --inv-env: oklch(0.55 0.13 45); }
 .theme-corporate { --inv-bg: oklch(0.22 0.05 260); --inv-fg: oklch(0.95 0.01 250); --inv-accent: oklch(0.78 0.03 250); --inv-env: oklch(0.35 0.06 260); }
+.theme-jardin { --inv-bg: oklch(0.955 0.022 10); --inv-fg: oklch(0.4 0.06 15); --inv-accent: oklch(0.52 0.1 12); --inv-env: oklch(0.92 0.03 12); --inv-gold: oklch(0.72 0.09 80); }
 .inv { background: var(--inv-bg); color: var(--inv-fg); }
 .inv-accent { color: var(--inv-accent); }
 .inv-border { border-color: var(--inv-accent); }
@@ -143,7 +144,29 @@
   transition: opacity 0.9s cubic-bezier(.2,.7,.2,1), transform 0.9s cubic-bezier(.2,.7,.2,1);
 }
 .reveal.is-visible { opacity: 1; transform: none; }
+
+/* Jardin de Verre — Rose : panneaux de verre dépoli */
+@utility glass-panel {
+  background: color-mix(in oklab, oklch(0.99 0.008 60) 74%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in oklab, var(--inv-accent, var(--gold)) 28%, transparent);
+  border-radius: 1.4rem;
+  box-shadow: 0 22px 44px -24px oklch(0.42 0.07 15 / 0.4);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-panel { background: oklch(0.985 0.012 50); }
+}
+@utility gold-hairline {
+  background: linear-gradient(90deg, transparent, oklch(0.72 0.09 80), transparent);
+  height: 1px;
+}
+@keyframes drift { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+@utility animate-drift { animation: drift 9s ease-in-out infinite; }
+@keyframes entryOut { to { opacity: 0; transform: translateY(-18px) scale(0.96); } }
+@utility animate-entry-out { animation: entryOut 0.85s cubic-bezier(.2,.7,.2,1) both; }
+
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
-  .animate-floaty, .animate-rise, .animate-reveal { animation: none; }
+  .animate-floaty, .animate-rise, .animate-reveal, .animate-drift, .animate-entry-out { animation: none; }
 }
