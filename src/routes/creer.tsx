@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { InvitationCard } from "@/components/InvitationCard";
-import { DEMO, EVENT_TYPES, PROVIDERS, THEMES, encodeInvitation, type Invitation, type ThemeId } from "@/lib/invitation";
+import { DEMO, EVENT_TYPES, PROVIDERS, THEMES, TIMEZONES, encodeInvitation, type Invitation, type ThemeId } from "@/lib/invitation";
 
 export const Route = createFileRoute("/creer")({
   validateSearch: (s: Record<string, unknown>): { theme?: ThemeId } => (typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}),
@@ -26,7 +26,7 @@ function Creer() {
   const [inv, setInv] = useState<Invitation>({ ...DEMO, theme: theme && THEMES.some((t) => t.id === theme) ? theme : DEMO.theme });
   const [guest, setGuest] = useState("");
   const [copied, setCopied] = useState(false);
-  const set = (k: "title" | "hosts" | "date" | "time" | "place" | "address" | "message" | "dress" | "giftNote") =>
+  const set = (k: "title" | "hosts" | "date" | "time" | "place" | "address" | "message" | "dress" | "giftNote" | "welcome" | "families" | "receptionPlace" | "receptionAddress" | "rsvpDeadline" | "tz") =>
     (e: { target: { value: string } }) => setInv({ ...inv, [k]: e.target.value });
 
   const code = encodeInvitation(inv);
@@ -78,14 +78,43 @@ function Creer() {
             <label className="sm:col-span-2 text-sm">Organisateurs<input className={field} value={inv.hosts} onChange={set("hosts")} /></label>
             <label className="text-sm">Date<input type="date" className={field} value={inv.date} onChange={set("date")} /></label>
             <label className="text-sm">Heure<input type="time" className={field} value={inv.time} onChange={set("time")} /></label>
-            <label className="text-sm">Lieu<input className={field} value={inv.place} onChange={set("place")} /></label>
-            <label className="text-sm">Adresse<input className={field} value={inv.address} onChange={set("address")} /></label>
+            <label className="text-sm">Fuseau horaire
+              <select className={field} value={inv.tz ?? ""} onChange={set("tz")}>
+                <option value="">Celui du visiteur</option>
+                {TIMEZONES.map((z) => <option key={z} value={z}>{z.replace("_", " ")}</option>)}
+              </select>
+            </label>
+            <label className="text-sm">Lieu de la cérémonie<input className={field} value={inv.place} onChange={set("place")} /></label>
+            <label className="sm:col-span-2 text-sm">Adresse<input className={field} value={inv.address} onChange={set("address")} /></label>
+            <label className="sm:col-span-2 text-sm">Phrase d'accueil (écran d'entrée)<input className={field} value={inv.welcome ?? ""} onChange={set("welcome")} placeholder="Cordialement invité(e)" /></label>
+            <label className="sm:col-span-2 text-sm">Présentation des familles (facultatif)<input className={field} value={inv.families ?? ""} onChange={set("families")} placeholder="Les familles Koné et N'Guessan, unies par leurs enfants" /></label>
             <label className="sm:col-span-2 text-sm">Message<textarea rows={3} className={field} value={inv.message} onChange={set("message")} /></label>
             <label className="sm:col-span-2 text-sm">Dress code<input className={field} value={inv.dress} onChange={set("dress")} /></label>
           </section>
 
+          <section className="grid gap-4 sm:grid-cols-2">
+            <h2 className="text-xl sm:col-span-2">4. Réception (facultatif)</h2>
+            <label className="text-sm">Lieu de la réception<input className={field} value={inv.receptionPlace ?? ""} onChange={set("receptionPlace")} placeholder="Salle des fêtes…" /></label>
+            <label className="text-sm">Adresse de la réception<input className={field} value={inv.receptionAddress ?? ""} onChange={set("receptionAddress")} /></label>
+          </section>
+
           <section className="space-y-3">
-            <h2 className="text-xl">4. Programme de la journée</h2>
+            <h2 className="text-xl">5. Photographies (facultatif)</h2>
+            <p className="text-xs text-muted-foreground">Collez l'adresse (URL) de chaque photo. Sans photo, la galerie disparaît de l'invitation.</p>
+            {(inv.photos ?? []).map((url, i) => (
+              <div key={i} className="flex gap-2">
+                <input className={field} value={url} placeholder="https://…/photo.jpg"
+                  onChange={(e) => setInv({ ...inv, photos: (inv.photos ?? []).map((x, j) => (j === i ? e.target.value : x)) })} />
+                <button aria-label="Supprimer la photo" className="px-2 text-muted-foreground"
+                  onClick={() => setInv({ ...inv, photos: (inv.photos ?? []).filter((_, j) => j !== i) })}>✕</button>
+              </div>
+            ))}
+            <button className="rounded-full border px-4 py-1.5 text-sm"
+              onClick={() => setInv({ ...inv, photos: [...(inv.photos ?? []), ""] })}>+ Ajouter une photo</button>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-xl">6. Programme de la journée</h2>
             {inv.program.map((s, i) => (
               <div key={i} className="flex gap-2">
                 <input type="time" className={`${field} w-32`} value={s.time}
