@@ -10,7 +10,7 @@ import { clampVolume, type MusicPrefs } from "@/lib/invitation";
  * - Après une pause volontaire, aucune reprise automatique.
  * - La musique s'arrête quand on quitte l'invitation (démontage du composant).
  */
-export function MusicPlayer({ music, autoStart }: { music?: MusicPrefs; autoStart: boolean }) {
+export function MusicPlayer({ music, autoStart }: { music: MusicPrefs | undefined; autoStart: boolean }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [state, setState] = useState<"idle" | "playing" | "paused" | "blocked">("idle");
