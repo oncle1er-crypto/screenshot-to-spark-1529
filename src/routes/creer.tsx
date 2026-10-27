@@ -129,8 +129,59 @@ function Creer() {
               onClick={() => setInv({ ...inv, program: [...inv.program, { time: "", label: "" }] })}>+ Ajouter une étape</button>
           </section>
 
+          <section className="space-y-3 rounded-md border bg-card p-5">
+            <h2 className="text-xl">7. Musique d'ambiance (facultatif)</h2>
+            <p className="text-xs text-muted-foreground">
+              Fournissez un fichier audio instrumental (MP3 ou OGG, piano doux ou cordes, 2–4 min)
+              dont la licence permet cet usage, hébergé en ligne. Sans adresse de piste, aucun lecteur
+              ne s'affiche sur l'invitation.
+            </p>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={inv.music?.enabled ?? false}
+                onChange={(e) => setInv({ ...inv, music: { enabled: e.target.checked, url: inv.music?.url ?? "", volume: inv.music?.volume ?? 0.25 } })} />
+              Activer la musique
+            </label>
+            {inv.music?.enabled && (
+              <>
+                <label className="block text-sm">Adresse de la piste (URL)
+                  <input className={field} value={inv.music.url} placeholder="https://…/piano-doux.mp3"
+                    onChange={(e) => setInv({ ...inv, music: { ...inv.music!, url: e.target.value } })} />
+                </label>
+                <label className="block text-sm">Volume initial — {Math.round((inv.music.volume ?? 0.25) * 100)} %
+                  <input type="range" min={5} max={100} value={Math.round((inv.music.volume ?? 0.25) * 100)}
+                    aria-label="Volume initial de la musique"
+                    onChange={(e) => setInv({ ...inv, music: { ...inv.music!, volume: Number(e.target.value) / 100 } })}
+                    className="w-full accent-[oklch(0.52_0.1_12)]" />
+                </label>
+                {inv.music.url.trim() ? (
+                  <audio controls preload="none" src={inv.music.url} className="w-full">Préécoute de la piste</audio>
+                ) : (
+                  <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
+                    Aucune piste configurée : le lecteur restera masqué sur l'invitation.
+                  </p>
+                )}
+              </>
+            )}
+          </section>
+
+          <section className="space-y-3 rounded-md border bg-card p-5">
+            <h2 className="text-xl">8. Confirmation de présence (RSVP)</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="text-sm">Date limite de réponse<input type="date" className={field} value={inv.rsvpDeadline ?? ""} onChange={set("rsvpDeadline")} /></label>
+              <label className="flex items-end gap-2 pb-2 text-sm">
+                <input type="checkbox" checked={inv.allowGuests ?? false}
+                  onChange={(e) => setInv({ ...inv, allowGuests: e.target.checked })} />
+                Autoriser les accompagnants
+              </label>
+            </div>
+            <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
+              Mode démonstration : le formulaire est visible par vos invités, mais les réponses ne sont
+              pas encore enregistrées. L'activation du service de réponses est prévue prochainement.
+            </p>
+          </section>
+
           <section className="space-y-3">
-            <h2 className="text-xl">5. Enveloppe digitale</h2>
+            <h2 className="text-xl">9. Enveloppe digitale</h2>
             <label className="block text-sm">Message<textarea rows={2} className={field} value={inv.giftNote} onChange={set("giftNote")} /></label>
             {inv.payments.map((p, i) => {
               const upd = (k: keyof typeof p, v: string) =>
@@ -152,7 +203,7 @@ function Creer() {
           </section>
 
           <section className="rounded-md border bg-card p-5">
-            <h2 className="mb-3 text-xl">6. Partager</h2>
+            <h2 className="mb-3 text-xl">10. Partager</h2>
             <label className="text-sm">Nom de l'invité (facultatif, affiché sur l'enveloppe)
               <input className={field} value={guest} onChange={(e) => setGuest(e.target.value)} placeholder="M. et Mme Traoré" />
             </label>
