@@ -1,13 +1,21 @@
 export type ThemeId = "royal" | "romantique" | "nature" | "moderne" | "afrique" | "corporate";
 
-export const THEMES: { id: ThemeId; name: string; desc: string }[] = [
-  { id: "royal", name: "Royal", desc: "Noir profond, or, bordeaux" },
-  { id: "romantique", name: "Romantique", desc: "Rose poudré, champagne" },
-  { id: "nature", name: "Nature", desc: "Vert sauge, crème" },
-  { id: "moderne", name: "Moderne", desc: "Blanc, noir, argent" },
-  { id: "afrique", name: "Tradition africaine", desc: "Motifs géométriques" },
-  { id: "corporate", name: "Corporate", desc: "Bleu nuit, métal" },
+export type ThemeTier = "standard" | "premium";
+
+export const THEMES: { id: ThemeId; name: string; desc: string; tier: ThemeTier }[] = [
+  { id: "royal", name: "Royal Gold", desc: "Noir profond & floraux dorés", tier: "premium" },
+  { id: "romantique", name: "Romantic Bloom", desc: "Pivoines & soie blush", tier: "premium" },
+  { id: "nature", name: "Nature", desc: "Vert sauge, crème", tier: "standard" },
+  { id: "moderne", name: "Moderne", desc: "Blanc, noir, argent", tier: "standard" },
+  { id: "afrique", name: "African Heritage", desc: "Motifs kente, terracotta & or", tier: "premium" },
+  { id: "corporate", name: "Corporate", desc: "Bleu nuit, métal", tier: "standard" },
 ];
+
+export const PREMIUM_THEMES: ThemeId[] = THEMES.filter((t) => t.tier === "premium").map((t) => t.id);
+
+export function isPremiumTheme(id: ThemeId): boolean {
+  return PREMIUM_THEMES.includes(id);
+}
 
 export const EVENT_TYPES = [
   "Mariage", "Anniversaire", "Baptême", "Dot", "Conférence", "Gala", "Événement professionnel", "Autre événement",
