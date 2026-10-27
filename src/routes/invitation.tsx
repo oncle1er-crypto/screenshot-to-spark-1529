@@ -296,6 +296,37 @@ function PremiumCover({ inv }: { inv: Invitation }) {
   );
 }
 
+function JardinPage({
+  inv, n, stage, onOpen, autoMusic,
+}: {
+  inv: Invitation;
+  n: string | undefined;
+  stage: "closed" | "opening" | "open";
+  onOpen: (withMusic: boolean) => void;
+  autoMusic: boolean;
+}) {
+  const autoScrollDone = useAutoScroll(stage === "open");
+  return (
+    <div className="theme-jardin inv min-h-screen">
+      {stage !== "open" ? (
+        <JardinEntry inv={inv} n={n} stage={stage === "opening" ? "opening" : "closed"} onOpen={onOpen} />
+      ) : (
+        <JardinOpen inv={inv} n={n} />
+      )}
+      {stage === "open" && !autoScrollDone && (
+        <p
+          role="status"
+          className="glass-panel theme-jardin fixed bottom-4 left-4 z-50 max-w-[13rem] px-4 py-2.5 text-[0.7rem] leading-snug"
+          style={{ color: "var(--inv-accent)" }}
+        >
+          Défilement automatique — touchez l'écran pour reprendre la main
+        </p>
+      )}
+      {stage !== "closed" && <MusicPlayer music={inv.music} autoStart={autoMusic} />}
+    </div>
+  );
+}
+
 function InvitationPage() {
   const { d, n } = Route.useSearch();
   const inv = (d && decodeInvitation(d)) || DEMO;
