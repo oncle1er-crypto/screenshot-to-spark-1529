@@ -1,14 +1,20 @@
-import { formatDate, type Invitation } from "@/lib/invitation";
+import { formatDate, isPremiumTheme, type Invitation } from "@/lib/invitation";
+import { THEME_ART } from "@/lib/theme-assets";
 
 export function InvitationCard({ inv, className = "" }: { inv: Invitation; className?: string }) {
+  const art = THEME_ART[inv.theme];
+  const premium = isPremiumTheme(inv.theme);
   return (
     <div className={`theme-${inv.theme} ${className}`}>
-      <div className="inv inv-pattern relative aspect-[3/4.2] w-full overflow-hidden rounded-sm p-[6%] shadow-luxe">
-        <div className="inv-border flex h-full flex-col items-center justify-between border p-[7%] text-center">
+      <div className="inv inv-pattern relative aspect-[3/4.2] w-full overflow-hidden rounded-sm shadow-luxe">
+        {art && <img src={art} alt="" loading="lazy" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />}
+        <div className="inv-border relative m-[6%] flex h-[88%] flex-col items-center justify-between border p-[7%] text-center">
           <p className="inv-accent text-[0.6rem] uppercase tracking-[0.35em]">{inv.type}</p>
           <div className="space-y-3">
             <p className="text-xs opacity-80">{inv.hosts}</p>
-            <h3 className="font-display text-4xl leading-none italic sm:text-5xl">{inv.title || "Votre titre"}</h3>
+            <h3 className={premium ? "font-script text-5xl leading-tight sm:text-6xl" : "font-display text-4xl leading-none italic sm:text-5xl"}>
+              {inv.title || "Votre titre"}
+            </h3>
             <div className="inv-accent mx-auto text-lg">✦</div>
             <p className="mx-auto max-w-[22ch] text-xs leading-relaxed opacity-85">{inv.message}</p>
           </div>

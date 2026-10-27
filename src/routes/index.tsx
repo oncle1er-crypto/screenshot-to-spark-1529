@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/SiteHeader";
 import { InvitationCard } from "@/components/InvitationCard";
 import { DEMO, THEMES, encodeInvitation } from "@/lib/invitation";
+import { CINEMATIC_COVER, THEME_ART } from "@/lib/theme-assets";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -66,24 +67,67 @@ function Index() {
               Voir une démonstration
             </Link>
           </div>
+          <div className="mt-12 flex gap-9 text-xs tracking-wide text-muted-foreground">
+            <span><b className="block font-display text-2xl font-medium text-foreground">6</b>univers graphiques</span>
+            <span><b className="block font-display text-2xl font-medium text-foreground">2 min</b>pour créer</span>
+            <span><b className="block font-display text-2xl font-medium text-foreground">∞</b>partages WhatsApp</span>
+          </div>
         </div>
-        <div className="mx-auto w-full max-w-sm animate-floaty">
-          <InvitationCard inv={DEMO} />
+        <div className="relative mx-auto w-full max-w-md">
+          <div className="phone-mockup relative z-10 ml-auto w-[64%] rotate-3 animate-floaty">
+            <div className="phone-screen aspect-[9/18]">
+              <img src={THEME_ART.royal} alt="Invitation Royal Gold sur téléphone" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />
+              <div className="cover-fg absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+                <p className="text-[0.55rem] uppercase tracking-[0.5em] text-accent">Mariage</p>
+                <p className="mt-3 font-script text-4xl leading-tight">Awa &amp; Kouadio</p>
+                <div className="my-3 h-px w-14 bg-accent" />
+                <p className="font-display text-sm tracking-[0.2em]">14 · 02 · 2027</p>
+              </div>
+            </div>
+          </div>
+          <div className="phone-mockup absolute -bottom-8 left-0 w-[52%] -rotate-6 opacity-95 brightness-[0.92]">
+            <div className="phone-screen aspect-[9/18]">
+              <img src={THEME_ART.romantique} alt="" loading="lazy" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <p className="font-script text-3xl" style={{ color: "oklch(0.45 0.05 30)" }}>A &amp; K</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       <section id="modeles" className="border-t py-20">
         <div className="mx-auto max-w-6xl px-5">
           <h2 className="text-4xl md:text-5xl">Six univers, mille émotions</h2>
-          <p className="mt-3 text-muted-foreground">Touchez un modèle pour le personnaliser.</p>
+          <p className="mt-3 text-muted-foreground">Touchez un modèle pour le personnaliser. Chaque univers possède ses ornements, ses textures et sa typographie.</p>
           <div className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-3">
-            {THEMES.map((t) => (
-              <Link key={t.id} to="/creer" search={{ theme: t.id }} className="group">
-                <InvitationCard inv={{ ...DEMO, theme: t.id }} className="transition duration-500 group-hover:-translate-y-2" />
-                <p className="mt-3 font-display text-xl">{t.name}</p>
-                <p className="text-xs text-muted-foreground">{t.desc}</p>
-              </Link>
-            ))}
+            {THEMES.map((t) => {
+              const art = THEME_ART[t.id];
+              const premium = t.tier === "premium";
+              return (
+                <Link key={t.id} to="/creer" search={{ theme: t.id }} className="group">
+                  <div className={`theme-${t.id} relative aspect-[3/4.1] overflow-hidden rounded-2xl shadow-luxe transition duration-500 group-hover:-translate-y-2`}>
+                    {art ? (
+                      <img src={art} alt="" loading="lazy" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />
+                    ) : (
+                      <div className="inv inv-pattern absolute inset-0" />
+                    )}
+                    <div className="inv inv-border absolute inset-3.5 flex flex-col items-center justify-center rounded-xl border bg-transparent text-center">
+                      <p className="inv-accent text-[0.55rem] uppercase tracking-[0.45em]">{t.id === "corporate" ? "Gala" : "Mariage"}</p>
+                      <p className={premium ? "mt-2 font-script text-4xl leading-tight" : "mt-2 font-display text-2xl italic"}>Awa &amp; Kouadio</p>
+                      <p className="mt-2 font-display text-xs tracking-[0.2em]">14 · 02 · 2027</p>
+                    </div>
+                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-foreground/55 px-4 py-3 text-background backdrop-blur-sm">
+                      <span className="text-xs tracking-wide">{t.name}</span>
+                      <span className={premium ? "bg-gold-gradient rounded-full px-3 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-primary" : "rounded-full bg-background/20 px-3 py-1 text-[0.6rem] uppercase tracking-[0.2em]"}>
+                        {premium ? "Premium" : "Standard"}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="mt-3 text-xs text-muted-foreground">{t.desc}</p>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
