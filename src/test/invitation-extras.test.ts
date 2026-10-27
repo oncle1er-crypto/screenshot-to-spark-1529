@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countdown } from "@/lib/invitation-extras";
+import { countdown, parseYouTubeId } from "@/lib/invitation-extras";
 
 describe("countdown", () => {
   it("splits remaining time into days/hours/minutes/seconds", () => {
