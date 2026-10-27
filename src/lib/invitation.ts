@@ -1,10 +1,11 @@
-export type ThemeId = "royal" | "romantique" | "nature" | "moderne" | "afrique" | "corporate";
+export type ThemeId = "royal" | "romantique" | "nature" | "moderne" | "afrique" | "corporate" | "jardin";
 
 export type ThemeTier = "standard" | "premium";
 
 export const THEMES: { id: ThemeId; name: string; desc: string; tier: ThemeTier }[] = [
   { id: "royal", name: "Royal Gold", desc: "Noir profond & floraux dorés", tier: "premium" },
   { id: "romantique", name: "Romantic Bloom", desc: "Pivoines & soie blush", tier: "premium" },
+  { id: "jardin", name: "Jardin de Verre — Rose", desc: "Verre dépoli, roses poudrées & or fin", tier: "premium" },
   { id: "nature", name: "Nature", desc: "Vert sauge, crème", tier: "standard" },
   { id: "moderne", name: "Moderne", desc: "Blanc, noir, argent", tier: "standard" },
   { id: "afrique", name: "African Heritage", desc: "Motifs kente, terracotta & or", tier: "premium" },
@@ -23,8 +24,14 @@ export const EVENT_TYPES = [
 
 export type ProgramStep = { time: string; label: string };
 export type PaymentMethod = { provider: string; number: string; holder: string };
+export type MusicPrefs = { enabled: boolean; url: string; volume: number };
 
 export const PROVIDERS = ["Wave", "Orange Money", "MTN MoMo", "Moov Money", "Virement bancaire"];
+
+export const TIMEZONES = [
+  "Africa/Abidjan", "Africa/Dakar", "Africa/Lagos", "Africa/Douala",
+  "Europe/Paris", "Europe/Brussels", "America/New_York", "Asia/Dubai",
+];
 
 export type Invitation = {
   type: string;
@@ -40,7 +47,27 @@ export type Invitation = {
   program: ProgramStep[];
   payments: PaymentMethod[];
   giftNote: string;
+  /** Phrase d'accueil de l'écran d'entrée (ex. « Cordialement invité(e) »). */
+  welcome?: string;
+  /** Présentation facultative des familles. */
+  families?: string;
+  receptionPlace?: string;
+  receptionAddress?: string;
+  /** URLs de photographies (galerie). */
+  photos?: string[];
+  /** Musique d'ambiance : piste fournie par le client, sous licence adaptée. */
+  music?: MusicPrefs;
+  rsvpDeadline?: string;
+  allowGuests?: boolean;
+  /** Fuseau horaire IANA de l'événement (défaut : celui du visiteur). */
+  tz?: string;
 };
+
+/** Clamp du volume initial de la musique (le brief impose 20–30 % par défaut). */
+export function clampVolume(v: number | undefined): number {
+  if (v === undefined || isNaN(v)) return 0.25;
+  return Math.min(1, Math.max(0.05, v));
+}
 
 export const DEMO: Invitation = {
   type: "Mariage",
