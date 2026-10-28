@@ -359,7 +359,7 @@ function InvitationPage() {
 
   const open = () => {
     setStage("opening");
-    setTimeout(() => setStage("open"), 1700);
+    setTimeout(() => setStage("open"), 2600);
   };
 
   const openJardin = (withMusic: boolean) => {
@@ -379,33 +379,46 @@ function InvitationPage() {
         ? "inv flex min-h-screen flex-col items-center"
         : "inv flex min-h-screen flex-col items-center justify-center px-5 py-10"}>
         {stage !== "open" ? (
-          <div className="flex flex-col items-center gap-10">
-            <div className="relative w-[300px] sm:w-[360px]" style={{ perspective: "1200px" }}>
-              <div className="inv-env relative aspect-[4/3] rounded-sm shadow-luxe">
-                <div className="absolute inset-x-4 top-4 h-[85%] overflow-hidden rounded-sm"
-                  style={stage === "opening" ? { animation: "cardOut 1s 0.6s cubic-bezier(.2,.7,.2,1) both" } : undefined}>
-                  <div className="inv h-full border inv-border" />
-                </div>
-                <div className="inv-env absolute inset-0 rounded-sm" style={{ clipPath: "polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%)" }} />
-                <div className="absolute inset-x-0 top-0 h-[58%] origin-top"
-                  style={{ transformStyle: "preserve-3d", ...(stage === "opening" ? { animation: "flap 0.7s ease-in both" } : {}) }}>
-                  <div className="inv-env h-full brightness-90" style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)" }} />
-                </div>
-                {premium && stage === "closed" && (
-                  <div className="wax-seal absolute left-1/2 top-[42%] z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center font-script text-xl">
-                    {initials(inv.title)}
+          <div className={`flex flex-col items-center gap-12 ${stage === "opening" ? "is-opening" : ""}`}>
+            <div className="flash" aria-hidden />
+            <div className="env-stage w-[300px] sm:w-[360px]" style={{ perspective: "1200px" }}>
+              <div className="env-glow" aria-hidden />
+              {[[8,10,0],[92,20,.6],[15,85,1.2],[85,80,1.8],[50,-8,.9],[3,50,2.2],[97,55,1.5]].map(([l,t,dl],i) => (
+                <span key={i} className="sparkle" style={{ left: `${l}%`, top: `${t}%`, animationDelay: `${dl}s` }} aria-hidden />
+              ))}
+              <div className="env-float">
+                <div className="inv-env relative aspect-[4/3] rounded-sm shadow-luxe" style={{ transformStyle: "preserve-3d" }}>
+                  <div className="card-rise absolute inset-x-4 top-4 h-[85%] overflow-hidden rounded-sm">
+                    <div className="inv flex h-full flex-col items-center justify-center border inv-border">
+                      <p className="font-script text-2xl">{inv.title}</p>
+                    </div>
                   </div>
-                )}
-                <div className="absolute inset-x-0 bottom-6 text-center">
-                  <p className="text-[0.6rem] uppercase tracking-[0.3em] opacity-70">Pour</p>
-                  <p className="font-display text-2xl italic">{n || "Vous"}</p>
+                  <div className="inv-env absolute inset-0 z-[6] rounded-sm" style={{ clipPath: "polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%)" }}>
+                    <div className="absolute inset-x-0 bottom-6 text-center">
+                      <p className="text-[0.6rem] uppercase tracking-[0.3em] opacity-70">Pour</p>
+                      <p className="font-display text-2xl italic">{n || "Vous"}</p>
+                    </div>
+                  </div>
+                  <div className="flap-3d absolute inset-x-0 top-0 z-[7] h-[58%] origin-top" style={{ transformStyle: "preserve-3d" }}>
+                    <div className="inv-env h-full brightness-90" style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)", backfaceVisibility: "hidden" }} />
+                  </div>
+                  {Array.from({ length: 16 }).map((_, i) => (
+                    <span key={i} className="burst z-[9]" aria-hidden
+                      style={{ ["--a" as string]: `${i * 22.5}deg`, ["--d" as string]: `${120 + (i % 3) * 60}px` } as React.CSSProperties} />
+                  ))}
+                  <span className="ring z-[9]" aria-hidden />
+                  <button onClick={open} disabled={stage === "opening"} aria-label="Briser le cachet et ouvrir"
+                    className="wax-seal seal-hint seal-break absolute left-1/2 top-[42%] z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center font-script text-xl">
+                    {premium ? initials(inv.title) : "✦"}
+                  </button>
                 </div>
               </div>
             </div>
             <button onClick={open} disabled={stage === "opening"}
-              className="inv-border rounded-full border px-8 py-3 text-sm tracking-widest uppercase transition hover:opacity-80">
+              className="open-cta inv-border rounded-full border px-8 py-3 text-sm tracking-widest uppercase transition hover:opacity-80">
               Ouvrir mon invitation
             </button>
+            <p className="open-cta -mt-8 text-[0.65rem] uppercase tracking-[0.3em] opacity-50">ou touchez le cachet</p>
           </div>
         ) : premium ? (
           <div className="w-full animate-reveal">
