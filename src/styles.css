@@ -181,7 +181,7 @@
 .is-opening .env-float { animation: envLift 2.6s cubic-bezier(.7,0,.2,1) forwards; }
 @keyframes envLift { 0% { transform: rotateX(8deg); } 15% { transform: scale(1.06) rotateX(0); } 30% { transform: scale(.97) rotate(-2deg); } 38% { transform: scale(1) rotate(1deg); } 100% { transform: translateY(40vh) scale(.9); opacity:0; } }
 .is-opening .seal-break { animation: sealBreak .7s cubic-bezier(.6,-0.4,.4,1.4) forwards; }
-@keyframes sealBreak { 40% { transform: translate(-50%,-50%) scale(1.35); filter: brightness(1.6); } 100% { transform: translate(-50%,-50%) scale(0) rotate(90deg); opacity:0; } }
+@keyframes sealBreak { 40% { transform: scale(1.35); filter: brightness(1.6); } 100% { transform: scale(0) rotate(90deg); opacity:0; } }
 .is-opening .flap-3d { animation: flap3d .8s .55s cubic-bezier(.5,0,.2,1) both; }
 @keyframes flap3d { to { transform: rotateX(180deg); } }
 .is-opening .card-rise { animation: cardRise 1.6s 1s cubic-bezier(.2,.8,.2,1) both; z-index: 5; }
