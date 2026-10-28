@@ -335,6 +335,28 @@ function InvitationPage() {
   const [stage, setStage] = useState<"closed" | "opening" | "open">("closed");
   const [autoMusic, setAutoMusic] = useState(false);
 
+  // Bouton « retour » du téléphone : referme l'invitation au lieu de quitter la page.
+  useEffect(() => {
+    if (stage !== "open") return;
+    window.history.pushState({ invOpen: true }, "");
+    const onPop = () => setStage("closed");
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [stage]);
+
+  const close = () => {
+    if (window.history.state?.invOpen) window.history.back();
+    else setStage("closed");
+    window.scrollTo({ top: 0 });
+  };
+
+  const backButton = stage === "open" && (
+    <button onClick={close} aria-label="Revenir à l'enveloppe"
+      className="fixed left-3 top-3 z-50 rounded-full bg-black/45 px-4 py-2 text-xs text-white backdrop-blur transition hover:bg-black/65">
+      ← Retour
+    </button>
+  );
+
   const open = () => {
     setStage("opening");
     setTimeout(() => setStage("open"), 1700);
@@ -347,11 +369,12 @@ function InvitationPage() {
   };
 
   if (jardin) {
-    return <JardinPage inv={inv} n={n} stage={stage} onOpen={openJardin} autoMusic={autoMusic} />;
+    return <>{backButton}<JardinPage inv={inv} n={n} stage={stage} onOpen={openJardin} autoMusic={autoMusic} /></>;
   }
 
   return (
     <div className={`theme-${inv.theme} min-h-screen`}>
+      {backButton}
       <div className={premium && stage === "open"
         ? "inv flex min-h-screen flex-col items-center"
         : "inv flex min-h-screen flex-col items-center justify-center px-5 py-10"}>
