@@ -63,44 +63,62 @@ function initials(title: string): string {
  * (toucher, molette, clavier) rend immédiatement la main à l'invité.
  * Désactivé quand l'utilisateur préfère un mouvement réduit.
  */
-function useAutoScroll(active: boolean): boolean {
-  const [stopped, setStopped] = useState(false);
+type AutoScroll = { state: "running" | "paused" | "done"; resume: () => void };
+
+function useAutoScroll(active: boolean): AutoScroll {
+  const [state, setState] = useState<AutoScroll["state"]>("running");
   useEffect(() => {
-    if (!active || stopped) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setStopped(true);
-      return;
-    }
+    if (!active) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setState("done"); return; }
+    if (state !== "running") return;
     let raf = 0;
     let running = true;
-    const stop = () => {
+    let acc = 0;
+    const halt = (next: "paused" | "done") => {
       if (!running) return;
       running = false;
       cancelAnimationFrame(raf);
-      setStopped(true);
+      setState(next);
+    };
+    const pause = (e: Event) => {
+      if ((e.target as HTMLElement | null)?.closest?.("[data-autoscroll-ui]")) return;
+      halt("paused");
     };
     const timer = setTimeout(() => {
       const step = () => {
         if (!running) return;
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-          stop();
-          return;
-        }
-        window.scrollBy(0, 0.7);
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) { halt("done"); return; }
+        acc += 0.8;
+        const px = Math.floor(acc);
+        if (px) { window.scrollBy(0, px); acc -= px; }
         raf = requestAnimationFrame(step);
       };
       raf = requestAnimationFrame(step);
-    }, 1400);
+    }, 1200);
     const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
-    events.forEach((e) => window.addEventListener(e, stop, { once: true }));
+    events.forEach((e) => window.addEventListener(e, pause, { passive: true }));
     return () => {
       clearTimeout(timer);
       running = false;
       cancelAnimationFrame(raf);
-      events.forEach((e) => window.removeEventListener(e, stop));
+      events.forEach((e) => window.removeEventListener(e, pause));
     };
-  }, [active, stopped]);
-  return stopped;
+  }, [active, state]);
+  useEffect(() => { if (!active) setState("running"); }, [active]);
+  return { state, resume: () => setState("running") };
+}
+
+function AutoScrollChip({ auto, className = "" }: { auto: AutoScroll; className?: string }) {
+  if (auto.state === "done") return null;
+  return (
+    <button
+      data-autoscroll-ui
+      onClick={auto.state === "paused" ? auto.resume : undefined}
+      className={`fixed bottom-4 left-4 z-50 rounded-full px-4 py-2.5 text-[0.7rem] backdrop-blur ${className}`}
+    >
+      {auto.state === "running" ? "▶ Défilement auto · touchez pour mettre en pause" : "⏸ En pause · toucher ici pour reprendre"}
+    </button>
+  );
 }
 
 /** Sépare « Awa & Kouadio » en deux prénoms pour la composition typographique. */
@@ -305,7 +323,7 @@ function JardinPage({
   onOpen: (withMusic: boolean) => void;
   autoMusic: boolean;
 }) {
-  const autoScrollDone = useAutoScroll(stage === "open");
+  const auto = useAutoScroll(stage === "open");
   return (
     <div className="theme-jardin inv min-h-screen">
       {stage !== "open" ? (
@@ -313,15 +331,7 @@ function JardinPage({
       ) : (
         <JardinOpen inv={inv} n={n} />
       )}
-      {stage === "open" && !autoScrollDone && (
-        <p
-          role="status"
-          className="glass-panel theme-jardin fixed bottom-4 left-4 z-50 max-w-[13rem] px-4 py-2.5 text-[0.7rem] leading-snug"
-          style={{ color: "var(--inv-accent)" }}
-        >
-          Défilement automatique — touchez l'écran pour reprendre la main
-        </p>
-      )}
+      {stage === "open" && <AutoScrollChip auto={auto} className="glass-panel theme-jardin text-[var(--inv-accent)]" />}
       {stage !== "closed" && <MusicPlayer music={inv.music} autoStart={autoMusic} />}
     </div>
   );
@@ -334,6 +344,7 @@ function InvitationPage() {
   const jardin = inv.theme === "jardin";
   const [stage, setStage] = useState<"closed" | "opening" | "open">("closed");
   const [autoMusic, setAutoMusic] = useState(false);
+  const auto = useAutoScroll(stage === "open" && !jardin);
 
   // Bouton « retour » du téléphone : referme l'invitation au lieu de quitter la page.
   useEffect(() => {
@@ -358,6 +369,7 @@ function InvitationPage() {
   );
 
   const open = () => {
+    setAutoMusic(true);
     setStage("opening");
     setTimeout(() => setStage("open"), 2600);
   };
@@ -375,6 +387,8 @@ function InvitationPage() {
   return (
     <div className={`theme-${inv.theme} min-h-screen`}>
       {backButton}
+      {stage === "open" && <AutoScrollChip auto={auto} className="inv inv-border border shadow-luxe" />}
+      {stage !== "closed" && <MusicPlayer music={inv.music} autoStart={autoMusic} />}
       <div className={premium && stage === "open"
         ? "inv flex min-h-screen flex-col items-center"
         : "inv flex min-h-screen flex-col items-center justify-center px-5 py-10"}>
