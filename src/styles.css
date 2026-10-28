@@ -5,9 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-script: "Great Vibes", "Cormorant Garamond", cursive;
+  --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Pattaya", "Great Vibes", cursive;
   --font-lora: "Lora", ui-serif, Georgia, serif;
   --font-dm: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-parisienne: "Parisienne", "Great Vibes", cursive;
@@ -42,18 +43,18 @@
 
 :root {
   --radius: 0.375rem;
-  --ivory: oklch(0.975 0.012 85);
-  --ink: oklch(0.17 0.012 60);
-  --gold: oklch(0.74 0.12 80);
-  --gold-soft: oklch(0.88 0.06 85);
+  --ivory: oklch(0.985 0.003 20);
+  --ink: oklch(0.18 0.005 0);
+  --gold: #fe0075;
+  --gold-soft: oklch(0.93 0.04 0);
   --background: var(--ivory);
   --foreground: var(--ink);
   --card: oklch(0.99 0.006 85);
   --card-foreground: var(--ink);
   --popover: oklch(0.99 0.006 85);
   --popover-foreground: var(--ink);
-  --primary: var(--ink);
-  --primary-foreground: var(--ivory);
+  --primary: #fe0075;
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.93 0.02 82);
   --secondary-foreground: var(--ink);
   --muted: oklch(0.94 0.015 82);
@@ -65,7 +66,7 @@
   --border: oklch(0.87 0.025 80);
   --input: oklch(0.87 0.025 80);
   --ring: var(--gold);
-  --gradient-gold: linear-gradient(135deg, oklch(0.84 0.09 88), oklch(0.68 0.12 70) 55%, oklch(0.86 0.08 90));
+  --gradient-gold: linear-gradient(135deg, #ff6b9d, #fe0075 55%, #e02a5d);
   --shadow-luxe: 0 30px 60px -25px oklch(0.17 0.012 60 / 0.45);
 }
 
@@ -76,7 +77,7 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
   }
-  h1, h2, h3, .font-display { font-family: var(--font-display); }
+  h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.01em; }
 }
 
 @utility text-gold-gradient {
