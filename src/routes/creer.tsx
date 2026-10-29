@@ -290,6 +290,7 @@ function Creer() {
               <div className="mt-3 flex flex-wrap gap-3">
                 <Link to="/reponses" search={{ i: inv.id, k: ownerKey }} onClick={() => void save()} className="rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground">Voir les réponses</Link>
                 <Link to="/imprimer" search={{ d: code }} className="rounded-full border px-5 py-2.5 text-sm">Version imprimable A4</Link>
+                <Link to="/video" search={{ d: code }} className="rounded-full border px-5 py-2.5 text-sm">Vidéo Stories &amp; Reels</Link>
               </div>
             </section>
           )}
