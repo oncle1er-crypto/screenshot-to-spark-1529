@@ -399,7 +399,7 @@ function InvitationPage() {
           <div className="flex w-full max-w-[340px] flex-col items-center gap-8 text-center">
             <p className="text-[0.65rem] uppercase tracking-[0.4em] opacity-70">{n ? `Pour ${n}` : "Un instant pour vous"}</p>
             <button type="button" onClick={open} disabled={stage === "opening"} aria-label="Développer la photo et ouvrir l'invitation" className="w-full">
-              <PolaroidCard inv={inv} develop={stage === "opening"} className={stage === "closed" ? "[&_figure_img]:polaroid-undeveloped" : ""} />
+              <PolaroidCard inv={inv} stage={stage === "opening" ? "opening" : "closed"} />
             </button>
             <button type="button" onClick={open} disabled={stage === "opening"}
               className="inv-border rounded-full border px-8 py-3 text-sm uppercase tracking-widest transition hover:opacity-80">

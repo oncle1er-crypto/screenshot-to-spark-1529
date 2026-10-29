@@ -34,7 +34,7 @@ export function InvitationCard({ inv, className = "" }: { inv: Invitation; class
 }
 
 /** Instant Polaroid : papier déchiré, photo encadrée sur fond flouté, ombre portée. */
-export function PolaroidCard({ inv, className = "", develop = false }: { inv: Invitation; className?: string; develop?: boolean }) {
+export function PolaroidCard({ inv, className = "", stage }: { inv: Invitation; className?: string; stage?: "closed" | "opening" }) {
   const amb = ambianceProps(inv.ambiance);
   const photo = (inv.photos ?? []).find((p) => p.trim()) || THEME_ART.polaroid;
   return (
@@ -43,8 +43,8 @@ export function PolaroidCard({ inv, className = "", develop = false }: { inv: In
         {photo && <div className="polaroid-blur" style={{ backgroundImage: `url("${photo}")` }} aria-hidden />}
         <div className="torn-paper inv relative mx-[6%] my-[7%] flex h-[86%] flex-col items-center justify-between px-[7%] py-[8%] text-center">
           <p className="inv-accent text-[0.6rem] uppercase tracking-[0.35em]">{inv.type}</p>
-          <figure className={`polaroid-frame w-[62%] rotate-[-3deg] ${develop ? "polaroid-eject" : ""}`}>
-            {photo && <img src={photo} alt={(inv.photos ?? []).length ? "Photo des hôtes" : ""} loading="lazy" className={`aspect-square w-full object-cover ${develop ? "polaroid-develop" : ""}`} />}
+          <figure className={`polaroid-frame w-[62%] rotate-[-3deg] ${stage === "opening" ? "polaroid-eject" : ""}`}>
+            {photo && <img src={photo} alt={(inv.photos ?? []).length ? "Photo des hôtes" : ""} loading="lazy" className={`aspect-square w-full object-cover ${stage === "opening" ? "polaroid-develop" : stage === "closed" ? "polaroid-undeveloped" : ""}`} />}
             <figcaption className="font-caveat absolute inset-x-0 bottom-1.5 text-xl leading-none" style={{ color: "var(--inv-fg)" }}>{inv.title || "Votre titre"}</figcaption>
           </figure>
           <div className="space-y-1">
