@@ -68,7 +68,7 @@ export type Invitation = {
   /** Fuseau horaire IANA de l'événement (défaut : celui du visiteur). */
   tz?: string;
   /** Ambiance IA superposée au modèle (couleurs, typographies, musique). */
-  ambiance?: Ambiance;
+  ambiance?: Ambiance | undefined;
   /** Identifiant public servant à enregistrer les réponses et le livre d'or. */
   id?: string;
 };
