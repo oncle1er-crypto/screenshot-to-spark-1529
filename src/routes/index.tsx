@@ -181,7 +181,7 @@ function Index() {
           </div>
           <div className="text-center">
             <Link to="/video" search={{ d: demoCode }} aria-label="Ouvrir la vidéo de démonstration" className="mx-auto block aspect-[9/16] w-64 overflow-hidden rounded-[2.2rem] border-8 border-background/80 bg-primary/20">
-              <img src={THEME_ART_ROYAL} alt="" className="h-full w-full object-cover" loading="lazy" />
+              <img src={THEME_ART.royal} alt="" className="h-full w-full object-cover" loading="lazy" />
             </Link>
             <p className="mt-4 text-sm text-background/60">Environ 30 à 45 secondes, selon la longueur de l'invitation</p>
           </div>
