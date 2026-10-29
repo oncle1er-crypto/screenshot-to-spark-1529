@@ -1,5 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { DEMO, decodeInvitation, formatDate } from "@/lib/invitation";
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
+import { DEMO, THEMES, decodeInvitation, encodeInvitation, formatDate } from "@/lib/invitation";
+import { MODEL_DETAILS } from "@/components/ModelSheet";
+import { parseYouTubeId } from "@/lib/invitation-extras";
 import { InvitationCard } from "@/components/InvitationCard";
 
 export const Route = createFileRoute("/imprimer")({
@@ -24,6 +28,16 @@ function Imprimer() {
   const inv = (d && decodeInvitation(d)) || DEMO;
   const photos = (inv.photos ?? []).filter(Boolean).slice(0, 4);
   const program = inv.program.filter((p) => p.label);
+  const [qr, setQr] = useState({ url: "", img: "" });
+  useEffect(() => {
+    const url = inv.id && inv.id !== "demo"
+      ? `${window.location.origin}/i/${inv.id}`
+      : `${window.location.origin}/invitation?d=${d ?? encodeInvitation(inv)}`;
+    QRCode.toDataURL(url, { margin: 1, width: 480, errorCorrectionLevel: "M" }).then((img) => setQr({ url, img })).catch(() => {});
+  }, [d, inv.id]);
+  const theme = THEMES.find((t) => t.id === inv.theme);
+  const details = MODEL_DETAILS[inv.theme];
+  const music = inv.music?.enabled && inv.music.url ? (parseYouTubeId(inv.music.url) ? "Piste YouTube choisie par les hôtes" : "Piste audio choisie par les hôtes") : "Aucune musique";
 
   return (
     <div className="print-root min-h-screen bg-muted py-8 print:bg-transparent print:py-0">
@@ -63,15 +77,54 @@ function Imprimer() {
           )}
           {photos.length > 0 && (
             <div className={`grid gap-3 ${photos.length > 1 ? "grid-cols-2" : ""}`}>
-              {photos.map((src, i) => <img key={i} src={src} alt={`Photo ${i + 1}`} className="aspect-[4/3] w-full rounded-sm object-cover" />)}
+              {photos.map((src, i) => <img key={i} src={src} alt={`Photo ${i + 1}`} className="aspect-[4/3] max-h-[62mm] w-full rounded-sm object-cover" />)}
             </div>
           )}
           <div className="mt-auto space-y-1 text-sm">
             {inv.dress && <p><b>Dress code :</b> {inv.dress}</p>}
             {inv.rsvpDeadline && <p>Merci de confirmer votre présence avant le {formatDate(inv.rsvpDeadline)}.</p>}
-            <p className="text-xs text-muted-foreground">Confirmez votre présence et signez le livre d'or sur l'invitation digitale envoyée par les hôtes.</p>
+            {qr.img && (
+              <div className="mx-auto flex items-center gap-4 pt-3 text-left">
+                <img src={qr.img} alt="QR code de l'invitation digitale" width={110} height={110} className="h-[28mm] w-[28mm]" />
+                <p className="max-w-[70mm] text-xs">Scannez ce code pour ouvrir l'invitation digitale, confirmer votre présence et signer le livre d'or.</p>
+              </div>
+            )}
           </div>
         </div>
+      </section>
+
+      {/* Page 3 : fiche modèle complète (pour l'imprimeur et les hôtes) */}
+      <section className="a4-page mx-auto mt-8 bg-background p-[16mm] text-sm text-foreground shadow-lg print:mt-0 print:shadow-none">
+        <p className="text-xs uppercase tracking-[0.35em] text-muted-foreground">Fiche du faire-part</p>
+        <h2 className="mt-1 font-display text-3xl">{theme?.name} — {inv.title}</h2>
+        <div className="mt-6 grid grid-cols-[1fr_32mm] gap-6">
+          <dl className="grid grid-cols-[34mm_1fr] gap-x-4 gap-y-2">
+            <dt className="text-muted-foreground">Événement</dt><dd>{inv.type}</dd>
+            <dt className="text-muted-foreground">Hôtes</dt><dd>{inv.hosts}</dd>
+            {inv.families && <><dt className="text-muted-foreground">Familles</dt><dd>{inv.families}</dd></>}
+            <dt className="text-muted-foreground">Date & heure</dt><dd className="capitalize">{formatDate(inv.date)}{inv.time && ` · ${inv.time.replace(":", "H")}`}</dd>
+            <dt className="text-muted-foreground">Cérémonie</dt><dd>{inv.place}, {inv.address}</dd>
+            {inv.receptionPlace && <><dt className="text-muted-foreground">Réception</dt><dd>{inv.receptionPlace}{inv.receptionAddress && `, ${inv.receptionAddress}`}</dd></>}
+            <dt className="text-muted-foreground">Message</dt><dd className="italic">« {inv.message} »</dd>
+            {inv.dress && <><dt className="text-muted-foreground">Dress code</dt><dd>{inv.dress}</dd></>}
+            {inv.rsvpDeadline && <><dt className="text-muted-foreground">Réponse avant</dt><dd>{formatDate(inv.rsvpDeadline)}</dd></>}
+            <dt className="text-muted-foreground">Musique</dt><dd>{music}{details && ` · style conseillé : ${details.music}`}</dd>
+            {details && <><dt className="text-muted-foreground">Finitions</dt><dd>{details.finish.join(" · ")}</dd></>}
+            {details && <><dt className="text-muted-foreground">Typographie</dt><dd>{details.fonts}</dd></>}
+            {program.length > 0 && <><dt className="text-muted-foreground">Programme</dt><dd>{program.map((p) => `${p.time} ${p.label}`).join(" · ")}</dd></>}
+          </dl>
+          {qr.img && (
+            <div className="text-center">
+              <img src={qr.img} alt="QR code de l'invitation digitale" width={120} height={120} className="w-[32mm]" />
+              <p className="mt-1 break-all text-[0.55rem] text-muted-foreground">{qr.url.length < 60 ? qr.url : "Invitation digitale"}</p>
+            </div>
+          )}
+        </div>
+        {photos.length > 0 && (
+          <div className="mt-6 grid grid-cols-4 gap-3">
+            {photos.map((src, i) => <img key={i} src={src} alt={`Photo ${i + 1}`} className="aspect-square w-full rounded-sm object-cover" />)}
+          </div>
+        )}
       </section>
     </div>
   );
