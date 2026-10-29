@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { registerOwner } from "@/lib/responses.functions";
+import { registerOwner, uploadPhoto } from "@/lib/responses.functions";
 import { randomId } from "@/lib/invitation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { InvitationCard } from "@/components/InvitationCard";
@@ -38,6 +38,32 @@ function Creer() {
   const [saved, setSaved] = useState("");
   const [menu, setMenu] = useState<{ label: string; el: HTMLElement }[] | null>(null);
   const register = useServerFn(registerOwner);
+  const upload = useServerFn(uploadPhoto);
+  const [uploading, setUploading] = useState("");
+
+  // Réduit la photo (1600 px max, JPEG) puis l'envoie ; l'adresse obtenue rejoint la galerie.
+  const addFiles = async (files: FileList | null) => {
+    if (!files?.length || !inv.id || !ownerKey) return;
+    const urls: string[] = [];
+    for (const [i, f] of Array.from(files).slice(0, 6).entries()) {
+      setUploading(`Envoi de la photo ${i + 1}/${Math.min(files.length, 6)}…`);
+      try {
+        const bmp = await createImageBitmap(f);
+        const r = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r);
+        c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+        const data = c.toDataURL("image/jpeg", 0.85).split(",")[1];
+        const res = await upload({ data: { id: inv.id, key: ownerKey, type: "image/jpeg", data } });
+        if (res.ok) urls.push(res.url); else setUploading(res.error);
+      } catch { setUploading("Cette photo n'a pas pu être lue."); }
+    }
+    if (urls.length) {
+      setInv((v) => ({ ...v, photos: [...(v.photos ?? []).filter(Boolean), ...urls] }));
+      setUploading(`${urls.length} photo(s) ajoutée(s) ✓`);
+    }
+    setTimeout(() => setUploading(""), 3000);
+  };
 
   // Brouillon local : reprend l'invitation en cours, sinon en crée une nouvelle avec son identifiant.
   useEffect(() => {
@@ -149,7 +175,7 @@ function Creer() {
 
           <section className="space-y-3">
             <h2 className="text-xl">5. Photographies (facultatif)</h2>
-            <p className="text-xs text-muted-foreground">Collez l'adresse (URL) de chaque photo. Sans photo, la galerie disparaît de l'invitation.</p>
+            <p className="text-xs text-muted-foreground">Chargez vos photos depuis votre téléphone ou collez leur adresse. Dans les modèles Atelier et Kraft, elles s'affichent façon Polaroid. Sans photo, la galerie disparaît de l'invitation.</p>
             {(inv.photos ?? []).map((url, i) => (
               <div key={i} className="flex gap-2">
                 <input className={field} value={url} placeholder="https://…/photo.jpg"
@@ -159,7 +185,13 @@ function Creer() {
               </div>
             ))}
             <button className="rounded-full border px-4 py-1.5 text-sm"
-              onClick={() => setInv({ ...inv, photos: [...(inv.photos ?? []), ""] })}>+ Ajouter une photo</button>
+              onClick={() => setInv({ ...inv, photos: [...(inv.photos ?? []), ""] })}>+ Ajouter une adresse</button>
+            <label className="ml-2 inline-flex cursor-pointer rounded-full bg-primary px-4 py-1.5 text-sm text-primary-foreground">
+              📷 Charger mes photos
+              <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only"
+                onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} />
+            </label>
+            {uploading && <p role="status" className="text-xs text-muted-foreground">{uploading}</p>}
           </section>
 
           <section className="space-y-3">
