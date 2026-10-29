@@ -8,6 +8,7 @@ const PALETTES: Record<ThemeId, Palette> = {
   romantique: { bg1: "#f7e3e3", bg2: "#e8b7bf", card: "rgba(255,248,246,0.82)", ink: "#4a2a31", accent: "#b25a72" },
   jardin: { bg1: "#f6e7ea", bg2: "#d9b8c0", card: "rgba(255,255,255,0.72)", ink: "#4b3036", accent: "#b8925a" },
   atelier: { bg1: "#efe6da", bg2: "#c9b49a", card: "rgba(252,248,240,0.86)", ink: "#4a2f2a", accent: "#7a2a33" },
+  polaroid: { bg1: "#efe9df", bg2: "#d9c7ae", card: "rgba(255,253,248,0.92)", ink: "#2b2622", accent: "#c0563f" },
   kraft: { bg1: "#3b2a1e", bg2: "#b08a5e", card: "rgba(196,160,118,0.88)", ink: "#3a2616", accent: "#a8741f" },
   nature: { bg1: "#eef1e6", bg2: "#a9b996", card: "rgba(250,248,240,0.85)", ink: "#2f3b2a", accent: "#6d7f55" },
   moderne: { bg1: "#f4f4f4", bg2: "#bdbdbd", card: "rgba(255,255,255,0.88)", ink: "#111111", accent: "#777777" },

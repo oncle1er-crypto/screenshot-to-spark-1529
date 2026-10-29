@@ -72,7 +72,7 @@ function Index() {
           </div>
           <OpenInvitation />
           <div className="mt-12 flex gap-9 text-xs tracking-wide text-muted-foreground">
-            <span><b className="block font-display text-2xl font-medium text-foreground">7</b>univers graphiques</span>
+            <span><b className="block font-display text-2xl font-medium text-foreground">{THEMES.length}</b>univers graphiques</span>
             <span><b className="block font-display text-2xl font-medium text-foreground">2 min</b>pour créer</span>
             <span><b className="block font-display text-2xl font-medium text-foreground">∞</b>partages WhatsApp</span>
           </div>
@@ -102,7 +102,7 @@ function Index() {
 
       <section id="modeles" className="border-t py-20">
         <div className="mx-auto max-w-6xl px-5">
-          <h2 className="text-4xl md:text-5xl">Huit univers, mille émotions</h2>
+          <h2 className="text-4xl md:text-5xl">{THEMES.length} univers, mille émotions</h2>
           <p className="mt-3 text-muted-foreground">Touchez un modèle pour découvrir sa fiche, scanner sa démo et le personnaliser. Chaque univers possède ses ornements, ses textures et sa typographie.</p>
           <div className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-3">
             {THEMES.map((t) => {

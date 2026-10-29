@@ -1,6 +1,7 @@
+import type { Ambiance } from "@/lib/ambiance";
 import musicAsset from "@/assets/gymnopedie-cc0.mp3.asset.json";
 
-export type ThemeId = "royal" | "romantique" | "nature" | "moderne" | "afrique" | "corporate" | "jardin" | "atelier" | "kraft";
+export type ThemeId = "royal" | "romantique" | "nature" | "moderne" | "afrique" | "corporate" | "jardin" | "atelier" | "kraft" | "polaroid";
 
 export type ThemeTier = "standard" | "premium";
 
@@ -12,6 +13,7 @@ export const THEMES: { id: ThemeId; name: string; desc: string; tier: ThemeTier 
   { id: "moderne", name: "Moderne", desc: "Blanc, noir, argent", tier: "standard" },
   { id: "atelier", name: "Atelier Fait Main", desc: "Papier coton, fleurs séchées & cachet de cire", tier: "premium" },
   { id: "kraft", name: "Kraft & Cachet", desc: "Papier kraft déroulé, ficelle & cachet de cire", tier: "premium" },
+  { id: "polaroid", name: "Instant Polaroid", desc: "Photos instantanées, flou doux & papier déchiré", tier: "premium" },
   { id: "afrique", name: "African Heritage", desc: "Motifs kente, terracotta & or", tier: "premium" },
   { id: "corporate", name: "Corporate", desc: "Bleu nuit, métal", tier: "standard" },
 ];
@@ -65,6 +67,8 @@ export type Invitation = {
   allowGuests?: boolean;
   /** Fuseau horaire IANA de l'événement (défaut : celui du visiteur). */
   tz?: string;
+  /** Ambiance IA superposée au modèle (couleurs, typographies, musique). */
+  ambiance?: Ambiance;
   /** Identifiant public servant à enregistrer les réponses et le livre d'or. */
   id?: string;
 };
