@@ -4,4 +4,6 @@
 - [x] RSVP + livre d'or enregistrés, page « Réponses » pour les mariés
 - [x] Version imprimable A4
 - [x] Édition mobile simplifiée (barre flottante)
-- [ ] Générateur d'ambiances IA dans l'éditeur (option 1 retenue) — à faire ensuite
+- [x] Générateur d'ambiances IA dans l'éditeur
+- [x] Modèle Instant Polaroid (sans enveloppe, papier déchiré, A4)
+- [ ] Test du QR code sur un vrai téléphone — à faire par l'utilisateur
