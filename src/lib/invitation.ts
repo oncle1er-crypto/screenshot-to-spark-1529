@@ -1,3 +1,5 @@
+import musicAsset from "@/assets/gymnopedie-cc0.mp3.asset.json";
+
 export type ThemeId = "royal" | "romantique" | "nature" | "moderne" | "afrique" | "corporate" | "jardin";
 
 export type ThemeTier = "standard" | "premium";
@@ -61,6 +63,8 @@ export type Invitation = {
   allowGuests?: boolean;
   /** Fuseau horaire IANA de l'événement (défaut : celui du visiteur). */
   tz?: string;
+  /** Identifiant public servant à enregistrer les réponses et le livre d'or. */
+  id?: string;
 };
 
 /** Clamp du volume initial de la musique (le brief impose 20–30 % par défaut). */
@@ -91,7 +95,17 @@ export const DEMO: Invitation = {
     { provider: "Orange Money", number: "+225 07 00 00 00 01", holder: "Kouadio N'Guessan" },
   ],
   giftNote: "Votre présence est notre plus beau cadeau. Pour ceux qui le souhaitent, une enveloppe digitale est disponible.",
+  /** Gymnopédie n°1 (Satie), enregistrement CC0 — Wikimedia Commons. */
+  music: { enabled: true, url: musicAsset.url, volume: 0.25 },
+  allowGuests: true,
+  id: "demo",
 };
+
+export function randomId(len = 12): string {
+  const a = "abcdefghijkmnpqrstuvwxyz23456789";
+  const b = crypto.getRandomValues(new Uint8Array(len));
+  return Array.from(b, (x) => a[x % a.length]).join("");
+}
 
 export function encodeInvitation(inv: Invitation): string {
   const bytes = new TextEncoder().encode(JSON.stringify(inv));
