@@ -163,6 +163,32 @@ function Index() {
         </div>
       </section>
 
+      <section id="video" className="bg-foreground py-20 text-background">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 md:grid-cols-[1.3fr_1fr]">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full border border-primary/50 bg-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary">▶ Vidéo de faire-part</p>
+            <h2 className="mt-5 text-4xl text-background md:text-5xl">Votre faire-part en <span className="font-script text-primary">Stories et Reels</span></h2>
+            <p className="mt-4 text-background/70">Tout votre faire-part en une vidéo, prête pour les réseaux et à garder pour vous.</p>
+            <ul className="mt-6 space-y-3 text-background/85">
+              {["Full HD vertical, au bon format pour une story, un reel ou le groupe de la famille.", "Même musique, mêmes photos, mêmes mots que ce que lisent vos invités.", "Un seul clic. Aucun montage, aucune compétence vidéo.", "Modifiez l'invitation, refaites la vidéo : elle est toujours à jour.", "Se télécharge facilement sur votre appareil."].map((t) => (
+                <li key={t} className="flex gap-3"><span className="text-primary">✓</span>{t}</li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-wrap items-center gap-5">
+              <Link to="/creer" className="rounded-full bg-primary px-7 py-3.5 font-semibold text-primary-foreground">Créer un faire-part</Link>
+              <Link to="/video" search={{ d: demoCode }} className="font-semibold underline-offset-4 hover:underline">Voir la vidéo de démo</Link>
+            </div>
+          </div>
+          <div className="text-center">
+            <Link to="/video" search={{ d: demoCode }} aria-label="Ouvrir la vidéo de démonstration" className="mx-auto block aspect-[9/16] w-64 overflow-hidden rounded-[2.2rem] border-8 border-background/80 bg-primary/20">
+              <img src={THEME_ART_ROYAL} alt="" className="h-full w-full object-cover" loading="lazy" />
+            </Link>
+            <p className="mt-4 text-sm text-background/60">Environ 30 à 45 secondes, selon la longueur de l'invitation</p>
+          </div>
+        </div>
+      </section>
+
+
       <section id="tarifs" className="border-t bg-secondary/50 py-20">
         <div className="mx-auto max-w-4xl px-5">
           <h2 className="text-center text-4xl md:text-5xl">Standard ou Premium</h2>
