@@ -49,6 +49,7 @@ const FAQ = [
 ];
 
 function Index() {
+  const [sheet, setSheet] = useState<ThemeId | null>(null);
   return (
     <div className="min-h-screen">
       <SiteHeader />
