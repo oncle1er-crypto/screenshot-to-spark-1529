@@ -15,6 +15,7 @@ import { Route as ImprimerRouteImport } from './routes/imprimer'
 import { Route as InvitationRouteImport } from './routes/invitation'
 import { Route as ReponsesRouteImport } from './routes/reponses'
 import { Route as VideoRouteImport } from './routes/video'
+import { Route as IIdRouteImport } from './routes/i.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const VideoRoute = VideoRouteImport.update({
   path: '/video',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IIdRoute = IIdRouteImport.update({
+  id: '/i/$id',
+  path: '/i/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/invitation': typeof InvitationRoute
   '/reponses': typeof ReponsesRoute
   '/video': typeof VideoRoute
+  '/i/$id': typeof IIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/invitation': typeof InvitationRoute
   '/reponses': typeof ReponsesRoute
   '/video': typeof VideoRoute
+  '/i/$id': typeof IIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,13 +79,27 @@ export interface FileRoutesById {
   '/invitation': typeof InvitationRoute
   '/reponses': typeof ReponsesRoute
   '/video': typeof VideoRoute
+  '/i/$id': typeof IIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/creer' | '/imprimer' | '/invitation' | '/reponses' | '/video'
+    | '/'
+    | '/creer'
+    | '/imprimer'
+    | '/invitation'
+    | '/reponses'
+    | '/video'
+    | '/i/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/creer' | '/imprimer' | '/invitation' | '/reponses' | '/video'
+  to:
+    | '/'
+    | '/creer'
+    | '/imprimer'
+    | '/invitation'
+    | '/reponses'
+    | '/video'
+    | '/i/$id'
   id:
     | '__root__'
     | '/'
@@ -86,6 +108,7 @@ export interface FileRouteTypes {
     | '/invitation'
     | '/reponses'
     | '/video'
+    | '/i/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -95,6 +118,7 @@ export interface RootRouteChildren {
   InvitationRoute: typeof InvitationRoute
   ReponsesRoute: typeof ReponsesRoute
   VideoRoute: typeof VideoRoute
+  IIdRoute: typeof IIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -141,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VideoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/i/$id': {
+      id: '/i/$id'
+      path: '/i/$id'
+      fullPath: '/i/$id'
+      preLoaderRoute: typeof IIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -151,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   InvitationRoute: InvitationRoute,
   ReponsesRoute: ReponsesRoute,
   VideoRoute: VideoRoute,
+  IIdRoute: IIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
