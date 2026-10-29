@@ -3,7 +3,7 @@ import { formatDate, isPremiumTheme, type Invitation } from "@/lib/invitation";
 import { THEME_ART } from "@/lib/theme-assets";
 
 export function InvitationCard({ inv, className = "" }: { inv: Invitation; className?: string }) {
-  const art = THEME_ART[inv.theme];
+  const art = inv.cover || THEME_ART[inv.theme];
   const premium = isPremiumTheme(inv.theme);
   const amb = ambianceProps(inv.ambiance);
   if (inv.theme === "polaroid") return <PolaroidCard inv={inv} className={className} />;
@@ -11,7 +11,7 @@ export function InvitationCard({ inv, className = "" }: { inv: Invitation; class
     <div className={`theme-${inv.theme} ${amb.className} ${className}`} style={amb.style}>
       <div className="inv inv-pattern relative aspect-[3/4.2] w-full overflow-hidden rounded-sm shadow-luxe">
         {art && <img src={art} alt="" loading="lazy" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />}
-        <div className="inv-border relative m-[6%] flex h-[88%] flex-col items-center justify-between border p-[7%] text-center">
+        <div style={inv.cover ? { background: "color-mix(in oklab, var(--inv-bg) 70%, transparent)", color: "var(--inv-fg)", backdropFilter: "blur(3px)" } : undefined} className="inv-border relative m-[6%] flex h-[88%] flex-col items-center justify-between border p-[7%] text-center">
           <p className="inv-accent text-[0.6rem] uppercase tracking-[0.35em]">{inv.type}</p>
           <div className="space-y-3">
             <p className="text-xs opacity-80">{inv.hosts}</p>

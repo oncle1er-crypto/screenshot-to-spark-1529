@@ -118,3 +118,63 @@ export const getInvitationCode = createServerFn({ method: "GET" })
     const { data: row } = await db.from("invitation_owners").select("code").eq("invitation_id", data.id).maybeSingle();
     return { code: row?.code ?? null };
   });
+
+/** Couverture IA : décor seul (sans texte ni personne), stocké avec les photos de l'invitation. */
+export const generateCover = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      id: idSchema, key: keySchema,
+      eventType: z.string().trim().min(1).max(60),
+      mood: z.string().trim().min(1).max(200),
+      theme: z.string().trim().max(40),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const apiKey = process.env["LOVABLE_API_KEY"];
+    if (!apiKey) return { ok: false as const, error: "Le générateur de couverture n'est pas configuré." };
+    const db = await admin();
+    const hash = await sha256(data.key);
+    const { data: row } = await db.from("invitation_owners").select("key_hash").eq("invitation_id", data.id).maybeSingle();
+    if (row && row.key_hash !== hash) return { ok: false as const, error: "Clé invalide" };
+    if (!row) await db.from("invitation_owners").insert({ invitation_id: data.id, key_hash: hash, title: "" });
+
+    const prompt = `Vertical decorative background artwork for a premium ${data.eventType} invitation in Côte d'Ivoire. Mood: ${data.mood}. Style inspired by the "${data.theme}" stationery theme. Elegant textures, florals or ornaments framing the edges, soft cinematic light, calm uncluttered empty area in the center and lower third for overlaid text. Absolutely no text, no letters, no numbers, no logos, no people, no faces.`;
+    const res = await fetch("https://ai.gateway.lovable.dev/v1/images/generations", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "X-Lovable-AIG-SDK": "fetch" },
+      body: JSON.stringify({ model: "openai/gpt-image-2.5-sunburst", prompt, size: "1024x1536", quality: "medium", output_format: "webp", stream: true, partial_images: 1 }),
+    });
+    if (!res.ok || !res.body) {
+      console.error("cover", res.status, await res.text().catch(() => ""));
+      if (res.status === 429) return { ok: false as const, error: "Trop de demandes, réessayez dans un instant." };
+      if (res.status === 402) return { ok: false as const, error: "Crédits IA épuisés pour le moment." };
+      return { ok: false as const, error: "Le générateur est momentanément indisponible." };
+    }
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "", b64 = "", failed = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const frame = buf.slice(0, i); buf = buf.slice(i + 2);
+        const line = frame.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join("");
+        if (!line || line === "[DONE]") continue;
+        try {
+          const ev = JSON.parse(line) as { type?: string; b64_json?: string; error?: { message?: string } };
+          if (ev.type === "error" || ev.error) failed = ev.error?.message ?? "erreur";
+          if (ev.b64_json) b64 = ev.b64_json;
+        } catch { /* partial frame */ }
+      }
+    }
+    if (!b64) { console.error("cover: no image", failed); return { ok: false as const, error: "Aucune image reçue, réessayez." }; }
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const path = `${data.id}/cover-${crypto.randomUUID()}.webp`;
+    const up = await db.storage.from("invitation-photos").upload(path, bytes, { contentType: "image/webp" });
+    if (up.error) { console.error(up.error); return { ok: false as const, error: "Échec de l'enregistrement" }; }
+    const s = await db.storage.from("invitation-photos").createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
+    if (s.error || !s.data) return { ok: false as const, error: "Échec de l'enregistrement" };
+    return { ok: true as const, url: s.data.signedUrl };
+  });
