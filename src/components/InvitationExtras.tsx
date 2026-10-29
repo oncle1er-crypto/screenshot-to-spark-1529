@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { formatDate, type Invitation } from "@/lib/invitation";
+import { useServerFn } from "@tanstack/react-start";
+import { listGuestbook, signGuestbook, submitRsvp } from "@/lib/responses.functions";
 import { countdown, eventStart, googleCalendarUrl, icsContent, whatsappUrl } from "@/lib/invitation-extras";
 
 const btn = "inv-border inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm transition hover:opacity-80";
@@ -213,42 +215,51 @@ export function MonthCalendarBlock({ inv }: { inv: Invitation }) {
   );
 }
 
-/**
- * Confirmation de présence. Sans backend connecté, le formulaire fonctionne
- * en mode démonstration : la saisie n'est ni envoyée ni présentée comme enregistrée.
- */
+/** Confirmation de présence, enregistrée et visible par les mariés. */
 export function RsvpBlock({ inv }: { inv: Invitation }) {
+  const send = useServerFn(submitRsvp);
   const [name, setName] = useState("");
   const [attending, setAttending] = useState<"yes" | "no">("yes");
   const [guests, setGuests] = useState(0);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
-  const [demoNotice, setDemoNotice] = useState(false);
+  const [state, setState] = useState<"idle" | "sending" | "done">("idle");
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setError("Indiquez votre nom pour confirmer.");
-      setDemoNotice(false);
-      return;
+    if (!name.trim()) { setError("Indiquez votre nom pour confirmer."); return; }
+    if (!inv.id) { setError("Cette invitation n'accepte pas encore les réponses en ligne."); return; }
+    setError(""); setState("sending");
+    try {
+      const r = await send({ data: { id: inv.id, name: name.trim(), attending: attending === "yes", guests, note: note.trim() } });
+      if (!r.ok) throw new Error();
+      setState("done");
+    } catch {
+      setState("idle"); setError("L'envoi a échoué. Vérifiez votre connexion et réessayez.");
     }
-    setError("");
-    setDemoNotice(true);
   };
 
-  const input = "inv-border w-full rounded-lg border bg-white/60 px-3 py-2.5 text-sm outline-none focus:border-current";
+  const input = "inv-border w-full rounded-lg border bg-white/60 px-3 py-2.5 text-sm text-black outline-none focus:border-current";
+
+  if (state === "done") {
+    return (
+      <Section title="Confirmer sa présence">
+        <p role="status" className="font-display text-xl italic">
+          Merci {name.trim()} ! {attending === "yes" ? "Votre présence est bien notée." : "Votre réponse est bien notée."}
+        </p>
+      </Section>
+    );
+  }
 
   return (
     <Section title="Confirmer sa présence">
       {inv.rsvpDeadline && (
-        <p className="text-xs opacity-75">
-          Merci de répondre avant le <b>{formatDate(inv.rsvpDeadline)}</b>.
-        </p>
+        <p className="text-xs opacity-75">Merci de répondre avant le <b>{formatDate(inv.rsvpDeadline)}</b>.</p>
       )}
-      <form onSubmit={submit} className="mx-auto max-w-sm space-y-3 text-left" noValidate={false}>
+      <form onSubmit={submit} className="mx-auto max-w-sm space-y-3 text-left">
         <label className="block text-sm">
           Votre nom
-          <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="M. et Mme Traoré" required />
+          <input className={input} value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="M. et Mme Traoré" required />
         </label>
         <fieldset className="text-sm">
           <legend className="sr-only">Serez-vous présent(e) ?</legend>
@@ -271,16 +282,70 @@ export function RsvpBlock({ inv }: { inv: Invitation }) {
         )}
         <label className="block text-sm">
           Un mot pour les mariés (facultatif)
-          <textarea rows={2} className={input} value={note} onChange={(e) => setNote(e.target.value)} />
+          <textarea rows={2} maxLength={500} className={input} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
-        {error && <p role="alert" className="text-xs font-semibold text-red-700">{error}</p>}
-        <button type="submit" className={`${btn} w-full`}>Envoyer ma réponse</button>
-        {demoNotice && (
-          <p role="status" className="inv-border rounded-lg border border-dashed p-3 text-center text-xs opacity-85">
-            Mode démonstration : votre réponse n'a pas été envoyée. L'enregistrement des réponses sera activé prochainement.
-          </p>
-        )}
+        {error && <p role="alert" className="text-xs font-semibold text-destructive">{error}</p>}
+        <button type="submit" disabled={state === "sending"} className={`${btn} w-full disabled:opacity-50`}>
+          {state === "sending" ? "Envoi…" : "Envoyer ma réponse"}
+        </button>
       </form>
+    </Section>
+  );
+}
+
+type GuestEntry = { id: string; name: string; message: string; created_at: string };
+
+/** Livre d'or : chaque message est enregistré et visible par tous les invités. */
+export function GuestbookBlock({ inv }: { inv: Invitation }) {
+  const sign = useServerFn(signGuestbook);
+  const list = useServerFn(listGuestbook);
+  const [entries, setEntries] = useState<GuestEntry[]>([]);
+  const [name, setName] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+  const id = inv.id;
+
+  useEffect(() => {
+    if (!id) return;
+    list({ data: { id } }).then(setEntries).catch(() => {});
+  }, [id, list]);
+
+  if (!id) return null;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !message.trim()) { setError("Indiquez votre nom et un message."); return; }
+    setError(""); setSending(true);
+    try {
+      const r = await sign({ data: { id, name: name.trim(), message: message.trim() } });
+      if (!r.ok) throw new Error();
+      setMessage("");
+      setEntries(await list({ data: { id } }));
+    } catch {
+      setError("L'envoi a échoué. Réessayez.");
+    } finally { setSending(false); }
+  };
+
+  const input = "inv-border w-full rounded-lg border bg-white/60 px-3 py-2.5 text-sm text-black outline-none focus:border-current";
+  return (
+    <Section title="Livre d'or">
+      <form onSubmit={submit} className="mx-auto max-w-sm space-y-3 text-left">
+        <input aria-label="Votre nom" className={input} value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="Votre nom" />
+        <textarea aria-label="Votre message" rows={3} maxLength={500} className={input} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Un mot doux pour les mariés…" />
+        {error && <p role="alert" className="text-xs font-semibold text-destructive">{error}</p>}
+        <button type="submit" disabled={sending} className={`${btn} w-full disabled:opacity-50`}>{sending ? "Envoi…" : "Signer le livre d'or"}</button>
+      </form>
+      {entries.length > 0 && (
+        <ul className="mx-auto max-w-sm space-y-3 text-left">
+          {entries.slice(0, 20).map((g) => (
+            <li key={g.id} className="inv-border rounded-lg border p-3">
+              <p className="font-display text-base italic">« {g.message} »</p>
+              <p className="mt-1 text-xs opacity-70">— {g.name}</p>
+            </li>
+          ))}
+        </ul>
+      )}
     </Section>
   );
 }

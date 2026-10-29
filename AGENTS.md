@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+- Guest responses (RSVP, guestbook) are written/read only via server functions in src/lib/responses.functions.ts using the admin client; tables have RLS on with no client policies. Why: no user accounts yet — couples access their dashboard with a secret owner key (hashed in invitation_owners) kept in the editor's local draft, never in the shared link.
+- decodeInvitation merges BASE (not DEMO) so shared links never inherit the demo's music or response id.

@@ -1,3 +1,5 @@
+import musicAsset from "@/assets/gymnopedie-cc0.mp3.asset.json";
+
 export type ThemeId = "royal" | "romantique" | "nature" | "moderne" | "afrique" | "corporate" | "jardin";
 
 export type ThemeTier = "standard" | "premium";
@@ -61,6 +63,8 @@ export type Invitation = {
   allowGuests?: boolean;
   /** Fuseau horaire IANA de l'événement (défaut : celui du visiteur). */
   tz?: string;
+  /** Identifiant public servant à enregistrer les réponses et le livre d'or. */
+  id?: string;
 };
 
 /** Clamp du volume initial de la musique (le brief impose 20–30 % par défaut). */
@@ -69,7 +73,8 @@ export function clampVolume(v: number | undefined): number {
   return Math.min(1, Math.max(0.05, v));
 }
 
-export const DEMO: Invitation = {
+/** Valeurs par défaut fusionnées au décodage d'un lien (sans musique ni identifiant de démo). */
+const BASE: Invitation = {
   type: "Mariage",
   title: "Awa & Kouadio",
   hosts: "Les familles Koné et N'Guessan",
@@ -93,6 +98,20 @@ export const DEMO: Invitation = {
   giftNote: "Votre présence est notre plus beau cadeau. Pour ceux qui le souhaitent, une enveloppe digitale est disponible.",
 };
 
+export const DEMO: Invitation = {
+  ...BASE,
+  /** Gymnopédie n°1 (Satie), enregistrement CC0 — Wikimedia Commons. */
+  music: { enabled: true, url: musicAsset.url, volume: 0.25 },
+  allowGuests: true,
+  id: "demo",
+};
+
+export function randomId(len = 12): string {
+  const a = "abcdefghijkmnpqrstuvwxyz23456789";
+  const b = crypto.getRandomValues(new Uint8Array(len));
+  return Array.from(b, (x) => a[x % a.length]).join("");
+}
+
 export function encodeInvitation(inv: Invitation): string {
   const bytes = new TextEncoder().encode(JSON.stringify(inv));
   let s = "";
@@ -104,7 +123,7 @@ export function decodeInvitation(code: string): Invitation | null {
   try {
     const b = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
     const bytes = Uint8Array.from(b, (c) => c.charCodeAt(0));
-    return { ...DEMO, ...JSON.parse(new TextDecoder().decode(bytes)) };
+    return { ...BASE, ...JSON.parse(new TextDecoder().decode(bytes)) };
   } catch {
     return null;
   }

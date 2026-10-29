@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { registerOwner } from "@/lib/responses.functions";
+import { randomId } from "@/lib/invitation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { InvitationCard } from "@/components/InvitationCard";
 import { DEMO, EVENT_TYPES, PROVIDERS, THEMES, TIMEZONES, encodeInvitation, type Invitation, type ThemeId } from "@/lib/invitation";
@@ -21,6 +24,8 @@ export const Route = createFileRoute("/creer")({
   component: Creer,
 });
 
+const DRAFT_KEY = "ecf-draft";
+
 const field = "w-full rounded-md border bg-card px-3 py-2.5 text-sm outline-none focus:border-accent";
 
 function Creer() {
@@ -29,11 +34,52 @@ function Creer() {
   const [guest, setGuest] = useState("");
   const [copied, setCopied] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [ownerKey, setOwnerKey] = useState("");
+  const [saved, setSaved] = useState("");
+  const [menu, setMenu] = useState<{ label: string; el: HTMLElement }[] | null>(null);
+  const register = useServerFn(registerOwner);
+
+  // Brouillon local : reprend l'invitation en cours, sinon en crée une nouvelle avec son identifiant.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const d = JSON.parse(raw) as { inv: Invitation; key: string };
+        if (d.inv?.id && d.key) { setInv({ ...DEMO, ...d.inv }); setOwnerKey(d.key); return; }
+      }
+    } catch { /* brouillon illisible : on repart de zéro */ }
+    setInv((v) => ({ ...v, id: randomId() }));
+    setOwnerKey(randomId(24));
+  }, []);
+
+  const save = async () => {
+    if (!inv.id || !ownerKey) return;
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ inv, key: ownerKey }));
+    try {
+      const r = await register({ data: { id: inv.id, key: ownerKey, title: inv.title.slice(0, 200) } });
+      setSaved(r.ok ? "Invitation sauvegardée ✓" : "Sauvegardée sur cet appareil");
+    } catch { setSaved("Sauvegardée sur cet appareil"); }
+    setTimeout(() => setSaved(""), 2500);
+  };
+
+  const reset = () => {
+    if (!confirm("Supprimer cette invitation et repartir d'un modèle vierge ? Les réponses déjà reçues restent consultables avec votre ancien lien de suivi.")) return;
+    localStorage.removeItem(DRAFT_KEY);
+    setInv({ ...DEMO, music: { enabled: false, url: "", volume: 0.25 }, id: randomId() });
+    setOwnerKey(randomId(24));
+    window.scrollTo({ top: 0 });
+  };
+
+  const openMenu = () => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>("main section > h2"));
+    setMenu(els.map((el) => ({ label: el.textContent ?? "", el })));
+  };
   const set = (k: "title" | "hosts" | "date" | "time" | "place" | "address" | "message" | "dress" | "giftNote" | "welcome" | "families" | "receptionPlace" | "receptionAddress" | "rsvpDeadline" | "tz") =>
     (e: { target: { value: string } }) => setInv({ ...inv, [k]: e.target.value });
 
   const code = encodeInvitation(inv);
   const share = () => {
+    void save();
     const url = `${window.location.origin}/invitation?d=${code}${guest ? `&n=${encodeURIComponent(guest)}` : ""}`;
     navigator.clipboard.writeText(url);
     setCopied(true);
@@ -44,7 +90,7 @@ function Creer() {
     <div className="min-h-screen">
       <SiteHeader />
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-10 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-8">
+        <main className="space-y-8">
           <div>
             <h1 className="text-4xl">Votre invitation</h1>
             <p className="text-sm text-muted-foreground">L'aperçu se met à jour pendant que vous écrivez.</p>
@@ -237,20 +283,47 @@ function Creer() {
               </Link>
             </div>
           </section>
-        </div>
+          {inv.id && ownerKey && (
+            <section className="rounded-xl border bg-card p-5">
+              <h3 className="text-lg">Suivi des réponses &amp; impression</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Gardez ce lien secret : il affiche les confirmations et le livre d'or de vos invités.</p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                <Link to="/reponses" search={{ i: inv.id, k: ownerKey }} onClick={() => void save()} className="rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground">Voir les réponses</Link>
+                <Link to="/imprimer" search={{ d: code }} className="rounded-full border px-5 py-2.5 text-sm">Version imprimable A4</Link>
+              </div>
+            </section>
+          )}
+        </main>
 
         <aside className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
           <InvitationCard inv={inv} />
         </aside>
       </div>
       <div className="h-20 lg:hidden" aria-hidden />
-      <button
-        type="button"
-        onClick={() => setPreview(true)}
-        className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-lg transition active:scale-95 lg:hidden"
-      >
-        Voir l'aperçu
-      </button>
+      {saved && <p role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-foreground px-4 py-2 text-xs text-background shadow-lg">{saved}</p>}
+      <nav aria-label="Actions rapides" className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 gap-1 rounded-2xl border bg-card/95 p-1.5 shadow-lg backdrop-blur lg:hidden">
+        {([["✎", "Modifier", openMenu], ["◉", "Aperçu", () => setPreview(true)], ["✓", "Sauver", save], ["✕", "Supprimer", reset]] as const).map(([i, l, f]) => (
+          <button key={l} type="button" onClick={() => void f()}
+            className={`flex flex-col items-center rounded-xl py-2 text-[0.7rem] transition active:scale-95 ${l === "Sauver" ? "bg-primary text-primary-foreground" : ""}`}>
+            <span aria-hidden className="text-base leading-none">{i}</span>{l}
+          </button>
+        ))}
+      </nav>
+      {menu && (
+        <div role="dialog" aria-modal="true" aria-label="Aller à une section" className="fixed inset-0 z-50 flex items-end bg-foreground/30 lg:hidden" onClick={() => setMenu(null)}>
+          <div className="w-full rounded-t-2xl bg-card p-4 pb-6" onClick={(e) => e.stopPropagation()}>
+            <p className="mb-2 text-xs uppercase tracking-widest text-muted-foreground">Modifier…</p>
+            <div className="grid grid-cols-2 gap-2">
+              {menu.map((m) => (
+                <button key={m.label} type="button" className="rounded-lg border px-3 py-3 text-left text-sm"
+                  onClick={() => { setMenu(null); m.el.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       {preview && (
         <div role="dialog" aria-modal="true" aria-label="Aperçu de l'invitation"
           className="fixed inset-0 z-50 overflow-y-auto bg-background/95 p-5 backdrop-blur lg:hidden">

@@ -54,8 +54,10 @@ describe("invitation data round-trip", () => {
   });
 
   it("decodes old links without the new fields", () => {
-    const decoded = decodeInvitation(encodeInvitation(DEMO));
+    const { music: _m, id: _i, allowGuests: _g, ...old } = DEMO;
+    const decoded = decodeInvitation(encodeInvitation(old as typeof DEMO));
     expect(decoded?.music).toBeUndefined();
+    expect(decoded?.id).toBeUndefined();
     expect(decoded?.photos).toBeUndefined();
     expect(decoded?.theme).toBe("royal");
   });
@@ -69,5 +71,13 @@ describe("clampVolume", () => {
     expect(clampVolume(0)).toBe(0.05);
     expect(clampVolume(0.3)).toBe(0.3);
     expect(clampVolume(2)).toBe(1);
+  });
+});
+
+describe("demo invitation", () => {
+  it("ships with royalty-free music and its own response id", () => {
+    expect(DEMO.music?.enabled).toBe(true);
+    expect(DEMO.music?.url).toMatch(/gymnopedie-cc0\.mp3$/);
+    expect(DEMO.id).toBe("demo");
   });
 });

@@ -1,0 +1,81 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+const idSchema = z.string().trim().regex(/^[a-z0-9]{4,32}$/);
+const keySchema = z.string().trim().min(16).max(64);
+
+async function sha256(v: string): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v));
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function admin() {
+  return (await import("@/integrations/supabase/client.server")).supabaseAdmin;
+}
+
+/** Enregistre (une seule fois) la clé secrète des mariés pour une invitation. */
+export const registerOwner = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ id: idSchema, key: keySchema, title: z.string().max(200) }).parse(d))
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const { data: row } = await db.from("invitation_owners").select("key_hash").eq("invitation_id", data.id).maybeSingle();
+    const hash = await sha256(data.key);
+    if (row) return { ok: row.key_hash === hash };
+    const { error } = await db.from("invitation_owners").insert({ invitation_id: data.id, key_hash: hash, title: data.title });
+    return { ok: !error };
+  });
+
+export const submitRsvp = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      id: idSchema,
+      name: z.string().trim().min(1).max(100),
+      attending: z.boolean(),
+      guests: z.number().int().min(0).max(4),
+      note: z.string().trim().max(500),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const { error } = await db.from("rsvps").insert({
+      invitation_id: data.id, name: data.name, attending: data.attending,
+      guests: data.attending ? data.guests : 0, note: data.note,
+    });
+    if (error) { console.error(error); return { ok: false }; }
+    return { ok: true };
+  });
+
+export const signGuestbook = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ id: idSchema, name: z.string().trim().min(1).max(100), message: z.string().trim().min(1).max(500) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const { error } = await db.from("guestbook").insert({ invitation_id: data.id, name: data.name, message: data.message });
+    if (error) { console.error(error); return { ok: false }; }
+    return { ok: true };
+  });
+
+/** Messages du livre d'or : publics pour les invités de cette invitation. */
+export const listGuestbook = createServerFn({ method: "GET" })
+  .inputValidator((d: unknown) => z.object({ id: idSchema }).parse(d))
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const { data: rows } = await db.from("guestbook").select("id,name,message,created_at")
+      .eq("invitation_id", data.id).order("created_at", { ascending: false }).limit(100);
+    return rows ?? [];
+  });
+
+/** Tableau des réponses : réservé à qui détient la clé secrète des mariés. */
+export const listResponses = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ id: idSchema, key: keySchema }).parse(d))
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const { data: owner } = await db.from("invitation_owners").select("key_hash,title").eq("invitation_id", data.id).maybeSingle();
+    if (!owner || owner.key_hash !== (await sha256(data.key))) return { ok: false as const };
+    const [r, g] = await Promise.all([
+      db.from("rsvps").select("id,name,attending,guests,note,created_at").eq("invitation_id", data.id).order("created_at", { ascending: false }),
+      db.from("guestbook").select("id,name,message,created_at").eq("invitation_id", data.id).order("created_at", { ascending: false }),
+    ]);
+    return { ok: true as const, title: owner.title, rsvps: r.data ?? [], guestbook: g.data ?? [] };
+  });
