@@ -71,7 +71,7 @@ function VideoPage() {
         audio = new Audio(); audio.crossOrigin = "anonymous"; audio.src = url; audio.volume = 1;
         actx = new AudioContext();
         const src = actx.createMediaElementSource(audio);
-        const gain = actx.createGain(); gain.gain.value = Math.max(0.5, inv.music.volume * 2.5);
+        const gain = actx.createGain(); gain.gain.value = Math.max(0.5, (inv.music?.volume ?? 0.25) * 2.5);
         const dest = actx.createMediaStreamDestination();
         src.connect(gain).connect(dest);
         dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
@@ -103,7 +103,7 @@ function VideoPage() {
     stream.getTracks().forEach((t) => t.stop());
     (window as unknown as { __recording?: boolean }).__recording = false;
     if (stop.current) { setState({ kind: "idle" }); return; }
-    const blob = new Blob(chunks, { type: mime.split(";")[0] });
+    const blob = new Blob(chunks, { type: mime.split(";")[0] ?? mime });
     setState({ kind: "done", url: URL.createObjectURL(blob), name: fileName(inv, mime), size: blob.size });
   }
 
