@@ -83,9 +83,23 @@ export function drawFrame(ctx: CanvasRenderingContext2D, inv: Invitation, scenes
 
   if (scene.kind === "photo") {
     const img = assets.photos.get(scene.src);
+    if (!img) return;
+    // Photo encadrée façon Polaroid, posée sur la couverture, légère rotation et zoom lent.
+    ctx.save();
     ctx.globalAlpha = fade;
-    if (img) cover(ctx, img, 1 + progress * 0.08);
-    ctx.globalAlpha = 1;
+    ctx.translate(VIDEO_W / 2, VIDEO_H / 2 + rise);
+    ctx.rotate((-3 + progress * 2) * Math.PI / 180);
+    const s = 1 + progress * 0.04; ctx.scale(s, s);
+    const fw = 760, side = fw - 60, fh = side + 200;
+    ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 70; ctx.shadowOffsetY = 30;
+    ctx.fillStyle = "#fdfbf6"; ctx.fillRect(-fw / 2, -fh / 2, fw, fh);
+    ctx.shadowColor = "transparent";
+    const r = Math.max(side / img.width, side / img.height);
+    const sw = side / r, sh = side / r;
+    ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, -side / 2, -fh / 2 + 30, side, side);
+    ctx.fillStyle = "#2b2622"; ctx.textAlign = "center"; ctx.font = `64px Caveat, "Great Vibes", cursive`;
+    ctx.fillText(inv.title, 0, fh / 2 - 70);
+    ctx.restore();
     return;
   }
 
