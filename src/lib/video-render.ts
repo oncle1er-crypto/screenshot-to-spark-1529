@@ -29,7 +29,7 @@ export function loadImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 export async function loadAssets(inv: Invitation, scenes: Scene[]): Promise<Assets> {
-  const art = THEME_ART[inv.theme];
+  const art = inv.cover || THEME_ART[inv.theme];
   const bg = art ? await loadImage(art) : null;
   const photos = new Map<string, HTMLImageElement>();
   for (const s of scenes) if (s.kind === "photo") { const i = await loadImage(s.src); if (i) photos.set(s.src, i); }
