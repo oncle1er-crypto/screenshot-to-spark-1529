@@ -3,6 +3,8 @@ import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { DEMO, THEMES, encodeInvitation } from "@/lib/invitation";
 import { THEME_ART } from "@/lib/theme-assets";
+import { ModelSheet } from "@/components/ModelSheet";
+import type { ThemeId } from "@/lib/invitation";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -99,14 +101,14 @@ function Index() {
 
       <section id="modeles" className="border-t py-20">
         <div className="mx-auto max-w-6xl px-5">
-          <h2 className="text-4xl md:text-5xl">Sept univers, mille émotions</h2>
-          <p className="mt-3 text-muted-foreground">Touchez un modèle pour le personnaliser. Chaque univers possède ses ornements, ses textures et sa typographie.</p>
+          <h2 className="text-4xl md:text-5xl">Huit univers, mille émotions</h2>
+          <p className="mt-3 text-muted-foreground">Touchez un modèle pour découvrir sa fiche, scanner sa démo et le personnaliser. Chaque univers possède ses ornements, ses textures et sa typographie.</p>
           <div className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-3">
             {THEMES.map((t) => {
               const art = THEME_ART[t.id];
               const premium = t.tier === "premium";
               return (
-                <Link key={t.id} to="/creer" search={{ theme: t.id }} className="group">
+                <button type="button" key={t.id} onClick={() => setSheet(t.id)} aria-label={`Voir la fiche du modèle ${t.name}`} className="group text-left">
                   <div className={`theme-${t.id} relative aspect-[3/4.1] overflow-hidden rounded-2xl shadow-luxe transition duration-500 group-hover:-translate-y-2`}>
                     {art ? (
                       <img src={art} alt="" loading="lazy" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />
@@ -126,10 +128,11 @@ function Index() {
                     </div>
                   </div>
                   <p className="mt-3 text-xs text-muted-foreground">{t.desc}</p>
-                </Link>
+                </button>
               );
             })}
           </div>
+          <ModelSheet theme={sheet} onClose={() => setSheet(null)} />
         </div>
       </section>
 
