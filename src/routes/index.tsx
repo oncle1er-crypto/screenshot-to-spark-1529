@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { DEMO, THEMES, encodeInvitation } from "@/lib/invitation";
 import { THEME_ART } from "@/lib/theme-assets";
@@ -219,11 +220,11 @@ function OpenInvitation() {
     }
   };
   return (
-    <form onSubmit={open} className="mt-6 flex max-w-md gap-2">
+    <form onSubmit={open} className="mt-6 flex max-w-md flex-wrap gap-2">
       <input value={link} onChange={(e) => { setLink(e.target.value); setError(""); }} aria-label="Lien de votre invitation"
         placeholder="Collez le lien reçu par WhatsApp…" className="min-w-0 flex-1 rounded-full border bg-card px-4 py-3 text-sm outline-none focus:border-accent" />
       <button type="submit" className="rounded-full bg-foreground px-6 py-3 text-sm text-background hover:opacity-90">Ouvrir</button>
-      {error && <p role="alert" className="sr-only">{error}</p>}
+      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
     </form>
   );
 }
