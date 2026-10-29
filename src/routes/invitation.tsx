@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { InvitationCard } from "@/components/InvitationCard";
 import {
   ActionsBlock, CeremonyBlock, CountdownBlock, GalleryBlock, GiftBlock,
-  MonthCalendarBlock, ProgramBlock, ReceptionBlock, RsvpBlock,
+  MonthCalendarBlock, ProgramBlock, ReceptionBlock, RsvpBlock, GuestbookBlock,
 } from "@/components/InvitationExtras";
 import { MusicPlayer } from "@/components/MusicPlayer";
 import { DEMO, decodeInvitation, formatDate, isPremiumTheme, type Invitation } from "@/lib/invitation";
@@ -267,6 +267,7 @@ function JardinOpen({ inv, n }: { inv: Invitation; n: string | undefined }) {
 
         {/* 10. Confirmer sa présence */}
         <JardinPanel><RsvpBlock inv={inv} /></JardinPanel>
+        <JardinPanel><GuestbookBlock inv={inv} /></JardinPanel>
 
         {/* Enveloppe digitale */}
         {inv.payments.some((p) => p.number) && <JardinPanel><GiftBlock inv={inv} /></JardinPanel>}
@@ -453,6 +454,8 @@ function InvitationPage() {
                 </div>
                 <GiftBlock inv={inv} />
               </Reveal>
+              <Reveal><RsvpBlock inv={inv} /></Reveal>
+              <Reveal><GuestbookBlock inv={inv} /></Reveal>
               <p className="pt-6 text-xs opacity-60">
                 Créé avec <Link to="/" className="underline">ECF Invitations IA</Link>
               </p>
@@ -467,6 +470,8 @@ function InvitationPage() {
             <ProgramBlock inv={inv} />
             <ActionsBlock inv={inv} />
             <GiftBlock inv={inv} />
+            <RsvpBlock inv={inv} />
+            <GuestbookBlock inv={inv} />
             <p className="pt-6 text-xs opacity-60">
               Créé avec <Link to="/" className="underline">ECF Invitations IA</Link>
             </p>
