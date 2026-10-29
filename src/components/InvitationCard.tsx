@@ -11,6 +11,7 @@ export function InvitationCard({ inv, className = "" }: { inv: Invitation; class
     <div className={`theme-${inv.theme} ${amb.className} ${className}`} style={amb.style}>
       <div className="inv inv-pattern relative aspect-[3/4.2] w-full overflow-hidden rounded-sm shadow-luxe">
         {art && <img src={art} alt="" loading="lazy" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />}
+        {inv.cover && <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(ellipse at center, color-mix(in oklab, var(--inv-bg) 78%, transparent) 30%, color-mix(in oklab, var(--inv-bg) 35%, transparent) 100%)" }} />}
         <div className="inv-border relative m-[6%] flex h-[88%] flex-col items-center justify-between border p-[7%] text-center">
           <p className="inv-accent text-[0.6rem] uppercase tracking-[0.35em]">{inv.type}</p>
           <div className="space-y-3">
