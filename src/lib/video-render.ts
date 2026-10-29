@@ -117,7 +117,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, inv: Invitation, scenes
   } else if (scene.kind === "message") {
     label("Avec joie", y0 + 240);
     ctx.font = `italic 64px ${serif}`;
-    const y = wrap(ctx, `« ${scene.text} »`, cx, y0 + 420, max, 84);
+    const y = wrap(ctx, `«\u00a0${scene.text.split(" ").slice(0,-1).join(" ")} ${scene.text.split(" ").slice(-1)[0] ?? ""}\u00a0»`, cx, y0 + 420, max, 84);
     ctx.font = `38px Montserrat, sans-serif`; ctx.globalAlpha = fade * 0.8; wrap(ctx, scene.families, cx, y + 60, max, 52);
   } else if (scene.kind === "when") {
     label("Rendez-vous", y0 + 240);

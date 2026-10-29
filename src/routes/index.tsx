@@ -180,10 +180,15 @@ function Index() {
             </div>
           </div>
           <div className="text-center">
-            <Link to="/video" search={{ d: demoCode }} aria-label="Ouvrir la vidéo de démonstration" className="mx-auto block aspect-[9/16] w-64 overflow-hidden rounded-[2.2rem] border-8 border-background/80 bg-primary/20">
+            <Link to="/video" search={{ d: demoCode }} aria-label="Ouvrir la vidéo de démonstration" className="mx-auto relative block aspect-[9/16] w-64 overflow-hidden rounded-[2.2rem] border-8 border-background/80 bg-primary/20">
               <img src={THEME_ART.royal} alt="" className="h-full w-full object-cover" loading="lazy" />
+              <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center text-gold">
+                <span className="text-[0.6rem] uppercase tracking-[0.3em]">Mariage</span>
+                <span className="font-script text-4xl">{DEMO.title}</span>
+                <span className="mt-3 rounded-full bg-primary px-5 py-2 text-sm text-primary-foreground">▶ Lire</span>
+              </span>
             </Link>
-            <p className="mt-4 text-sm text-background/60">Environ 30 à 45 secondes, selon la longueur de l'invitation</p>
+            <p className="mt-4 text-sm text-background/60">Environ 25 à 45 secondes, selon la longueur de l'invitation</p>
           </div>
         </div>
       </section>
