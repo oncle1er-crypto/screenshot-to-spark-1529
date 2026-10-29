@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreerRouteImport } from './routes/creer'
+import { Route as ImprimerRouteImport } from './routes/imprimer'
 import { Route as InvitationRouteImport } from './routes/invitation'
 import { Route as ReponsesRouteImport } from './routes/reponses'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const CreerRoute = CreerRouteImport.update({
   id: '/creer',
   path: '/creer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImprimerRoute = ImprimerRouteImport.update({
+  id: '/imprimer',
+  path: '/imprimer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InvitationRoute = InvitationRouteImport.update({
@@ -38,12 +44,14 @@ const ReponsesRoute = ReponsesRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/creer': typeof CreerRoute
+  '/imprimer': typeof ImprimerRoute
   '/invitation': typeof InvitationRoute
   '/reponses': typeof ReponsesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/creer': typeof CreerRoute
+  '/imprimer': typeof ImprimerRoute
   '/invitation': typeof InvitationRoute
   '/reponses': typeof ReponsesRoute
 }
@@ -51,20 +59,22 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/creer': typeof CreerRoute
+  '/imprimer': typeof ImprimerRoute
   '/invitation': typeof InvitationRoute
   '/reponses': typeof ReponsesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/creer' | '/invitation' | '/reponses'
+  fullPaths: '/' | '/creer' | '/imprimer' | '/invitation' | '/reponses'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/creer' | '/invitation' | '/reponses'
-  id: '__root__' | '/' | '/creer' | '/invitation' | '/reponses'
+  to: '/' | '/creer' | '/imprimer' | '/invitation' | '/reponses'
+  id: '__root__' | '/' | '/creer' | '/imprimer' | '/invitation' | '/reponses'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CreerRoute: typeof CreerRoute
+  ImprimerRoute: typeof ImprimerRoute
   InvitationRoute: typeof InvitationRoute
   ReponsesRoute: typeof ReponsesRoute
 }
@@ -83,6 +93,13 @@ declare module '@tanstack/react-router' {
       path: '/creer'
       fullPath: '/creer'
       preLoaderRoute: typeof CreerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/imprimer': {
+      id: '/imprimer'
+      path: '/imprimer'
+      fullPath: '/imprimer'
+      preLoaderRoute: typeof ImprimerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/invitation': {
@@ -105,6 +122,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CreerRoute: CreerRoute,
+  ImprimerRoute: ImprimerRoute,
   InvitationRoute: InvitationRoute,
   ReponsesRoute: ReponsesRoute,
 }

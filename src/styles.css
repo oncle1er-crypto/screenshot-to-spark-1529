@@ -202,3 +202,7 @@
   .reveal { opacity: 1; transform: none; transition: none; }
   .animate-floaty, .animate-rise, .animate-reveal, .animate-drift, .animate-entry-out { animation: none; }
 }
+
+/* Version imprimable A4 */
+.a4-page { width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
+@media screen and (max-width: 840px) { .a4-page { zoom: 0.45; } }

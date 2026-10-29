@@ -69,7 +69,7 @@ function Imprimer() {
           <div className="mt-auto space-y-1 text-sm">
             {inv.dress && <p><b>Dress code :</b> {inv.dress}</p>}
             {inv.rsvpDeadline && <p>Merci de confirmer votre présence avant le {formatDate(inv.rsvpDeadline)}.</p>}
-            <p className="text-xs text-muted-foreground">Invitation digitale & réponses en ligne : {typeof window !== "undefined" ? "" : ""}lien envoyé par les hôtes</p>
+            <p className="text-xs text-muted-foreground">Confirmez votre présence et signez le livre d'or sur l'invitation digitale envoyée par les hôtes.</p>
           </div>
         </div>
       </section>
