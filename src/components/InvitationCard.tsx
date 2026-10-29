@@ -3,7 +3,7 @@ import { formatDate, isPremiumTheme, type Invitation } from "@/lib/invitation";
 import { THEME_ART } from "@/lib/theme-assets";
 
 export function InvitationCard({ inv, className = "" }: { inv: Invitation; className?: string }) {
-  const art = THEME_ART[inv.theme];
+  const art = inv.cover || THEME_ART[inv.theme];
   const premium = isPremiumTheme(inv.theme);
   const amb = ambianceProps(inv.ambiance);
   if (inv.theme === "polaroid") return <PolaroidCard inv={inv} className={className} />;

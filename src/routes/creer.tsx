@@ -9,6 +9,7 @@ import { DEMO, EVENT_TYPES, PROVIDERS, THEMES, TIMEZONES, encodeInvitation, type
 import { parseYouTubeId } from "@/lib/invitation-extras";
 import { MusicAdvisor } from "@/components/MusicAdvisor";
 import { AmbianceGenerator } from "@/components/AmbianceGenerator";
+import { CoverGenerator } from "@/components/CoverGenerator";
 
 export const Route = createFileRoute("/creer")({
   validateSearch: (s: Record<string, unknown>): { theme?: ThemeId } => (typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}),
@@ -150,6 +151,7 @@ function Creer() {
 
           <AmbianceGenerator eventType={inv.type} theme={inv.theme} value={inv.ambiance}
             onChange={(a) => setInv((v) => ({ ...v, ambiance: a }))} />
+          {inv.id && ownerKey && <CoverGenerator inv={inv} ownerKey={ownerKey} onChange={(c) => setInv((v) => ({ ...v, cover: c }))} />}
 
           <section className="grid gap-4 sm:grid-cols-2">
             <h2 className="text-xl sm:col-span-2">3. Informations</h2>

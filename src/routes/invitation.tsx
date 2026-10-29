@@ -297,12 +297,14 @@ function JardinOpen({ inv, n }: { inv: Invitation; n: string | undefined }) {
 function PremiumCover({ inv }: { inv: Invitation }) {
   const isWedding = inv.type.toLowerCase().includes("mariage");
   const paper = inv.theme === "atelier" || inv.theme === "kraft" || inv.theme === "polaroid";
-  const cover = paper ? THEME_ART[inv.theme] : isWedding ? CINEMATIC_COVER : THEME_ART[inv.theme];
+  const cover = inv.cover || (paper ? THEME_ART[inv.theme] : isWedding ? CINEMATIC_COVER : THEME_ART[inv.theme]);
+  const photo = inv.cover ? (inv.photos ?? []).find((p) => p.trim()) : undefined;
   return (
     <section className={`relative flex min-h-[100svh] w-full flex-col items-center justify-end pb-16 text-center ${inv.theme === "kraft" ? "paper-unroll" : ""}`}>
       {cover && <img src={cover} alt="" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />}
       <div className="cover-veil absolute inset-0" />
       <div className="cover-fg relative space-y-4 px-6">
+        {photo && <img src={photo} alt="Photo des hôtes" width={160} height={160} className="mx-auto h-36 w-36 rounded-full border-4 object-cover shadow-luxe inv-border" />}
         <p className="text-[0.65rem] uppercase tracking-[0.5em] text-accent">{inv.hosts}</p>
         <h1 className="font-script text-6xl leading-tight sm:text-7xl">{inv.title || "Votre titre"}</h1>
         <p className="font-display text-base tracking-[0.25em] uppercase">
