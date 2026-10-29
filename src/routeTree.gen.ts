@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreerRouteImport } from './routes/creer'
 import { Route as InvitationRouteImport } from './routes/invitation'
+import { Route as ReponsesRouteImport } from './routes/reponses'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const InvitationRoute = InvitationRouteImport.update({
   path: '/invitation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReponsesRoute = ReponsesRouteImport.update({
+  id: '/reponses',
+  path: '/reponses',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/creer': typeof CreerRoute
   '/invitation': typeof InvitationRoute
+  '/reponses': typeof ReponsesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/creer': typeof CreerRoute
   '/invitation': typeof InvitationRoute
+  '/reponses': typeof ReponsesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/creer': typeof CreerRoute
   '/invitation': typeof InvitationRoute
+  '/reponses': typeof ReponsesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/creer' | '/invitation'
+  fullPaths: '/' | '/creer' | '/invitation' | '/reponses'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/creer' | '/invitation'
-  id: '__root__' | '/' | '/creer' | '/invitation'
+  to: '/' | '/creer' | '/invitation' | '/reponses'
+  id: '__root__' | '/' | '/creer' | '/invitation' | '/reponses'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CreerRoute: typeof CreerRoute
   InvitationRoute: typeof InvitationRoute
+  ReponsesRoute: typeof ReponsesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InvitationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reponses': {
+      id: '/reponses'
+      path: '/reponses'
+      fullPath: '/reponses'
+      preLoaderRoute: typeof ReponsesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CreerRoute: CreerRoute,
   InvitationRoute: InvitationRoute,
+  ReponsesRoute: ReponsesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
