@@ -51,7 +51,7 @@ export function ModelSheet({ theme, onClose }: { theme: ThemeId | null; onClose:
           </div>
           <div className="space-y-5 p-6">
             <div>
-              <span className={premium ? "bg-gold-gradient rounded-full px-3 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-primary" : "rounded-full bg-muted px-3 py-1 text-[0.6rem] uppercase tracking-[0.2em]"}>{premium ? "Premium" : "Standard"}</span>
+              <span className={premium ? "bg-gold-gradient rounded-full px-3 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-background" : "rounded-full bg-muted px-3 py-1 text-[0.6rem] uppercase tracking-[0.2em]"}>{premium ? "Premium" : "Standard"}</span>
               <DialogTitle className="mt-3 text-3xl">{t.name}</DialogTitle>
               <DialogDescription className="mt-1">{t.desc}</DialogDescription>
             </div>
