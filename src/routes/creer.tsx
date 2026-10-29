@@ -8,6 +8,7 @@ import { InvitationCard } from "@/components/InvitationCard";
 import { DEMO, EVENT_TYPES, PROVIDERS, THEMES, TIMEZONES, encodeInvitation, type Invitation, type ThemeId } from "@/lib/invitation";
 import { parseYouTubeId } from "@/lib/invitation-extras";
 import { MusicAdvisor } from "@/components/MusicAdvisor";
+import { AmbianceGenerator } from "@/components/AmbianceGenerator";
 
 export const Route = createFileRoute("/creer")({
   validateSearch: (s: Record<string, unknown>): { theme?: ThemeId } => (typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}),
@@ -147,6 +148,9 @@ function Creer() {
             </div>
           </section>
 
+          <AmbianceGenerator eventType={inv.type} theme={inv.theme} value={inv.ambiance}
+            onChange={(a) => setInv((v) => ({ ...v, ambiance: a }))} />
+
           <section className="grid gap-4 sm:grid-cols-2">
             <h2 className="text-xl sm:col-span-2">3. Informations</h2>
             <label className="sm:col-span-2 text-sm">Titre / noms<input className={field} value={inv.title} onChange={set("title")} /></label>
@@ -175,7 +179,7 @@ function Creer() {
 
           <section className="space-y-3">
             <h2 className="text-xl">5. Photographies (facultatif)</h2>
-            <p className="text-xs text-muted-foreground">Chargez vos photos depuis votre téléphone ou collez leur adresse. Dans les modèles Atelier et Kraft, elles s'affichent façon Polaroid. Sans photo, la galerie disparaît de l'invitation.</p>
+            <p className="text-xs text-muted-foreground">Chargez vos photos depuis votre téléphone ou collez leur adresse. Dans les modèles Atelier, Kraft et Instant Polaroid, elles s'affichent façon Polaroid. Sans photo, la galerie disparaît de l'invitation.</p>
             {(inv.photos ?? []).map((url, i) => (
               <div key={i} className="flex gap-2">
                 <input className={field} value={url} placeholder="https://…/photo.jpg"

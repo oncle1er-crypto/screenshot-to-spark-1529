@@ -11,6 +11,7 @@
   --font-script: "Pattaya", "Great Vibes", cursive;
   --font-lora: "Lora", ui-serif, Georgia, serif;
   --font-dm: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-caveat: "Caveat", cursive;
   --font-parisienne: "Parisienne", "Great Vibes", cursive;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -108,6 +109,7 @@
 .theme-jardin { --inv-bg: oklch(0.955 0.022 10); --inv-fg: oklch(0.4 0.06 15); --inv-accent: oklch(0.52 0.1 12); --inv-env: oklch(0.92 0.03 12); --inv-gold: oklch(0.72 0.09 80); }
 .theme-atelier { --inv-bg: oklch(0.95 0.015 80); --inv-fg: oklch(0.32 0.05 25); --inv-accent: oklch(0.42 0.12 18); --inv-env: oklch(0.7 0.05 65); }
 .theme-kraft { --inv-bg: oklch(0.72 0.06 65); --inv-fg: oklch(0.28 0.05 50); --inv-accent: oklch(0.5 0.1 70); --inv-env: oklch(0.55 0.07 60); }
+.theme-polaroid { --inv-bg: oklch(0.965 0.012 80); --inv-fg: oklch(0.25 0.015 50); --inv-accent: oklch(0.58 0.14 35); --inv-env: oklch(0.88 0.03 75); }
 .inv { background: var(--inv-bg); color: var(--inv-fg); }
 .inv-accent { color: var(--inv-accent); }
 .inv-border { border-color: var(--inv-accent); }
@@ -220,3 +222,38 @@
 @keyframes paper-unroll { from { clip-path: inset(46% 0 46% 0); } to { clip-path: inset(0 0 0 0); } }
 .paper-unroll { animation: paper-unroll 1.6s cubic-bezier(.6,.05,.25,1) both; }
 @media (prefers-reduced-motion: reduce) { .paper-unroll { animation: none; } }
+
+/* Ambiance IA : typographies superposées au modèle */
+.amb .font-display, .amb h1, .amb h2, .amb h3 { font-family: var(--amb-display); }
+.amb .font-script, .amb .font-caveat, .amb .font-lora, .amb .font-parisienne { font-family: var(--amb-script); }
+
+/* Instant Polaroid : cadre, flou, ombre, papier déchiré */
+.polaroid-frame {
+  background: oklch(0.995 0.004 80);
+  padding: 0.6rem 0.6rem 2.6rem;
+  box-shadow: 0 2px 3px oklch(0.2 0.02 50 / 0.18), 0 22px 40px -18px oklch(0.2 0.03 40 / 0.55);
+  position: relative;
+}
+.polaroid-frame::before {
+  content: ""; position: absolute; left: 50%; top: -0.7rem; width: 4.2rem; height: 1.4rem;
+  transform: translateX(-50%) rotate(-3deg);
+  background: color-mix(in oklab, var(--inv-env, #e8dcc8) 75%, transparent);
+  box-shadow: 0 1px 2px oklch(0.2 0.02 50 / 0.15);
+}
+.polaroid-blur { position: absolute; inset: -10%; background-size: cover; background-position: center; filter: blur(28px) saturate(1.1); opacity: 0.55; }
+.torn-paper {
+  background: oklch(0.985 0.008 85);
+  box-shadow: 0 18px 40px -20px oklch(0.2 0.03 40 / 0.5);
+  clip-path: polygon(0% 2%, 4% 0.5%, 9% 2.2%, 14% 0.8%, 20% 2.4%, 26% 0.6%, 32% 1.9%, 38% 0.4%, 45% 2.1%, 51% 0.7%, 57% 2.3%, 63% 0.5%, 70% 1.8%, 76% 0.6%, 82% 2.2%, 88% 0.8%, 94% 2%, 100% 0.6%,
+    100% 99.2%, 95% 97.8%, 89% 99.5%, 83% 97.6%, 77% 99.3%, 71% 97.9%, 64% 99.6%, 58% 97.7%, 52% 99.2%, 46% 97.8%, 39% 99.5%, 33% 97.6%, 27% 99.3%, 21% 97.9%, 15% 99.6%, 9% 97.8%, 4% 99.4%, 0% 98%);
+}
+@keyframes polaroid-develop {
+  0% { filter: blur(14px) grayscale(1) brightness(1.7) sepia(0.4); }
+  60% { filter: blur(4px) grayscale(0.4) brightness(1.2) sepia(0.3); }
+  100% { filter: none; }
+}
+.polaroid-develop { animation: polaroid-develop 2.2s ease-out both; }
+.polaroid-undeveloped { filter: blur(14px) grayscale(1) brightness(1.7) sepia(0.4); }
+@keyframes polaroid-eject { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-14px) rotate(1.5deg) scale(1.04); } }
+.polaroid-eject { animation: polaroid-eject 2.2s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .polaroid-develop, .polaroid-eject { animation: none; filter: none; } }

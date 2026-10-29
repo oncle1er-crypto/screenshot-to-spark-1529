@@ -5,6 +5,7 @@ import { DEMO, THEMES, decodeInvitation, encodeInvitation, formatDate } from "@/
 import { MODEL_DETAILS } from "@/components/ModelSheet";
 import { parseYouTubeId } from "@/lib/invitation-extras";
 import { InvitationCard } from "@/components/InvitationCard";
+import { ambianceProps } from "@/lib/ambiance";
 
 export const Route = createFileRoute("/imprimer")({
   validateSearch: (s: Record<string, unknown>): { d?: string | undefined } => ({
@@ -37,6 +38,9 @@ function Imprimer() {
   }, [d, inv.id]);
   const theme = THEMES.find((t) => t.id === inv.theme);
   const details = MODEL_DETAILS[inv.theme];
+  const amb = ambianceProps(inv.ambiance);
+  const framed = inv.theme === "polaroid" || inv.theme === "atelier" || inv.theme === "kraft";
+  const tilt = [-3, 2.5, -1.5, 3];
   const music = inv.music?.enabled && inv.music.url ? (parseYouTubeId(inv.music.url) ? "Piste YouTube choisie par les hôtes" : "Piste audio choisie par les hôtes") : "Aucune musique";
 
   return (
@@ -55,8 +59,8 @@ function Imprimer() {
       </section>
 
       {/* Page 2 : informations pratiques */}
-      <section className={`theme-${inv.theme} a4-page mx-auto mt-8 bg-background p-[18mm] shadow-lg print:mt-0 print:shadow-none`}>
-        <div className="flex h-full flex-col gap-8 text-center text-foreground">
+      <section className={`theme-${inv.theme} ${amb.className} a4-page mx-auto mt-8 p-[18mm] shadow-lg print:mt-0 print:shadow-none ${inv.ambiance || inv.theme === "polaroid" ? "inv" : "bg-background"}`} style={amb.style}>
+        <div className={`flex h-full flex-col gap-8 text-center ${inv.theme === "polaroid" ? "torn-paper inv px-[10mm] py-[12mm]" : inv.ambiance ? "" : "text-foreground"}`}>
           <div>
             <p className="text-xs uppercase tracking-[0.35em] text-muted-foreground">{inv.type}</p>
             <h1 className="font-display text-5xl">{inv.title}</h1>
@@ -77,7 +81,11 @@ function Imprimer() {
           )}
           {photos.length > 0 && (
             <div className={`grid gap-3 ${photos.length > 1 ? "grid-cols-2" : ""}`}>
-              {photos.map((src, i) => <img key={i} src={src} alt={`Photo ${i + 1}`} className="aspect-[4/3] max-h-[62mm] w-full rounded-sm object-cover" />)}
+              {photos.map((src, i) => framed ? (
+                <figure key={i} className="polaroid-frame mx-auto w-[58mm]" style={{ transform: `rotate(${tilt[i]}deg)` }}>
+                  <img src={src} alt={`Photo ${i + 1}`} className="aspect-square w-full object-cover" />
+                </figure>
+              ) : <img key={i} src={src} alt={`Photo ${i + 1}`} className="aspect-[4/3] max-h-[62mm] w-full rounded-sm object-cover" />)}
             </div>
           )}
           <div className="mt-auto space-y-1 text-sm">
@@ -110,6 +118,9 @@ function Imprimer() {
             {inv.rsvpDeadline && <><dt className="text-muted-foreground">Réponse avant</dt><dd>{formatDate(inv.rsvpDeadline)}</dd></>}
             <dt className="text-muted-foreground">Musique</dt><dd>{music}{details && ` · style conseillé : ${details.music}`}</dd>
             {details && <><dt className="text-muted-foreground">Finitions</dt><dd>{details.finish.join(" · ")}</dd></>}
+            {inv.ambiance && <><dt className="text-muted-foreground">Ambiance IA</dt><dd>
+              {inv.ambiance.name} · {[inv.ambiance.bg, inv.ambiance.fg, inv.ambiance.accent].map((c) => <span key={c} className="mx-0.5 inline-block h-3 w-3 rounded-full border align-middle" style={{ background: c }} />)} · musique : {inv.ambiance.musicStyle}
+            </dd></>}
             {details && <><dt className="text-muted-foreground">Typographie</dt><dd>{details.fonts}</dd></>}
             {program.length > 0 && <><dt className="text-muted-foreground">Programme</dt><dd>{program.map((p) => `${p.time} ${p.label}`).join(" · ")}</dd></>}
           </dl>
@@ -122,7 +133,11 @@ function Imprimer() {
         </div>
         {photos.length > 0 && (
           <div className="mt-6 grid grid-cols-4 gap-3">
-            {photos.map((src, i) => <img key={i} src={src} alt={`Photo ${i + 1}`} className="aspect-square w-full rounded-sm object-cover" />)}
+            {photos.map((src, i) => framed ? (
+              <figure key={i} className="polaroid-frame" style={{ transform: `rotate(${tilt[i]}deg)` }}>
+                <img src={src} alt={`Photo ${i + 1}`} className="aspect-square w-full object-cover" />
+              </figure>
+            ) : <img key={i} src={src} alt={`Photo ${i + 1}`} className="aspect-square w-full rounded-sm object-cover" />)}
           </div>
         )}
       </section>
