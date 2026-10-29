@@ -7,6 +7,7 @@ const PALETTES: Record<ThemeId, Palette> = {
   royal: { bg1: "#0b0b0d", bg2: "#2a2112", card: "rgba(10,10,12,0.72)", ink: "#f5ead2", accent: "#d4af37" },
   romantique: { bg1: "#f7e3e3", bg2: "#e8b7bf", card: "rgba(255,248,246,0.82)", ink: "#4a2a31", accent: "#b25a72" },
   jardin: { bg1: "#f6e7ea", bg2: "#d9b8c0", card: "rgba(255,255,255,0.72)", ink: "#4b3036", accent: "#b8925a" },
+  atelier: { bg1: "#efe6da", bg2: "#c9b49a", card: "rgba(252,248,240,0.86)", ink: "#4a2f2a", accent: "#7a2a33" },
   nature: { bg1: "#eef1e6", bg2: "#a9b996", card: "rgba(250,248,240,0.85)", ink: "#2f3b2a", accent: "#6d7f55" },
   moderne: { bg1: "#f4f4f4", bg2: "#bdbdbd", card: "rgba(255,255,255,0.88)", ink: "#111111", accent: "#777777" },
   afrique: { bg1: "#3a1a0e", bg2: "#a24a22", card: "rgba(40,18,8,0.72)", ink: "#f8e6c8", accent: "#e0a63a" },
