@@ -14,7 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      guestbook: {
+        Row: {
+          created_at: string
+          id: string
+          invitation_id: string
+          message: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          invitation_id: string
+          message: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          invitation_id?: string
+          message?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      invitation_owners: {
+        Row: {
+          created_at: string
+          invitation_id: string
+          key_hash: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          invitation_id: string
+          key_hash: string
+          title?: string
+        }
+        Update: {
+          created_at?: string
+          invitation_id?: string
+          key_hash?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      rsvps: {
+        Row: {
+          attending: boolean
+          created_at: string
+          guests: number
+          id: string
+          invitation_id: string
+          name: string
+          note: string
+        }
+        Insert: {
+          attending: boolean
+          created_at?: string
+          guests?: number
+          id?: string
+          invitation_id: string
+          name: string
+          note?: string
+        }
+        Update: {
+          attending?: boolean
+          created_at?: string
+          guests?: number
+          id?: string
+          invitation_id?: string
+          name?: string
+          note?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
