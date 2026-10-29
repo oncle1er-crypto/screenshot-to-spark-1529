@@ -446,6 +446,7 @@ function InvitationPage() {
                 {inv.dress && <p className="mt-4 text-sm"><span className="inv-accent">Dress code · </span>{inv.dress}</p>}
               </Reveal>
               <Reveal><InvitationCard inv={inv} /></Reveal>
+              <Reveal><GalleryBlock inv={inv} /></Reveal>
               <Reveal><CountdownBlock inv={inv} /></Reveal>
               <Reveal><ProgramBlock inv={inv} /></Reveal>
               <Reveal><ActionsBlock inv={inv} /></Reveal>
