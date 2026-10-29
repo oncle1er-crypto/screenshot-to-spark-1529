@@ -3,8 +3,8 @@ import { PREMIUM_THEMES, THEMES, clampVolume, decodeInvitation, encodeInvitation
 import { THEME_ART } from "@/lib/theme-assets";
 
 describe("theme tiers", () => {
-  it("marks exactly royal, romantique, afrique and jardin as premium", () => {
-    expect(PREMIUM_THEMES).toEqual(["royal", "romantique", "jardin", "afrique"]);
+  it("marks exactly royal, romantique, jardin, atelier and afrique as premium", () => {
+    expect(PREMIUM_THEMES).toEqual(["royal", "romantique", "jardin", "atelier", "afrique"]);
   });
 
   it("gives every premium theme decorative artwork", () => {

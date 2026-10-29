@@ -4,6 +4,7 @@ import africanHeritage from "@/assets/african-heritage.webp.asset.json";
 import cinematicCover from "@/assets/cinematic-cover.webp.asset.json";
 import jardinCover from "@/assets/jardin-cover.webp.asset.json";
 import jardinPetals from "@/assets/jardin-petals.webp.asset.json";
+import atelierCover from "@/assets/atelier-cover.jpg";
 import type { ThemeId } from "@/lib/invitation";
 
 /** Decorative AI-generated artwork per Premium theme (backgrounds only — text stays HTML). */
@@ -12,6 +13,7 @@ export const THEME_ART: Partial<Record<ThemeId, string>> = {
   romantique: romanticBloom.url,
   afrique: africanHeritage.url,
   jardin: jardinCover.url,
+  atelier: atelierCover,
 };
 
 export const CINEMATIC_COVER = cinematicCover.url;

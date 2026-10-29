@@ -295,7 +295,7 @@ function JardinOpen({ inv, n }: { inv: Invitation; n: string | undefined }) {
 
 function PremiumCover({ inv }: { inv: Invitation }) {
   const isWedding = inv.type.toLowerCase().includes("mariage");
-  const cover = isWedding ? CINEMATIC_COVER : THEME_ART[inv.theme];
+  const cover = inv.theme === "atelier" ? THEME_ART.atelier : isWedding ? CINEMATIC_COVER : THEME_ART[inv.theme];
   return (
     <section className="relative flex min-h-[100svh] w-full flex-col items-center justify-end pb-16 text-center">
       {cover && <img src={cover} alt="" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />}

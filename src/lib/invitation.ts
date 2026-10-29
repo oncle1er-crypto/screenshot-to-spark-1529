@@ -1,6 +1,6 @@
 import musicAsset from "@/assets/gymnopedie-cc0.mp3.asset.json";
 
-export type ThemeId = "royal" | "romantique" | "nature" | "moderne" | "afrique" | "corporate" | "jardin";
+export type ThemeId = "royal" | "romantique" | "nature" | "moderne" | "afrique" | "corporate" | "jardin" | "atelier";
 
 export type ThemeTier = "standard" | "premium";
 
@@ -10,6 +10,7 @@ export const THEMES: { id: ThemeId; name: string; desc: string; tier: ThemeTier 
   { id: "jardin", name: "Jardin de Verre — Rose", desc: "Verre dépoli, roses poudrées & or fin", tier: "premium" },
   { id: "nature", name: "Nature", desc: "Vert sauge, crème", tier: "standard" },
   { id: "moderne", name: "Moderne", desc: "Blanc, noir, argent", tier: "standard" },
+  { id: "atelier", name: "Atelier Fait Main", desc: "Papier coton, fleurs séchées & cachet de cire", tier: "premium" },
   { id: "afrique", name: "African Heritage", desc: "Motifs kente, terracotta & or", tier: "premium" },
   { id: "corporate", name: "Corporate", desc: "Bleu nuit, métal", tier: "standard" },
 ];

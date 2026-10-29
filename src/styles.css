@@ -106,6 +106,7 @@
 .theme-afrique { --inv-bg: oklch(0.93 0.04 70); --inv-fg: oklch(0.3 0.08 40); --inv-accent: oklch(0.6 0.16 45); --inv-env: oklch(0.55 0.13 45); }
 .theme-corporate { --inv-bg: oklch(0.22 0.05 260); --inv-fg: oklch(0.95 0.01 250); --inv-accent: oklch(0.78 0.03 250); --inv-env: oklch(0.35 0.06 260); }
 .theme-jardin { --inv-bg: oklch(0.955 0.022 10); --inv-fg: oklch(0.4 0.06 15); --inv-accent: oklch(0.52 0.1 12); --inv-env: oklch(0.92 0.03 12); --inv-gold: oklch(0.72 0.09 80); }
+.theme-atelier { --inv-bg: oklch(0.95 0.015 80); --inv-fg: oklch(0.32 0.05 25); --inv-accent: oklch(0.42 0.12 18); --inv-env: oklch(0.7 0.05 65); }
 .inv { background: var(--inv-bg); color: var(--inv-fg); }
 .inv-accent { color: var(--inv-accent); }
 .inv-border { border-color: var(--inv-accent); }
@@ -206,3 +207,10 @@
 /* Version imprimable A4 */
 .a4-page { width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
 @media screen and (max-width: 840px) { .a4-page { zoom: 0.45; } }
+
+/* Atelier Fait Main: Polaroid frame */
+@utility polaroid {
+  background: oklch(0.99 0.005 80);
+  padding: 0.5rem 0.5rem 1.75rem;
+  box-shadow: 0 14px 28px -14px oklch(0.25 0.03 40 / 0.45);
+}
