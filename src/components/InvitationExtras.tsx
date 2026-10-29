@@ -134,6 +134,19 @@ export function GalleryBlock({ inv }: { inv: Invitation }) {
   const [index, setIndex] = useState(0);
   const track = useRef<HTMLDivElement | null>(null);
   if (!photos.length) return null;
+  if (inv.theme === "atelier" || inv.theme === "kraft") {
+    return (
+      <Section title="Nos photographies">
+        <div className="grid grid-cols-2 gap-5 px-2 py-3">
+          {photos.map((src, i) => (
+            <figure key={src + i} className="polaroid" style={{ transform: `rotate(${[-4, 3, -2, 5, -3, 2][i % 6]}deg)` }}>
+              <img src={src} alt={`Photographie ${i + 1} sur ${photos.length}`} loading="lazy" className="aspect-square w-full object-cover" />
+            </figure>
+          ))}
+        </div>
+      </Section>
+    );
+  }
   const go = (d: number) => {
     const next = (index + d + photos.length) % photos.length;
     const el = track.current;

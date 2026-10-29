@@ -11,6 +11,7 @@ export const MODEL_DETAILS: Record<ThemeId, { finish: string[]; fonts: string; m
   romantique: { finish: ["Pivoines aquarelle", "Soie blush", "Dorure douce"], fonts: "Script & serif fine", music: "Piano romantique" },
   jardin: { finish: ["Verre dépoli", "Roses poudrées", "Filets d’or"], fonts: "Lora & sans-serif légère", music: "Piano & harpe" },
   atelier: { finish: ["Papier coton bords frangés", "Fleurs séchées", "Photos Polaroid", "Cachet de cire bordeaux"], fonts: "Script manuscrite & serif", music: "Folk acoustique, guitare douce" },
+  kraft: { finish: ["Papier kraft déroulé", "Ficelle de jute", "Cachet de cire ocre", "Eucalyptus"], fonts: "Script manuscrite & serif", music: "Guitare folk, ukulélé" },
   afrique: { finish: ["Motifs kente", "Terracotta", "Accents or"], fonts: "Script & serif", music: "Kora, rythmes mandingues" },
   nature: { finish: ["Vert sauge", "Fond crème"], fonts: "Serif italique", music: "Guitare acoustique" },
   moderne: { finish: ["Noir & blanc", "Lignes nettes"], fonts: "Serif italique", music: "Lounge minimal" },
