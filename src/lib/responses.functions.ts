@@ -15,13 +15,17 @@ async function admin() {
 
 /** Enregistre (une seule fois) la clé secrète des mariés pour une invitation. */
 export const registerOwner = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ id: idSchema, key: keySchema, title: z.string().max(200) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ id: idSchema, key: keySchema, title: z.string().max(200), code: z.string().max(40000).optional() }).parse(d))
   .handler(async ({ data }) => {
     const db = await admin();
     const { data: row } = await db.from("invitation_owners").select("key_hash").eq("invitation_id", data.id).maybeSingle();
     const hash = await sha256(data.key);
-    if (row) return { ok: row.key_hash === hash };
-    const { error } = await db.from("invitation_owners").insert({ invitation_id: data.id, key_hash: hash, title: data.title });
+    if (row) {
+      if (row.key_hash !== hash) return { ok: false };
+      await db.from("invitation_owners").update({ title: data.title, ...(data.code ? { code: data.code } : {}) }).eq("invitation_id", data.id);
+      return { ok: true };
+    }
+    const { error } = await db.from("invitation_owners").insert({ invitation_id: data.id, key_hash: hash, title: data.title, code: data.code ?? null });
     return { ok: !error };
   });
 
@@ -104,4 +108,13 @@ export const uploadPhoto = createServerFn({ method: "POST" })
     const s = await db.storage.from("invitation-photos").createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
     if (s.error || !s.data) return { ok: false as const, error: "Échec de l'envoi" };
     return { ok: true as const, url: s.data.signedUrl };
+  });
+
+/** Lien court /i/<id> : renvoie le contenu de l'invitation publiée (public, comme le lien partagé). */
+export const getInvitationCode = createServerFn({ method: "GET" })
+  .inputValidator((d: unknown) => z.object({ id: idSchema }).parse(d))
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const { data: row } = await db.from("invitation_owners").select("code").eq("invitation_id", data.id).maybeSingle();
+    return { code: row?.code ?? null };
   });

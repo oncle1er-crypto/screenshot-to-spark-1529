@@ -82,7 +82,7 @@ function Creer() {
     if (!inv.id || !ownerKey) return;
     localStorage.setItem(DRAFT_KEY, JSON.stringify({ inv, key: ownerKey }));
     try {
-      const r = await register({ data: { id: inv.id, key: ownerKey, title: inv.title.slice(0, 200) } });
+      const r = await register({ data: { id: inv.id, key: ownerKey, title: inv.title.slice(0, 200), code: encodeInvitation(inv) } });
       setSaved(r.ok ? "Invitation sauvegardée ✓" : "Sauvegardée sur cet appareil");
     } catch { setSaved("Sauvegardée sur cet appareil"); }
     setTimeout(() => setSaved(""), 2500);
@@ -321,7 +321,7 @@ function Creer() {
               <p className="mt-1 text-sm text-muted-foreground">Gardez ce lien secret : il affiche les confirmations et le livre d'or de vos invités.</p>
               <div className="mt-3 flex flex-wrap gap-3">
                 <Link to="/reponses" search={{ i: inv.id, k: ownerKey }} onClick={() => void save()} className="rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground">Voir les réponses</Link>
-                <Link to="/imprimer" search={{ d: code }} className="rounded-full border px-5 py-2.5 text-sm">Version imprimable A4</Link>
+                <Link to="/imprimer" search={{ d: code }} onClick={() => void save()} className="rounded-full border px-5 py-2.5 text-sm">Fiche & faire-part papier (A4)</Link>
                 <Link to="/video" search={{ d: code }} className="rounded-full border px-5 py-2.5 text-sm">Vidéo Stories &amp; Reels</Link>
               </div>
             </section>
