@@ -73,7 +73,8 @@ export function clampVolume(v: number | undefined): number {
   return Math.min(1, Math.max(0.05, v));
 }
 
-export const DEMO: Invitation = {
+/** Valeurs par défaut fusionnées au décodage d'un lien (sans musique ni identifiant de démo). */
+const BASE: Invitation = {
   type: "Mariage",
   title: "Awa & Kouadio",
   hosts: "Les familles Koné et N'Guessan",
@@ -95,6 +96,10 @@ export const DEMO: Invitation = {
     { provider: "Orange Money", number: "+225 07 00 00 00 01", holder: "Kouadio N'Guessan" },
   ],
   giftNote: "Votre présence est notre plus beau cadeau. Pour ceux qui le souhaitent, une enveloppe digitale est disponible.",
+};
+
+export const DEMO: Invitation = {
+  ...BASE,
   /** Gymnopédie n°1 (Satie), enregistrement CC0 — Wikimedia Commons. */
   music: { enabled: true, url: musicAsset.url, volume: 0.25 },
   allowGuests: true,
@@ -118,7 +123,7 @@ export function decodeInvitation(code: string): Invitation | null {
   try {
     const b = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
     const bytes = Uint8Array.from(b, (c) => c.charCodeAt(0));
-    return { ...DEMO, ...JSON.parse(new TextDecoder().decode(bytes)) };
+    return { ...BASE, ...JSON.parse(new TextDecoder().decode(bytes)) };
   } catch {
     return null;
   }
