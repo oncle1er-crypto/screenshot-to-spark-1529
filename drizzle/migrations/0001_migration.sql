@@ -1,0 +1,1 @@
+ALTER TABLE public.invitation_owners ADD COLUMN IF NOT EXISTS code text;

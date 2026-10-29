@@ -40,18 +40,21 @@ export type Database = {
       }
       invitation_owners: {
         Row: {
+          code: string | null
           created_at: string
           invitation_id: string
           key_hash: string
           title: string
         }
         Insert: {
+          code?: string | null
           created_at?: string
           invitation_id: string
           key_hash: string
           title?: string
         }
         Update: {
+          code?: string | null
           created_at?: string
           invitation_id?: string
           key_hash?: string
