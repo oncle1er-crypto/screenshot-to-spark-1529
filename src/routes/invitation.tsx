@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { InvitationCard } from "@/components/InvitationCard";
+import { InvitationCard, PolaroidCard } from "@/components/InvitationCard";
+import { ambianceProps } from "@/lib/ambiance";
 import {
   ActionsBlock, CeremonyBlock, CountdownBlock, GalleryBlock, GiftBlock,
   MonthCalendarBlock, ProgramBlock, ReceptionBlock, RsvpBlock, GuestbookBlock,
@@ -295,7 +296,7 @@ function JardinOpen({ inv, n }: { inv: Invitation; n: string | undefined }) {
 
 function PremiumCover({ inv }: { inv: Invitation }) {
   const isWedding = inv.type.toLowerCase().includes("mariage");
-  const paper = inv.theme === "atelier" || inv.theme === "kraft";
+  const paper = inv.theme === "atelier" || inv.theme === "kraft" || inv.theme === "polaroid";
   const cover = paper ? THEME_ART[inv.theme] : isWedding ? CINEMATIC_COVER : THEME_ART[inv.theme];
   return (
     <section className={`relative flex min-h-[100svh] w-full flex-col items-center justify-end pb-16 text-center ${inv.theme === "kraft" ? "paper-unroll" : ""}`}>
@@ -327,7 +328,7 @@ function JardinPage({
 }) {
   const auto = useAutoScroll(stage === "open");
   return (
-    <div className="theme-jardin inv min-h-screen">
+    <div className={`theme-jardin inv min-h-screen ${ambianceProps(inv.ambiance).className}`} style={ambianceProps(inv.ambiance).style}>
       {stage !== "open" ? (
         <JardinEntry inv={inv} n={n} stage={stage === "opening" ? "opening" : "closed"} onOpen={onOpen} />
       ) : (
@@ -387,14 +388,25 @@ function InvitationPage() {
   }
 
   return (
-    <div className={`theme-${inv.theme} min-h-screen`}>
+    <div className={`theme-${inv.theme} min-h-screen ${ambianceProps(inv.ambiance).className}`} style={ambianceProps(inv.ambiance).style}>
       {backButton}
       {stage === "open" && <AutoScrollChip auto={auto} className="inv inv-border border shadow-luxe" />}
       {stage !== "closed" && <MusicPlayer music={inv.music} autoStart={autoMusic} />}
       <div className={premium && stage === "open"
         ? "inv flex min-h-screen flex-col items-center"
         : "inv flex min-h-screen flex-col items-center justify-center px-5 py-10"}>
-        {stage !== "open" ? (
+        {stage !== "open" && inv.theme === "polaroid" ? (
+          <div className="flex w-full max-w-[340px] flex-col items-center gap-8 text-center">
+            <p className="text-[0.65rem] uppercase tracking-[0.4em] opacity-70">{n ? `Pour ${n}` : "Un instant pour vous"}</p>
+            <button type="button" onClick={open} disabled={stage === "opening"} aria-label="Développer la photo et ouvrir l'invitation" className="w-full">
+              <PolaroidCard inv={inv} develop={stage === "opening"} className={stage === "closed" ? "[&_figure_img]:polaroid-undeveloped" : ""} />
+            </button>
+            <button type="button" onClick={open} disabled={stage === "opening"}
+              className="inv-border rounded-full border px-8 py-3 text-sm uppercase tracking-widest transition hover:opacity-80">
+              {stage === "opening" ? "Développement…" : "Développer la photo"}
+            </button>
+          </div>
+        ) : stage !== "open" ? (
           <div className={`flex flex-col items-center gap-12 ${stage === "opening" ? "is-opening" : ""}`}>
             <div className="flash" aria-hidden />
             <div className="env-stage w-[300px] sm:w-[360px]" style={{ perspective: "1200px" }}>
@@ -451,9 +463,9 @@ function InvitationPage() {
               <Reveal><ProgramBlock inv={inv} /></Reveal>
               <Reveal><ActionsBlock inv={inv} /></Reveal>
               <Reveal>
-                <div className="wax-seal mx-auto flex h-20 w-20 items-center justify-center font-script text-2xl">
+                {inv.theme !== "polaroid" && <div className="wax-seal mx-auto flex h-20 w-20 items-center justify-center font-script text-2xl">
                   {initials(inv.title)}
-                </div>
+                </div>}
                 <GiftBlock inv={inv} />
               </Reveal>
               <Reveal><RsvpBlock inv={inv} /></Reveal>
