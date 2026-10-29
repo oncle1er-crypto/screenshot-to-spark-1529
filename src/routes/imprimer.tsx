@@ -77,7 +77,7 @@ function Imprimer() {
           )}
           {photos.length > 0 && (
             <div className={`grid gap-3 ${photos.length > 1 ? "grid-cols-2" : ""}`}>
-              {photos.map((src, i) => <img key={i} src={src} alt={`Photo ${i + 1}`} className="aspect-[4/3] w-full rounded-sm object-cover" />)}
+              {photos.map((src, i) => <img key={i} src={src} alt={`Photo ${i + 1}`} className="aspect-[4/3] max-h-[62mm] w-full rounded-sm object-cover" />)}
             </div>
           )}
           <div className="mt-auto space-y-1 text-sm">
