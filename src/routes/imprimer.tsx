@@ -1,160 +1,97 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { Printer, ArrowLeft } from "lucide-react";
 import QRCode from "qrcode";
-import { DEMO, THEMES, decodeInvitation, encodeInvitation, formatDate } from "@/lib/invitation";
-import { MODEL_DETAILS } from "@/components/ModelSheet";
-import { parseYouTubeId } from "@/lib/invitation-extras";
+import { DEMO, decodeInvitation, encodeInvitation, formatDate } from "@/lib/invitation";
+import { printContent } from "@/lib/print-invitation";
+import { listGuestbook } from "@/lib/responses.functions";
 import { InvitationCard } from "@/components/InvitationCard";
-import { ambianceProps } from "@/lib/ambiance";
+import { MonthCalendarBlock } from "@/components/InvitationExtras";
+import { Button } from "@/components/ui/button";
 import { CropMarks } from "@/components/CropMarks";
 
+const guestbookQuery = (d?: string) => {
+  const inv = (d && decodeInvitation(d)) || DEMO;
+  const { guestbook } = printContent(inv);
+  return queryOptions({ queryKey: ["print-guestbook", inv.id, guestbook], queryFn: () => guestbook && inv.id && inv.id !== "demo" ? listGuestbook({ data: { id: inv.id } }) : Promise.resolve([]), staleTime: 30_000 });
+};
+
 export const Route = createFileRoute("/imprimer")({
-  validateSearch: (s: Record<string, unknown>): { d?: string | undefined; pdf?: string | undefined } => ({
-    d: typeof s["d"] === "string" ? s["d"] : undefined,
-    pdf: s["pdf"] === "1" || s["pdf"] === 1 ? "1" : undefined,
+  validateSearch: (s: Record<string, unknown>): { d?: string; pdf?: string } => ({
+    ...(typeof s["d"] === "string" ? { d: s["d"] } : {}),
+    ...(s["pdf"] === "1" || s["pdf"] === 1 ? { pdf: "1" } : {}),
   }),
-  head: () => ({
-    meta: [
-      { title: "Version imprimable A4 — ECF Invitations IA" },
-      { name: "description", content: "Imprimez votre invitation au format A4 avec photos, programme et informations pratiques." },
-      { property: "og:title", content: "Invitation imprimable A4 — ECF" },
-      { property: "og:description", content: "Le carton papier assorti à votre invitation digitale." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  loaderDeps: ({ search: { d } }) => ({ d }),
+  loader: async ({ context, deps }) => { await context.queryClient.ensureQueryData(guestbookQuery(deps.d)); },
+  head: () => ({ meta: [
+    { title: "Invitation complète imprimable A4 — ECF Invitations IA" },
+    { name: "description", content: "Votre invitation complète sur papier A4 : photos, cérémonie, réception, programme, cadeaux et QR code de réponse." },
+    { property: "og:title", content: "Invitation complète A4 — ECF" },
+    { property: "og:description", content: "Toutes les rubriques visibles de votre invitation, prêtes à imprimer." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
+  errorComponent: () => <PrintError />,
+  notFoundComponent: () => <p className="p-8">Invitation introuvable.</p>,
   component: Imprimer,
 });
 
+function PrintError() {
+  const router = useRouter();
+  return <main className="space-y-4 p-8"><p role="alert">La version imprimable n’a pas pu être chargée.</p><Button onClick={() => void router.invalidate()}>Réessayer</Button></main>;
+}
+
 function Imprimer() {
   const { d, pdf } = Route.useSearch();
-  useEffect(() => {
-    if (pdf !== "1") return;
-    // Laisse le temps aux images et au QR code de se charger avant d'ouvrir « Enregistrer en PDF ».
-    const t = setTimeout(() => window.print(), 1200);
-    return () => clearTimeout(t);
-  }, [pdf]);
-  const inv = (d && decodeInvitation(d)) || DEMO;
-  const photos = (inv.photos ?? []).filter(Boolean).slice(0, 4);
-  const program = inv.program.filter((p) => p.label);
+  const { data: entries } = useSuspenseQuery(guestbookQuery(d));
+  const { inv, photos, program, payments, rsvp, guestbook } = printContent((d && decodeInvitation(d)) || DEMO);
   const [qr, setQr] = useState({ url: "", img: "" });
+  const [printing, setPrinting] = useState(false);
   useEffect(() => {
-    const url = inv.id && inv.id !== "demo"
-      ? `${window.location.origin}/i/${inv.id}`
-      : `${window.location.origin}/invitation?d=${d ?? encodeInvitation(inv)}`;
-    QRCode.toDataURL(url, { margin: 1, width: 480, errorCorrectionLevel: "M" }).then((img) => setQr({ url, img })).catch(() => {});
+    let active = true;
+    const url = inv.id && inv.id !== "demo" ? `${window.location.origin}/i/${inv.id}` : `${window.location.origin}/invitation?d=${d ?? encodeInvitation(inv)}`;
+    QRCode.toDataURL(url, { margin: 1, width: 480, errorCorrectionLevel: "M" }).then((img) => { if (active) setQr({ url, img }); }).catch(() => { if (active) setQr({ url, img: "" }); });
+    return () => { active = false; };
   }, [d, inv.id]);
-  const theme = THEMES.find((t) => t.id === inv.theme);
-  const details = MODEL_DETAILS[inv.theme];
-  const amb = ambianceProps(inv.ambiance);
-  const framed = inv.theme === "polaroid" || inv.theme === "atelier" || inv.theme === "kraft";
-  const tilt = [-3, 2.5, -1.5, 3];
-  const music = inv.music?.enabled && inv.music.url ? (parseYouTubeId(inv.music.url) ? "Piste YouTube choisie par les hôtes" : "Piste audio choisie par les hôtes") : "Aucune musique";
 
-  return (
-    <div className="print-root min-h-screen bg-muted py-8 print:bg-transparent print:py-0">
-      <style>{`@page { size: A4; margin: 0; } @media print { .no-print { display: none !important; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`}</style>
-      <div className="no-print mx-auto mb-6 flex max-w-[210mm] flex-wrap items-center justify-between gap-3 px-4">
-        <Link to="/creer" className="text-sm underline">← Retour à l'éditeur</Link>
-        <button type="button" onClick={() => window.print()} className="rounded-full bg-primary px-6 py-2.5 text-sm text-primary-foreground">
-          Imprimer / enregistrer en PDF
-        </button>
-      </div>
+  const print = async () => {
+    setPrinting(true);
+    try {
+      await document.fonts.ready;
+      await Promise.all(Array.from(document.querySelectorAll<HTMLImageElement>(".print-root img")).map(async (image) => {
+        image.loading = "eager";
+        await image.decode().catch(() => {});
+      }));
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      window.print();
+    } finally { setPrinting(false); }
+  };
+  useEffect(() => {
+    if (pdf !== "1" || !qr.url) return;
+    const timer = setTimeout(() => { void print(); }, 100);
+    return () => clearTimeout(timer);
+  }, [pdf, qr.url]);
 
-      {/* Page 1 : le carton, format A5 exact (148 × 210 mm) avec traits de coupe */}
-      <section className="a4-page mx-auto flex flex-col items-center bg-background p-[12mm] text-foreground shadow-lg print:shadow-none">
-        <div className="relative mt-[22mm] h-[210mm] w-[148mm]" data-testid="carte-a5">
-          <CropMarks />
-          <InvitationCard inv={inv} className="h-full w-full [&_.inv]:aspect-auto [&_.inv]:h-[210mm] [&_.inv]:rounded-none [&_.shadow-luxe]:shadow-none" />
-        </div>
-        <p className="mt-auto w-full border-t border-dashed pt-[3mm] text-[8pt] leading-snug text-muted-foreground">
-          <b>✂ Découpage :</b> carte 148 × 210 mm (A5). Imprimez à 100 % (« taille réelle »), marges « aucune », sur papier 300–350 g/m². Laissez sécher 10 min, puis coupez à la règle métallique et au cutter en reliant les traits des quatre coins.
-        </p>
-      </section>
-
-      {/* Page 2 : informations pratiques */}
-      <section className={`theme-${inv.theme} ${amb.className} a4-page mx-auto mt-8 p-[18mm] shadow-lg print:mt-0 print:shadow-none ${inv.ambiance || inv.theme === "polaroid" ? "inv" : "bg-background"}`} style={amb.style}>
-        <div className={`flex h-full flex-col gap-8 text-center ${inv.theme === "polaroid" ? "torn-paper inv px-[10mm] py-[12mm]" : inv.ambiance ? "" : "text-foreground"}`}>
-          <div>
-            <p className="text-xs uppercase tracking-[0.35em] text-muted-foreground">{inv.type}</p>
-            <h1 className="font-display text-5xl">{inv.title}</h1>
-            <p className="mt-2 capitalize">{formatDate(inv.date)}{inv.time && ` · ${inv.time.replace(":", "H")}`}</p>
-          </div>
-          {inv.families && <p className="mx-auto max-w-[140mm] text-sm italic">{inv.families}</p>}
-          <div className="grid grid-cols-2 gap-6 text-sm">
-            <div><p className="text-xs uppercase tracking-widest text-muted-foreground">Cérémonie</p><p className="font-semibold">{inv.place}</p><p>{inv.address}</p></div>
-            <div><p className="text-xs uppercase tracking-widest text-muted-foreground">Réception</p><p className="font-semibold">{inv.receptionPlace || inv.place}</p><p>{inv.receptionAddress || inv.address}</p></div>
-          </div>
-          {program.length > 0 && (
-            <div>
-              <p className="mb-2 text-xs uppercase tracking-widest text-muted-foreground">Programme</p>
-              <ul className="mx-auto max-w-[110mm] space-y-1 text-sm">
-                {program.map((p, i) => <li key={i} className="flex justify-between border-b border-dotted py-1"><span>{p.time}</span><span>{p.label}</span></li>)}
-              </ul>
-            </div>
-          )}
-          {photos.length > 0 && (
-            <div className={`grid gap-3 ${photos.length > 1 ? "grid-cols-2" : ""}`}>
-              {photos.map((src, i) => framed ? (
-                <figure key={i} className="polaroid-frame mx-auto w-[58mm]" style={{ transform: `rotate(${tilt[i]}deg)` }}>
-                  <img src={src} alt={`Photo ${i + 1}`} className="aspect-square w-full object-cover" />
-                </figure>
-              ) : <img key={i} src={src} alt={`Photo ${i + 1}`} className="aspect-[4/3] max-h-[62mm] w-full rounded-sm object-cover" />)}
-            </div>
-          )}
-          <div className="mt-auto space-y-1 text-sm">
-            {inv.dress && <p><b>Dress code :</b> {inv.dress}</p>}
-            {inv.rsvpDeadline && <p>Merci de confirmer votre présence avant le {formatDate(inv.rsvpDeadline)}.</p>}
-            {qr.img && (
-              <div className="mx-auto flex items-center gap-4 pt-3 text-left">
-                <img src={qr.img} alt="QR code de l'invitation digitale" width={110} height={110} className="h-[28mm] w-[28mm]" />
-                <p className="max-w-[70mm] text-xs">Scannez ce code pour ouvrir l'invitation digitale, confirmer votre présence et signer le livre d'or.</p>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Page 3 : fiche modèle complète (pour l'imprimeur et les hôtes) */}
-      <section className="a4-page mx-auto mt-8 bg-background p-[16mm] text-sm text-foreground shadow-lg print:mt-0 print:shadow-none">
-        <p className="text-xs uppercase tracking-[0.35em] text-muted-foreground">Fiche du faire-part</p>
-        <h2 className="mt-1 font-display text-3xl">{theme?.name} — {inv.title}</h2>
-        <div className="mt-6 grid grid-cols-[1fr_32mm] gap-6">
-          <dl className="grid grid-cols-[34mm_1fr] gap-x-4 gap-y-2">
-            <dt className="text-muted-foreground">Événement</dt><dd>{inv.type}</dd>
-            <dt className="text-muted-foreground">Hôtes</dt><dd>{inv.hosts}</dd>
-            {inv.families && <><dt className="text-muted-foreground">Familles</dt><dd>{inv.families}</dd></>}
-            <dt className="text-muted-foreground">Date & heure</dt><dd className="capitalize">{formatDate(inv.date)}{inv.time && ` · ${inv.time.replace(":", "H")}`}</dd>
-            <dt className="text-muted-foreground">Cérémonie</dt><dd>{inv.place}, {inv.address}</dd>
-            {inv.receptionPlace && <><dt className="text-muted-foreground">Réception</dt><dd>{inv.receptionPlace}{inv.receptionAddress && `, ${inv.receptionAddress}`}</dd></>}
-            <dt className="text-muted-foreground">Message</dt><dd className="italic">« {inv.message} »</dd>
-            {inv.dress && <><dt className="text-muted-foreground">Dress code</dt><dd>{inv.dress}</dd></>}
-            {inv.rsvpDeadline && <><dt className="text-muted-foreground">Réponse avant</dt><dd>{formatDate(inv.rsvpDeadline)}</dd></>}
-            <dt className="text-muted-foreground">Musique</dt><dd>{music}{details && ` · style conseillé : ${details.music}`}</dd>
-            {details && <><dt className="text-muted-foreground">Finitions</dt><dd>{details.finish.join(" · ")}</dd></>}
-            {inv.ambiance && <><dt className="text-muted-foreground">Ambiance IA</dt><dd>
-              {inv.ambiance.name} · {[inv.ambiance.bg, inv.ambiance.fg, inv.ambiance.accent].map((c) => <span key={c} className="mx-0.5 inline-block h-3 w-3 rounded-full border align-middle" style={{ background: c }} />)} · musique : {inv.ambiance.musicStyle}
-            </dd></>}
-            {details && <><dt className="text-muted-foreground">Typographie</dt><dd>{details.fonts}</dd></>}
-            {program.length > 0 && <><dt className="text-muted-foreground">Programme</dt><dd>{program.map((p) => `${p.time} ${p.label}`).join(" · ")}</dd></>}
-          </dl>
-          {qr.img && (
-            <div className="text-center">
-              <img src={qr.img} alt="QR code de l'invitation digitale" width={120} height={120} className="w-[32mm]" />
-              <p className="mt-1 break-all text-[0.55rem] text-muted-foreground">{qr.url.length < 60 ? qr.url : "Invitation digitale"}</p>
-            </div>
-          )}
-        </div>
-        {photos.length > 0 && (
-          <div className="mt-6 grid grid-cols-4 gap-3">
-            {photos.map((src, i) => framed ? (
-              <figure key={i} className="polaroid-frame" style={{ transform: `rotate(${tilt[i]}deg)` }}>
-                <img src={src} alt={`Photo ${i + 1}`} className="aspect-square w-full object-cover" />
-              </figure>
-            ) : <img key={i} src={src} alt={`Photo ${i + 1}`} className="aspect-square w-full rounded-sm object-cover" />)}
-          </div>
-        )}
-      </section>
-    </div>
-  );
+  return <div className="print-root min-h-screen bg-muted py-8 print:bg-background print:py-0">
+    <div className="no-print mx-auto mb-6 max-w-[210mm] space-y-3 px-4"><div className="flex flex-wrap items-center justify-between gap-3"><Button variant="link" asChild className="px-0"><Link to="/creer"><ArrowLeft /> Retour à l’éditeur</Link></Button><Button onClick={() => void print()} disabled={printing || !qr.url}><Printer />{printing ? "Préparation…" : "Imprimer / enregistrer en PDF"}</Button></div><p className="text-sm text-muted-foreground">Carte A5 avec traits de coupe, puis invitation complète sur feuilles A4. Taille réelle (100 %), sans marges, avec arrière-plans activés.</p></div>
+    <section className="a4-page print-card-sheet mx-auto flex flex-col items-center bg-background p-[12mm] text-foreground shadow-lg print:shadow-none">
+      <div className="relative mt-[22mm] h-[210mm] w-[148mm]" data-testid="carte-a5"><CropMarks /><InvitationCard inv={inv} className="h-full w-full [&_.inv]:aspect-auto [&_.inv]:h-[210mm] [&_.inv]:rounded-none [&_.shadow-luxe]:shadow-none" /></div>
+      <p className="mt-auto w-full border-t border-dashed pt-[3mm] text-[8pt] leading-snug text-muted-foreground"><b>Découpage :</b> carte 148 × 210 mm (A5). Papier 300–350 g/m², taille réelle 100 %. Laissez sécher 10 min puis reliez les traits de coupe à la règle métallique et au cutter.</p>
+    </section>
+    <article className="print-complete mx-auto mt-8 bg-background text-foreground shadow-lg print:mt-0 print:shadow-none" aria-label="Invitation complète A4">
+      <header className="print-section border-b pb-6"><p className="text-xs uppercase text-primary">{inv.type}</p><h1 className="mt-3 break-words font-serif text-4xl">{inv.title}</h1><p className="mt-2 text-sm">{inv.hosts}</p><p className="mt-3 capitalize">{formatDate(inv.date)}</p></header>
+      <section className="print-section"><h2>La cérémonie</h2>{inv.message && <p className="font-serif text-xl italic">« {inv.message} »</p>}{inv.families && <p>{inv.families}</p>}<p><b>{inv.time.replace(":", "H")}</b>{inv.place && ` · ${inv.place}`}</p>{inv.address && <p>{inv.address}</p>}</section>
+      {(inv.receptionPlace || inv.receptionAddress) && <section className="print-section"><h2>La réception</h2><p className="font-semibold">{inv.receptionPlace}</p><p>{inv.receptionAddress}</p></section>}
+      {photos.length > 0 && <section className="print-section print-gallery"><h2>Nos photographies</h2><div className="grid grid-cols-2 gap-4">{photos.map((src, i) => <figure key={src + i} className="print-photo"><img src={src} alt={`Photographie ${i + 1} sur ${photos.length}`} loading="eager" className="aspect-[4/3] w-full object-cover" /></figure>)}</div></section>}
+      {inv.date && <section className="print-section"><h2>Le grand jour</h2><MonthCalendarBlock inv={inv} /></section>}
+      {inv.dress && <section className="print-section"><h2>Code vestimentaire</h2><p>{inv.dress}</p></section>}
+      {program.length > 0 && <section className="print-section"><h2>Programme de la journée</h2><ol className="divide-y">{program.map((step, i) => <li key={i} className="flex gap-6 py-2"><span className="w-16 shrink-0 font-semibold tabular-nums">{step.time.replace(":", "H")}</span><span>{step.label}</span></li>)}</ol></section>}
+      {rsvp && <section className="print-section"><h2>Confirmer sa présence</h2>{inv.rsvpDeadline && <p>Merci de répondre avant le {formatDate(inv.rsvpDeadline)}.</p>}<p>Confirmez votre présence ou votre absence sur l’invitation numérique.{inv.allowGuests && " Vous pourrez y indiquer vos accompagnants."}</p></section>}
+      {guestbook && <section className="print-section"><h2>Livre d’or</h2><p>Laissez un mot aux hôtes sur l’invitation numérique.</p>{entries.slice(0, 20).map((g) => <blockquote key={g.id} className="print-message border-l-2 pl-4"><p className="font-serif text-lg italic">« {g.message} »</p><p className="mt-1 text-xs text-muted-foreground">— {g.name}</p></blockquote>)}</section>}
+      {payments.length > 0 && <section className="print-section"><h2>Enveloppe digitale</h2>{inv.giftNote && <p>{inv.giftNote}</p>}<dl className="divide-y">{payments.map((p, i) => <div key={i} className="py-2"><dt className="font-semibold">{p.provider}</dt><dd className="break-words">{p.number}{p.holder && ` · ${p.holder}`}</dd></div>)}</dl></section>}
+      <footer className="print-section border-t pt-6"><h2>Votre invitation numérique</h2><div className="flex items-center gap-5">{qr.img && <img src={qr.img} alt="QR code de l’invitation" width={110} height={110} className="h-[28mm] w-[28mm]" />}<div className="min-w-0"><p>Scannez pour ouvrir l’invitation{rsvp ? ", répondre" : ""}{guestbook ? " et signer le livre d’or" : ""}.</p><p className="mt-2 break-all text-xs">{qr.url.length < 100 ? qr.url : "Lien de l’invitation inclus dans le QR code"}</p>{inv.music?.enabled && inv.music.url && <p className="mt-2 text-xs text-muted-foreground">La musique accompagne la version numérique.</p>}</div></div></footer>
+    </article>
+  </div>;
 }
