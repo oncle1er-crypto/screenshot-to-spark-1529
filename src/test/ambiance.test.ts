@@ -22,3 +22,19 @@ describe("ambiance IA", () => {
     expect((p.style as Record<string, string>)["--inv-accent"]).toBe("#c0563f");
   });
 });
+
+import { personalAmbiance } from "@/lib/ambiance";
+describe("couleurs personnelles", () => {
+  it("rejects invalid colours", () => { expect(personalAmbiance("jaune", "#ffffff", "clair")).toBeNull(); });
+  it("keeps text readable and accent visible even with a pale yellow", () => {
+    for (const mode of ["clair", "sombre"] as const) {
+      const a = personalAmbiance("#f7e98e", "#fff8d0", mode)!;
+      expect(contrastRatio(a.bg, a.fg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(a.bg, a.accent)).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it("keeps the template fonts and uses the second colour for the envelope", () => {
+    const a = personalAmbiance("#8a9a86", "#d4a373", "clair", { ...base, display: "lora", script: "caveat" } as never)!;
+    expect(a.display).toBe("lora"); expect(a.env).toBe("#d4a373");
+  });
+});
