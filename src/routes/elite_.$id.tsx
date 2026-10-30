@@ -6,7 +6,7 @@ const str = (v: unknown, f: string) => (typeof v === "string" && v.trim() ? v.sl
 
 export const Route = createFileRoute("/elite_/$id")({
   validateSearch: (s: Record<string, unknown>): EliteData => ({
-    a: str(s.a, ELITE_DEFAULT.a), b: str(s.b, ELITE_DEFAULT.b), date: str(s.date, ELITE_DEFAULT.date), place: str(s.place, ELITE_DEFAULT.place),
+    a: str(s["a"], ELITE_DEFAULT.a), b: str(s["b"], ELITE_DEFAULT.b), date: str(s["date"], ELITE_DEFAULT.date), place: str(s["place"], ELITE_DEFAULT.place),
   }),
   loader: ({ params }) => { const m = ELITE_BY_ID[params.id]; if (!m) throw notFound(); return { name: m.name }; },
   head: ({ loaderData }) => ({ meta: [

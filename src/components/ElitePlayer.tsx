@@ -22,6 +22,7 @@ export function ElitePlayer({ model, data }: { model: EliteModel; data: EliteDat
   useEffect(() => {
     if (phase === "opening") { const t = setTimeout(() => setPhase("scene"), 2200); return () => clearTimeout(t); }
     if (phase === "scene") { const t = setTimeout(() => setPhase("pages"), model.scene ? 5000 : 2800); return () => clearTimeout(t); }
+    return undefined;
   }, [phase, model.scene, run]);
 
   const vars = { "--el-bg": model.bg, "--el-paper": model.paper, "--el-ink": model.ink, "--el-paper-ink": model.paperInk, "--el-accent": model.accent, "--el-seal": model.seal, "--el-seal-ink": model.sealInk, "--el-zoom": model.envZoom } as CSSProperties;
