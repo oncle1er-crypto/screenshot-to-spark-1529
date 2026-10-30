@@ -3,6 +3,25 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { canAttachInvitation } from "@/lib/account-ownership";
 
+export const saveAccountInvitation = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().regex(/^[a-z0-9]{4,32}$/), key: z.string().min(16).max(64), title: z.string().max(200), code: z.string().max(40000) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data.key));
+    const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+    const { data: row, error } = await supabaseAdmin.from("invitation_owners").select("user_id,key_hash").eq("invitation_id", data.id).maybeSingle();
+    if (error) throw new Error("Enregistrement impossible.");
+    if (row) {
+      if (!canAttachInvitation(row.user_id, context.userId, row.key_hash, hash)) throw new Error("Invitation inaccessible.");
+      const { data: updated, error: updateError } = await supabaseAdmin.from("invitation_owners").update({ user_id: context.userId, title: data.title, code: data.code }).eq("invitation_id", data.id).eq("key_hash", hash).or(`user_id.is.null,user_id.eq.${context.userId}`).select("invitation_id").maybeSingle();
+      if (updateError || !updated) throw new Error("Enregistrement impossible.");
+    } else {
+      const { error: insertError } = await supabaseAdmin.from("invitation_owners").insert({ invitation_id: data.id, key_hash: hash, user_id: context.userId, title: data.title, code: data.code });
+      if (insertError) throw new Error("Enregistrement impossible.");
+    }
+    return { ok: true };
+  });
+
 export const getAccount = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const [p, invitations] = await Promise.all([
     context.supabase.from("profiles").select("display_name,avatar_url").eq("id", context.userId).maybeSingle(),
