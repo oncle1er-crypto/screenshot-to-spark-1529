@@ -1,0 +1,41 @@
+import envBordeaux from "@/assets/elite/env-bordeaux.jpg";
+import envIvory from "@/assets/elite/env-ivory.jpg";
+import envSage from "@/assets/elite/env-sage.jpg";
+import sceneDrapes from "@/assets/elite/scene-drapes.jpg";
+import sceneVilla from "@/assets/elite/scene-villa.jpg";
+
+export type EliteId = "dentelle" | "lustres" | "domaine";
+
+export type EliteModel = {
+  id: EliteId;
+  name: string;
+  tagline: string;
+  envelope: string;
+  /** zoom applied to the envelope photo so it fills the screen */
+  envZoom: number;
+  scene: string | null;
+  /** palette used by the cinematic player */
+  bg: string; paper: string; ink: string; accent: string; seal: string; sealInk: string;
+  opening: "gatefold" | "flap";
+};
+
+export const ELITE: EliteModel[] = [
+  { id: "dentelle", name: "Dentelle Bordeaux", tagline: "Enveloppe découpée façon dentelle, papier à bords frangés, calligraphie tracée.",
+    envelope: envBordeaux, envZoom: 1.12, scene: null,
+    bg: "#4a1f26", paper: "#efe7da", ink: "#7a2633", accent: "#b8908f", seal: "#c9a24a", sealInk: "#7a5a1c", opening: "gatefold" },
+  { id: "lustres", name: "Drapés & Lustres", tagline: "Soies dorées, lustres de cristal et monogramme lumineux.",
+    envelope: envIvory, envZoom: 1.9, scene: sceneDrapes,
+    bg: "#2a2114", paper: "#f6efe0", ink: "#f4e6c4", accent: "#d9bf86", seal: "#f3eee3", sealInk: "#9c8e74", opening: "flap" },
+  { id: "domaine", name: "Domaine des Jardins", tagline: "Villa dans la vallée, fleurs au premier plan, travelling de caméra.",
+    envelope: envSage, envZoom: 1.9, scene: sceneVilla,
+    bg: "#e9e6db", paper: "#f7f3ea", ink: "#8a2346", accent: "#5f7a55", seal: "#b85c6c", sealInk: "#7a2e3c", opening: "flap" },
+];
+
+export const ELITE_BY_ID: Record<string, EliteModel> = Object.fromEntries(ELITE.map((m) => [m.id, m]));
+
+export type EliteData = { a: string; b: string; date: string; place: string };
+export const ELITE_DEFAULT: EliteData = { a: "Awa", b: "Kouadio", date: "Samedi 24 avril 2027 · 15h00", place: "Domaine de la Lagune, Assinie" };
+
+export function monogram(d: EliteData) {
+  return `${(d.a.trim()[0] ?? "A").toUpperCase()}${(d.b.trim()[0] ?? "K").toUpperCase()}`;
+}

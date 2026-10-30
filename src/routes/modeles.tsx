@@ -52,6 +52,7 @@ function Modeles() {
         <div className="text-center">
           <h1 className="font-display text-3xl font-bold sm:text-5xl">Modèles d'invitations — <span className="font-script text-primary">{cat.label}</span></h1>
           <p className="mt-3 text-muted-foreground">Création gratuite · Changez de modèle à tout moment pendant l'édition</p>
+          <Link to="/elite" className="mt-2 mr-4 inline-block text-sm font-semibold text-primary underline">✦ Espace Élite — invitations cinématographiques</Link>
           <Link to="/gabarits" className="mt-2 inline-block text-sm text-primary underline">Imprimer les gabarits papier épais (avec traits de coupe)</Link>
         </div>
         <div role="tablist" aria-label="Type d'événement" className="mt-8 flex flex-wrap justify-center gap-2">
