@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanAmbiance, contrastRatio, ambianceProps } from "@/lib/ambiance";
+import { cleanAmbiance, contrastRatio, ambianceProps, personalAmbiance } from "@/lib/ambiance";
 
 const base = { name: "Assinie", why: "", bg: "#f5ece0", fg: "#2a1f1a", accent: "#c0563f", env: "#e0c9a6", display: "lora", script: "caveat", musicStyle: "Piano", searchTerms: ["a", "b", "c", "d"] };
 
@@ -36,5 +36,19 @@ describe("couleurs personnelles", () => {
   it("keeps the template fonts and uses the second colour for the envelope", () => {
     const a = personalAmbiance("#8a9a86", "#d4a373", "clair", { ...base, display: "lora", script: "caveat" } as never)!;
     expect(a.display).toBe("lora"); expect(a.env).toBe("#d4a373");
+  });
+});
+
+import { UNIVERSE_PALETTES } from "@/components/MyColors";
+describe("palettes par univers", () => {
+  it("propose Mariage, Dot et Baptême, chacune avec des palettes lisibles", () => {
+    expect(UNIVERSE_PALETTES.map((u) => u.label)).toEqual(["Mariage", "Dot", "Baptême"]);
+    for (const u of UNIVERSE_PALETTES) for (const p of u.presets) {
+      const a = personalAmbiance(p.main, p.second, "clair")!;
+      expect(contrastRatio(a.bg, a.fg)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it("reconnaît le type d'événement Dot", () => {
+    expect(UNIVERSE_PALETTES.find((u) => u.match.test("Dot"))?.id).toBe("dot");
   });
 });
