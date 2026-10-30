@@ -335,6 +335,7 @@
 .pearl-envelope { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1.65; perspective: 1000px; margin-top: 32px; transform: rotate(-6deg); filter: drop-shadow(var(--pearl-shadow)); }
 .pearl-envelope-back { position: absolute; inset: 0; border-radius: 5px; background: var(--pearl-fold); border: 1px solid var(--pearl-line); }
 .pearl-letter { position: absolute; inset: 6% 6% 3%; background: var(--pearl-paper); border: 1px solid var(--pearl-line); display: flex; flex-direction: column; align-items: center; justify-content: center; font: 400 28px/1.18 var(--font-parisienne); text-align: center; }
+.pearl-letter { z-index: 1; }
 .pearl-letter-line { clip-path: inset(0 100% 0 0); }
 .pearl-envelope-front { position: absolute; inset: 0; background: var(--pearl-envelope); clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%); border-radius: 4px; z-index: 3; }
 .pearl-envelope-front::after { content: ""; position: absolute; inset: 0; background: var(--pearl-fold); clip-path: polygon(0 100%, 50% 48%, 100% 100%); opacity: .55; }
