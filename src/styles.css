@@ -257,3 +257,13 @@
 @keyframes polaroid-eject { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-14px) rotate(1.5deg) scale(1.04); } }
 .polaroid-eject { animation: polaroid-eject 2.2s cubic-bezier(.2,.7,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .polaroid-develop, .polaroid-eject { animation: none; filter: none; } }
+
+/* Couverture IA : texte flottant directement sur l'image, lisible sur toutes les couleurs. */
+.cover-scrim {
+  background:
+    linear-gradient(to bottom, oklch(0.12 0.01 30 / 0.55), transparent 28%, transparent 45%, oklch(0.1 0.01 30 / 0.78));
+}
+.cover-float, .cover-float * { color: oklch(0.98 0.01 80) !important; border-color: oklch(0.98 0.01 80 / 0.7) !important; }
+.cover-float {
+  text-shadow: 0 1px 2px oklch(0 0 0 / 0.75), 0 0 18px oklch(0 0 0 / 0.55);
+}
