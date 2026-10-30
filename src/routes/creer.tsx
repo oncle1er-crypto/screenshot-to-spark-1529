@@ -73,21 +73,33 @@ function Creer() {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (raw) {
         const d = JSON.parse(raw) as { inv: Invitation; key: string };
-        if (d.inv?.id && d.key) { setInv({ ...DEMO, ...d.inv }); setOwnerKey(d.key); return; }
+        if (d.inv?.id && d.key) {
+          const t = theme && THEMES.some((x) => x.id === theme) ? { theme } : {};
+          setInv({ ...DEMO, ...d.inv, ...t, ...(type ? { type } : {}) }); setOwnerKey(d.key); return;
+        }
       }
     } catch { /* brouillon illisible : on repart de zéro */ }
     setInv((v) => ({ ...v, id: randomId() }));
     setOwnerKey(randomId(24));
   }, []);
 
-  const save = async () => {
+  // Sauvegarde automatique du brouillon : « ← Modifier » retrouve toujours la dernière version.
+  useEffect(() => {
     if (!inv.id || !ownerKey) return;
+    const t = setTimeout(() => localStorage.setItem(DRAFT_KEY, JSON.stringify({ inv, key: ownerKey })), 300);
+    return () => clearTimeout(t);
+  }, [inv, ownerKey]);
+
+  const [shortLink, setShortLink] = useState("");
+  const save = async (): Promise<boolean> => {
+    if (!inv.id || !ownerKey) return false;
     localStorage.setItem(DRAFT_KEY, JSON.stringify({ inv, key: ownerKey }));
     try {
       const r = await register({ data: { id: inv.id, key: ownerKey, title: inv.title.slice(0, 200), code: encodeInvitation(inv) } });
       setSaved(r.ok ? "Invitation sauvegardée ✓" : "Sauvegardée sur cet appareil");
-    } catch { setSaved("Sauvegardée sur cet appareil"); }
-    setTimeout(() => setSaved(""), 2500);
+      setTimeout(() => setSaved(""), 2500);
+      return r.ok;
+    } catch { setSaved("Sauvegardée sur cet appareil"); setTimeout(() => setSaved(""), 2500); return false; }
   };
 
   const reset = () => {
@@ -106,10 +118,13 @@ function Creer() {
     (e: { target: { value: string } }) => setInv({ ...inv, [k]: e.target.value });
 
   const code = encodeInvitation(inv);
-  const share = () => {
-    void save();
-    const url = `${window.location.origin}/invitation?d=${code}${guest ? `&n=${encodeURIComponent(guest)}` : ""}`;
-    navigator.clipboard.writeText(url);
+  const share = async () => {
+    const ok = await save();
+    const n = guest ? `?n=${encodeURIComponent(guest)}` : "";
+    // Lien court unique (/i/<id>) dès que l'invitation est enregistrée ; sinon lien complet de secours.
+    const url = ok && inv.id ? `${window.location.origin}/i/${inv.id}${n}` : `${window.location.origin}/invitation?d=${code}${guest ? `&n=${encodeURIComponent(guest)}` : ""}`;
+    setShortLink(url);
+    try { await navigator.clipboard.writeText(url); } catch { /* lien affiché ci-dessous */ }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -313,13 +328,18 @@ function Creer() {
               <input className={field} value={guest} onChange={(e) => setGuest(e.target.value)} placeholder="M. et Mme Traoré" />
             </label>
             <div className="mt-4 flex flex-wrap gap-3">
-              <button onClick={share} className="rounded-full bg-primary px-6 py-2.5 text-sm text-primary-foreground">
+              <button onClick={() => void share()} className="rounded-full bg-primary px-6 py-2.5 text-sm text-primary-foreground">
                 {copied ? "Lien copié ✓" : "Copier le lien"}
               </button>
               <Link to="/invitation" search={{ d: code, n: guest || undefined }} className="rounded-full border px-6 py-2.5 text-sm">
                 Prévisualiser l'ouverture
               </Link>
             </div>
+            {shortLink && (
+              <p className="mt-3 break-all rounded-md border bg-background px-3 py-2 text-sm">
+                Lien unique à envoyer : <a href={shortLink} target="_blank" rel="noreferrer" className="font-medium text-primary underline" data-testid="short-link">{shortLink}</a>
+              </p>
+            )}
           </section>
           {inv.id && ownerKey && (
             <section className="rounded-xl border bg-card p-5">

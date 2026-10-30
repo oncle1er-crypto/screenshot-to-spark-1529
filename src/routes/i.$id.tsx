@@ -2,9 +2,11 @@ import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { getInvitationCode } from "@/lib/responses.functions";
 
 export const Route = createFileRoute("/i/$id")({
-  loader: async ({ params }) => {
+  validateSearch: (s: Record<string, unknown>): { n?: string | undefined } => (typeof s["n"] === "string" ? { n: s["n"] } : {}),
+  loaderDeps: ({ search }) => ({ n: search.n }),
+  loader: async ({ params, deps }) => {
     const { code } = await getInvitationCode({ data: { id: params.id } }).catch(() => ({ code: null }));
-    if (code) throw redirect({ to: "/invitation", search: { d: code } });
+    if (code) throw redirect({ to: "/invitation", search: { d: code, n: deps.n } });
     return null;
   },
   head: () => ({

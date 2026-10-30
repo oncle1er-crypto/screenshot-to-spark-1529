@@ -366,12 +366,18 @@ function InvitationPage() {
     window.scrollTo({ top: 0 });
   };
 
-  const backButton = stage === "closed" ? (
+  // « ← Modifier » n'apparaît que pour l'auteur (brouillon local de la même invitation), jamais chez les invités.
+  const [isOwner, setIsOwner] = useState(false);
+  useEffect(() => {
+    try { const d = JSON.parse(localStorage.getItem("ecf-draft") ?? "null"); setIsOwner(!!d?.inv?.id && d.inv.id === inv.id); } catch { setIsOwner(false); }
+  }, [inv.id]);
+
+  const backButton = stage === "closed" ? (isOwner && (
     <Link to="/creer" aria-label="Revenir au formulaire de création"
       className="fixed left-3 top-3 z-50 rounded-full bg-black/45 px-4 py-2 text-xs text-white backdrop-blur transition hover:bg-black/65">
       ← Modifier
     </Link>
-  ) : stage === "open" && (
+  )) : stage === "open" && (
     <button onClick={close} aria-label="Revenir à l'enveloppe"
       className="fixed left-3 top-3 z-50 rounded-full bg-black/45 px-4 py-2 text-xs text-white backdrop-blur transition hover:bg-black/65">
       ← Retour
