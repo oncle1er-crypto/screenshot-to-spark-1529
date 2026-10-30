@@ -73,6 +73,8 @@ export type Invitation = {
   cover?: string | undefined;
   /** Modèle de la galerie (décor + palette) superposé à l'univers. */
   tpl?: string | undefined;
+  /** Photo du pagne de l'événement : doublure intérieure de l'enveloppe. */
+  fabric?: string | undefined;
   /** Identifiant public servant à enregistrer les réponses et le livre d'or. */
   id?: string;
 };

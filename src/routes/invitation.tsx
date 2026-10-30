@@ -430,6 +430,7 @@ function InvitationPage() {
               ))}
               <div className="env-float">
                 <div className="inv-env relative aspect-[4/3] rounded-sm shadow-luxe" style={{ transformStyle: "preserve-3d" }}>
+                  {inv.fabric && <div className="absolute inset-0 rounded-sm bg-cover bg-center" style={{ backgroundImage: `url("${inv.fabric}")` }} aria-hidden />}
                   <div className="card-rise absolute inset-x-4 top-4 h-[85%] overflow-hidden rounded-sm">
                     <div className="inv flex h-full flex-col items-center justify-center border inv-border">
                       <p className="font-script text-2xl">{inv.title}</p>
@@ -443,6 +444,8 @@ function InvitationPage() {
                   </div>
                   <div className="flap-3d absolute inset-x-0 top-0 z-[7] h-[58%] origin-top" style={{ transformStyle: "preserve-3d" }}>
                     <div className="inv-env h-full brightness-90" style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)", backfaceVisibility: "hidden" }} />
+                    {inv.fabric && <div className="absolute inset-0 bg-cover bg-center" aria-hidden
+                      style={{ backgroundImage: `url("${inv.fabric}")`, clipPath: "polygon(0 0, 100% 0, 50% 100%)", transform: "rotateX(180deg)", backfaceVisibility: "hidden" }} />}
                   </div>
                   {Array.from({ length: 16 }).map((_, i) => (
                     <span key={i} className="burst z-[9]" aria-hidden
