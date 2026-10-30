@@ -6,6 +6,7 @@ import { MODEL_DETAILS } from "@/components/ModelSheet";
 import { parseYouTubeId } from "@/lib/invitation-extras";
 import { InvitationCard } from "@/components/InvitationCard";
 import { ambianceProps } from "@/lib/ambiance";
+import { CropMarks } from "@/routes/gabarits";
 
 export const Route = createFileRoute("/imprimer")({
   validateSearch: (s: Record<string, unknown>): { d?: string | undefined } => ({
@@ -53,9 +54,15 @@ function Imprimer() {
         </button>
       </div>
 
-      {/* Page 1 : le carton */}
-      <section className="a4-page mx-auto flex items-center justify-center bg-background p-[18mm] shadow-lg print:shadow-none">
-        <InvitationCard inv={inv} className="w-[140mm]" />
+      {/* Page 1 : le carton, format A5 exact (148 × 210 mm) avec traits de coupe */}
+      <section className="a4-page mx-auto flex flex-col items-center bg-background p-[12mm] text-foreground shadow-lg print:shadow-none">
+        <div className="relative mt-[22mm] h-[210mm] w-[148mm]" data-testid="carte-a5">
+          <CropMarks />
+          <InvitationCard inv={inv} className="h-full w-full [&_.inv]:aspect-auto [&_.inv]:h-[210mm] [&_.inv]:rounded-none [&_.shadow-luxe]:shadow-none" />
+        </div>
+        <p className="mt-auto w-full border-t border-dashed pt-[3mm] text-[8pt] leading-snug text-muted-foreground">
+          <b>✂ Découpage :</b> carte 148 × 210 mm (A5). Imprimez à 100 % (« taille réelle »), marges « aucune », sur papier 300–350 g/m². Laissez sécher 10 min, puis coupez à la règle métallique et au cutter en reliant les traits des quatre coins.
+        </p>
       </section>
 
       {/* Page 2 : informations pratiques */}
