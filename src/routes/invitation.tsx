@@ -218,7 +218,7 @@ function JardinOpen({ inv, n }: { inv: Invitation; n: string | undefined }) {
       <div className="relative mx-auto max-w-lg space-y-6 px-5 py-12 text-center">
         {/* 1. Couverture */}
         <Reveal>
-          <section className="glass-panel overflow-hidden p-0">
+          {inv.cover ? <PremiumCover inv={inv} /> : <section className="glass-panel overflow-hidden p-0">
             {art && (
               <div className="relative">
                 <img src={art} alt="" width={1024} height={1536} className="aspect-[3/2.6] w-full object-cover object-top" />
@@ -232,7 +232,7 @@ function JardinOpen({ inv, n }: { inv: Invitation; n: string | undefined }) {
               {inv.place && <p className="text-sm font-semibold">{inv.place}</p>}
               {n && <p className="pt-2 font-display text-base italic opacity-85">Cher(e) {n},</p>}
             </div>
-          </section>
+          </section>}
         </Reveal>
 
         {/* 2. La cérémonie */}
@@ -302,8 +302,8 @@ function PremiumCover({ inv }: { inv: Invitation }) {
   return (
     <section className={`relative flex min-h-[100svh] w-full flex-col items-center justify-end pb-16 text-center ${inv.theme === "kraft" ? "paper-unroll" : ""}`}>
       {cover && <img src={cover} alt="" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />}
-      <div className="cover-veil absolute inset-0" />
-      <div className="cover-fg relative space-y-4 px-6">
+      <div className={`${inv.cover ? "ai-cover-veil" : "cover-veil"} absolute inset-0`} aria-hidden />
+      <div className={`${inv.cover ? "ai-cover-text" : "cover-fg"} relative w-full max-w-2xl space-y-4 px-6`}>
         {photo && <img src={photo} alt="Photo des hôtes" width={160} height={160} className="mx-auto h-36 w-36 rounded-full border-4 object-cover shadow-luxe inv-border" />}
         <p className="text-[0.65rem] uppercase tracking-[0.5em] text-accent">{inv.hosts}</p>
         <h1 className="font-script text-6xl leading-tight sm:text-7xl">{inv.title || "Votre titre"}</h1>
