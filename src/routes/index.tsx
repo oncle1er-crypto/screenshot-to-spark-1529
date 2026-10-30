@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { DEMO, THEMES, encodeInvitation } from "@/lib/invitation";
@@ -70,7 +70,6 @@ function Index() {
               Voir une démonstration
             </Link>
           </div>
-          <OpenInvitation />
           <div className="mt-12 flex gap-9 text-xs tracking-wide text-muted-foreground">
             <span><b className="block font-display text-2xl font-medium text-foreground">{THEMES.length}</b>univers graphiques</span>
             <span><b className="block font-display text-2xl font-medium text-foreground">2 min</b>pour créer</span>
@@ -237,29 +236,3 @@ function Index() {
   );
 }
 
-/** Les invités collent le lien reçu (ou ouvrent la démo) sans passer par l'éditeur. */
-function OpenInvitation() {
-  const navigate = useNavigate();
-  const [link, setLink] = useState("");
-  const [error, setError] = useState("");
-  const open = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!link.trim()) { void navigate({ to: "/invitation", search: { d: demoCode } }); return; }
-    try {
-      const u = new URL(link.trim(), window.location.origin);
-      const d = u.searchParams.get("d");
-      if (!d) throw new Error();
-      void navigate({ to: "/invitation", search: { d, n: u.searchParams.get("n") ?? undefined } });
-    } catch {
-      setError("Ce lien ne ressemble pas à une invitation ECF.");
-    }
-  };
-  return (
-    <form onSubmit={open} className="mt-6 flex max-w-md flex-wrap gap-2">
-      <input value={link} onChange={(e) => { setLink(e.target.value); setError(""); }} aria-label="Lien de votre invitation"
-        placeholder="Collez le lien reçu par WhatsApp…" className="min-w-0 flex-1 rounded-full border bg-card px-4 py-3 text-sm outline-none focus:border-accent" />
-      <button type="submit" className="rounded-full bg-foreground px-6 py-3 text-sm text-background hover:opacity-90">Ouvrir</button>
-      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
-    </form>
-  );
-}

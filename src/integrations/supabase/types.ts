@@ -45,6 +45,7 @@ export type Database = {
           invitation_id: string
           key_hash: string
           title: string
+          user_id: string | null
         }
         Insert: {
           code?: string | null
@@ -52,6 +53,7 @@ export type Database = {
           invitation_id: string
           key_hash: string
           title?: string
+          user_id?: string | null
         }
         Update: {
           code?: string | null
@@ -59,6 +61,25 @@ export type Database = {
           invitation_id?: string
           key_hash?: string
           title?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string
+          display_name: string
+          id: string
+        }
+        Insert: {
+          avatar_url?: string
+          display_name?: string
+          id: string
+        }
+        Update: {
+          avatar_url?: string
+          display_name?: string
+          id?: string
         }
         Relationships: []
       }
