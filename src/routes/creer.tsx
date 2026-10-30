@@ -1,3 +1,4 @@
+import { ELITE, ELITE_BY_ID } from "@/lib/elite";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -19,7 +20,7 @@ import { saveAccountInvitation } from "@/lib/account.functions";
 import { useAccount } from "@/components/AccountProvider";
 
 export const Route = createFileRoute("/creer")({
-  validateSearch: (s: Record<string, unknown>): { theme?: ThemeId; type?: string; tpl?: string } => ({ ...(typeof s["tpl"] === "string" ? { tpl: s["tpl"] } : {}), ...(typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}), ...(typeof s["type"] === "string" ? { type: s["type"] } : {}) }),
+  validateSearch: (s: Record<string, unknown>): { theme?: ThemeId; type?: string; tpl?: string; elite?: string } => ({ ...(typeof s["elite"] === "string" && ELITE_BY_ID[s["elite"]] ? { elite: s["elite"] } : {}), ...(typeof s["tpl"] === "string" ? { tpl: s["tpl"] } : {}), ...(typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}), ...(typeof s["type"] === "string" ? { type: s["type"] } : {}) }),
   head: () => ({
     meta: [
       { title: "Créer une invitation — ECF Invitations IA" },
@@ -40,8 +41,8 @@ const field = "w-full rounded-md border bg-card px-3 py-2.5 text-sm outline-none
 function Creer() {
   const { user } = useAccount();
   const accountSave = useServerFn(saveAccountInvitation);
-  const { theme, type, tpl } = Route.useSearch();
-  const tplPatch = (): Partial<Invitation> => { const t = tpl ? TEMPLATE_BY_ID[tpl] : undefined; return t ? { tpl: t.id, theme: t.theme, ambiance: t.ambiance } : {}; };
+  const { theme, type, tpl, elite } = Route.useSearch();
+  const tplPatch = (): Partial<Invitation> => { const t = tpl ? TEMPLATE_BY_ID[tpl] : undefined; return { ...(t ? { tpl: t.id, theme: t.theme, ambiance: t.ambiance } : {}), ...(elite ? { elite: elite as Invitation["elite"] } : {}) }; };
   const [inv, setInv] = useState<Invitation>({ ...DEMO, ...(type ? { type } : {}), theme: theme && THEMES.some((t) => t.id === theme) ? theme : DEMO.theme, ...tplPatch() });
   const [guest, setGuest] = useState("");
   const [copied, setCopied] = useState(false);
@@ -161,6 +162,17 @@ function Creer() {
                   className={`rounded-full border px-4 py-1.5 text-sm ${inv.type === t ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>
                   {t}
                 </button>
+              ))}
+            </div>
+          </EditorPanel>
+
+          <EditorPanel icon="✦" title="Modèle Élite (cinématique)" className="space-y-3">
+            <p className="text-xs text-muted-foreground">Vos invités verront l'enveloppe animée, puis vos prénoms, date, lieu et programme réels, avec le formulaire de réponse.</p>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => setInv({ ...inv, elite: undefined })} className={`rounded-full border px-4 py-1.5 text-sm ${!inv.elite ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>Aucun</button>
+              {ELITE.map((m) => (
+                <button key={m.id} onClick={() => setInv({ ...inv, elite: m.id })}
+                  className={`rounded-full border px-4 py-1.5 text-sm ${inv.elite === m.id ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>{m.name}</button>
               ))}
             </div>
           </EditorPanel>

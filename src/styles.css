@@ -459,3 +459,5 @@
 @media (prefers-reduced-motion: reduce) {
   .elite-root *, .elite-root *::before { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
 }
+.elite-form { color: var(--el-paper-ink); text-align: left; }
+.elite-form input, .elite-form textarea, .elite-form select { color: #2a2018; background: #fffdf8; }

@@ -1,6 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type CSSProperties } from "react";
 import { monogram, type EliteData, type EliteModel } from "@/lib/elite";
+import { formatDate, isHidden, type Invitation } from "@/lib/invitation";
+import { GuestbookBlock, RsvpBlock } from "@/components/InvitationExtras";
+
+/** Données réelles d'une invitation enregistrée pour le lecteur Élite. */
+export function eliteDataFrom(inv: Invitation): EliteData {
+  const [a, b] = inv.title.split(/\s*&\s*/);
+  return { a: (a ?? inv.title).trim() || "—", b: (b ?? "").trim(), date: [formatDate(inv.date), inv.time && inv.time.replace(":", "h")].filter(Boolean).join(" · "), place: [inv.place, inv.address].filter(Boolean).join(" — ") };
+}
 
 type Phase = "closed" | "opening" | "scene" | "pages";
 
@@ -14,7 +22,8 @@ function Letters({ text, delay = 0, className }: { text: string; delay?: number;
   );
 }
 
-export function ElitePlayer({ model, data }: { model: EliteModel; data: EliteData }) {
+export function ElitePlayer({ model, data, inv, topLeft }: { model: EliteModel; data: EliteData; inv?: Invitation; topLeft?: React.ReactNode }) {
+  const program = inv ? inv.program.filter((p) => p.label) : [{ time: "15:00", label: "Cérémonie" }, { time: "17:00", label: "Cocktail" }, { time: "20:00", label: "Dîner & soirée" }];
   const [phase, setPhase] = useState<Phase>("closed");
   const [run, setRun] = useState(0);
   const mono = monogram(data);
@@ -31,7 +40,7 @@ export function ElitePlayer({ model, data }: { model: EliteModel; data: EliteDat
   return (
     <div className="elite-root" style={vars} key={run}>
       <div className="elite-bar">
-        <Link to="/elite" className="elite-btn">← Espace Élite</Link>
+        {inv ? (topLeft ?? <span />) : <Link to="/elite" className="elite-btn">← Espace Élite</Link>}
         <button type="button" className="elite-btn" onClick={replay}>↻ Revoir</button>
       </div>
 
@@ -77,18 +86,23 @@ export function ElitePlayer({ model, data }: { model: EliteModel; data: EliteDat
             <p className="elite-date">{data.date}</p>
             <p className="elite-place">{data.place}</p>
           </section>
-          <section className="elite-paper">
+          {program.length > 0 && <section className="elite-paper">
             <h2 className="elite-h2">Le programme</h2>
-            {[["15:00", "Cérémonie"], ["17:00", "Cocktail"], ["20:00", "Dîner & soirée"]].map(([t, l]) => (
-              <div key={t} className="elite-row"><span>{l}</span><strong>{t}</strong></div>
+            {program.map((p, i) => (
+              <div key={i} className="elite-row"><span>{p.label}</span><strong>{p.time}</strong></div>
             ))}
-          </section>
+          </section>}
+          {inv ? (<>
+            {!isHidden(inv, "rsvp") && <section className="elite-paper elite-form"><RsvpBlock inv={inv} /></section>}
+            {!isHidden(inv, "guestbook") && <section className="elite-paper elite-form"><GuestbookBlock inv={inv} /></section>}
+            <section className="elite-paper"><button type="button" className="elite-btn elite-btn--ink" onClick={replay}>↻ Revoir la cinématique</button></section>
+          </>) : (
           <section className="elite-paper">
             <h2 className="elite-h2">Merci de confirmer</h2>
             <p className="elite-place">Votre présence sera notre plus beau cadeau.</p>
-            <Link to="/creer" search={{ type: "Mariage" } as never} className="elite-cta">Créer mon invitation Élite</Link>
+            <Link to="/creer" search={{ type: "Mariage", elite: model.id } as never} className="elite-cta">Créer mon invitation Élite</Link>
             <button type="button" className="elite-btn elite-btn--ink" onClick={replay}>↻ Revoir la cinématique</button>
-          </section>
+          </section>)}
         </div>
       )}
     </div>
