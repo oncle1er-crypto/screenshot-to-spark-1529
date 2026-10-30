@@ -91,7 +91,7 @@ const toHex = (c: number[]) => "#" + c.map((v) => Math.round(Math.max(0, Math.mi
 /** Mixes colour a toward b by t (0..1). */
 export function mixHex(a: string, b: string, t: number): string {
   const x = toRgb(a), y = toRgb(b);
-  return toHex(x.map((v, i) => v + (y[i] - v) * t));
+  return toHex(x.map((v, i) => v + ((y[i] ?? v) - v) * t));
 }
 
 /**
