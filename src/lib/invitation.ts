@@ -75,9 +75,29 @@ export type Invitation = {
   tpl?: string | undefined;
   /** Photo du pagne de l'événement : doublure intérieure de l'enveloppe. */
   fabric?: string | undefined;
+  /** Rubriques masquées par les hôtes sur l'invitation. */
+  hidden?: SectionKey[] | undefined;
   /** Identifiant public servant à enregistrer les réponses et le livre d'or. */
   id?: string;
 };
+
+export type SectionKey = "reception" | "photos" | "program" | "rsvp" | "guestbook" | "gift";
+
+export function isHidden(inv: Invitation, k: SectionKey): boolean {
+  return inv.hidden?.includes(k) ?? false;
+}
+
+/** Retire les rubriques masquées : les blocs vides disparaissent d'eux-mêmes. */
+export function visibleInvitation(inv: Invitation): Invitation {
+  if (!inv.hidden?.length) return inv;
+  return {
+    ...inv,
+    ...(isHidden(inv, "reception") ? { receptionPlace: "", receptionAddress: "" } : {}),
+    ...(isHidden(inv, "photos") ? { photos: [] } : {}),
+    ...(isHidden(inv, "program") ? { program: [] } : {}),
+    ...(isHidden(inv, "gift") ? { payments: [] } : {}),
+  };
+}
 
 /** Clamp du volume initial de la musique (le brief impose 20–30 % par défaut). */
 export function clampVolume(v: number | undefined): number {
