@@ -74,7 +74,7 @@ export function cleanAmbiance(raw: unknown): Ambiance | null {
 export function envText(a: Pick<Ambiance, "env" | "fg">): string {
   if (HEX.test(a.env) && HEX.test(a.fg) && contrastRatio(a.env, a.fg) >= 4.5) return a.fg;
   if (!HEX.test(a.env)) return a.fg;
-  return contrastRatio(a.env, "#1f1a17") >= contrastRatio(a.env, "#f8f3ea") ? "#1f1a17" : "#f8f3ea";
+  return contrastRatio(a.env, "#000000") >= contrastRatio(a.env, "#ffffff") ? "#000000" : "#ffffff";
 }
 
 /** Class + CSS variables that layer the ambiance on top of the chosen theme. */
