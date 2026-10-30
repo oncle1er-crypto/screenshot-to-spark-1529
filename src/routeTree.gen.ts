@@ -18,6 +18,7 @@ import { Route as ImprimerRouteImport } from './routes/imprimer'
 import { Route as InvitationRouteImport } from './routes/invitation'
 import { Route as ModelesRouteImport } from './routes/modeles'
 import { Route as ReponsesRouteImport } from './routes/reponses'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as VideoRouteImport } from './routes/video'
 import { Route as AuthenticatedEspaceRouteImport } from './routes/_authenticated/espace'
 import { Route as IIdRouteImport } from './routes/i.$id'
@@ -67,6 +68,11 @@ const ReponsesRoute = ReponsesRouteImport.update({
   path: '/reponses',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VideoRoute = VideoRouteImport.update({
   id: '/video',
   path: '/video',
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/invitation': typeof InvitationRoute
   '/modeles': typeof ModelesRoute
   '/reponses': typeof ReponsesRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/video': typeof VideoRoute
   '/espace': typeof AuthenticatedEspaceRoute
   '/i/$id': typeof IIdRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByTo {
   '/invitation': typeof InvitationRoute
   '/modeles': typeof ModelesRoute
   '/reponses': typeof ReponsesRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/video': typeof VideoRoute
   '/espace': typeof AuthenticatedEspaceRoute
   '/i/$id': typeof IIdRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   '/invitation': typeof InvitationRoute
   '/modeles': typeof ModelesRoute
   '/reponses': typeof ReponsesRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/video': typeof VideoRoute
   '/_authenticated/espace': typeof AuthenticatedEspaceRoute
   '/i/$id': typeof IIdRoute
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
     | '/invitation'
     | '/modeles'
     | '/reponses'
+    | '/reset-password'
     | '/video'
     | '/espace'
     | '/i/$id'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/invitation'
     | '/modeles'
     | '/reponses'
+    | '/reset-password'
     | '/video'
     | '/espace'
     | '/i/$id'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/invitation'
     | '/modeles'
     | '/reponses'
+    | '/reset-password'
     | '/video'
     | '/_authenticated/espace'
     | '/i/$id'
@@ -189,6 +201,7 @@ export interface RootRouteChildren {
   InvitationRoute: typeof InvitationRoute
   ModelesRoute: typeof ModelesRoute
   ReponsesRoute: typeof ReponsesRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   VideoRoute: typeof VideoRoute
   IIdRoute: typeof IIdRoute
 }
@@ -258,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReponsesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/video': {
       id: '/video'
       path: '/video'
@@ -312,6 +332,7 @@ const rootRouteChildren: RootRouteChildren = {
   InvitationRoute: InvitationRoute,
   ModelesRoute: ModelesRoute,
   ReponsesRoute: ReponsesRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   VideoRoute: VideoRoute,
   IIdRoute: IIdRoute,
 }
