@@ -20,3 +20,11 @@
 - [x] Modèle Instant Polaroid (sans enveloppe, papier déchiré, A4)
 - [ ] Test du QR code sur un vrai téléphone — à faire par l'utilisateur
 - [x] Espace Élite (/elite) + lecteur cinématique 3 modèles
+
+## Élite — finitions (dans l'ordre)
+- [x] 1. Boucles vidéo de fond (Lustres, Domaine) avec repli image
+- [ ] 2. Musique synchronisée au cachet + bouton son
+- [ ] 3. Galerie photos et plan d'accès sur papier Élite
+- [ ] 4. Finition des formulaires (réponse, livre d'or)
+- [ ] 5. Export vidéo Stories/WhatsApp
+- [ ] 6. Badges et présentation VIP
