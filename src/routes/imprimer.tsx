@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Printer, ArrowLeft } from "lucide-react";
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/imprimer")({
 });
 
 function PrintError() {
-  const router = Route.useRouter();
+  const router = useRouter();
   return <main className="space-y-4 p-8"><p role="alert">La version imprimable n’a pas pu être chargée.</p><Button onClick={() => void router.invalidate()}>Réessayer</Button></main>;
 }
 

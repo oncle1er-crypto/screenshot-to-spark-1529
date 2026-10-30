@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { RefreshCw, Users, ArrowLeft, ExternalLink, Search } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/reponses")({
 });
 
 function ResponsesError() {
-  const router = Route.useRouter();
+  const router = useRouter();
   return <main className="mx-auto max-w-xl space-y-4 p-8"><p role="alert">Les réponses n’ont pas pu être chargées.</p><Button onClick={() => void router.invalidate()}>Réessayer</Button></main>;
 }
 
