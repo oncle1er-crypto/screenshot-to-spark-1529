@@ -71,6 +71,8 @@ export type Invitation = {
   ambiance?: Ambiance | undefined;
   /** Couverture décorative générée par IA (sans texte ; le texte reste en HTML). */
   cover?: string | undefined;
+  /** Modèle de la galerie (décor + palette) superposé à l'univers. */
+  tpl?: string | undefined;
   /** Identifiant public servant à enregistrer les réponses et le livre d'or. */
   id?: string;
 };

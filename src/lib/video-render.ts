@@ -1,5 +1,6 @@
 import type { Invitation, ThemeId } from "@/lib/invitation";
 import { THEME_ART } from "@/lib/theme-assets";
+import { templateArt } from "@/lib/templates";
 import { VIDEO_H, VIDEO_W, sceneAt, type Scene } from "@/lib/video-story";
 
 type Palette = { bg1: string; bg2: string; card: string; ink: string; accent: string };
@@ -29,7 +30,7 @@ export function loadImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 export async function loadAssets(inv: Invitation, scenes: Scene[]): Promise<Assets> {
-  const art = inv.cover || THEME_ART[inv.theme];
+  const art = inv.cover || templateArt(inv) || THEME_ART[inv.theme];
   const bg = art ? await loadImage(art) : null;
   const photos = new Map<string, HTMLImageElement>();
   for (const s of scenes) if (s.kind === "photo") { const i = await loadImage(s.src); if (i) photos.set(s.src, i); }
