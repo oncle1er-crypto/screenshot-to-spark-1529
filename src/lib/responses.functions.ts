@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { guestLinkValid } from "@/lib/guest-link";
 
 const idSchema = z.string().trim().regex(/^[a-z0-9]{4,32}$/);
 const keySchema = z.string().trim().min(16).max(64);
@@ -37,10 +38,17 @@ export const submitRsvp = createServerFn({ method: "POST" })
       attending: z.boolean(),
       guests: z.number().int().min(0).max(4),
       note: z.string().trim().max(500),
+      token: z.string().regex(/^[a-f0-9]{64}$/).optional(),
     }).parse(d),
   )
   .handler(async ({ data }) => {
     const db = await admin();
+    if (data.token) {
+      const { data: link } = await db.from("guest_response_links").select("rsvp_id,expires_at").eq("invitation_id", data.id).eq("token_hash", await sha256(data.token)).maybeSingle();
+      if (!link || !guestLinkValid(link.expires_at)) return { ok: false };
+      const { error } = await db.from("rsvps").update({ name: data.name, attending: data.attending, guests: data.attending ? data.guests : 0, note: data.note }).eq("invitation_id", data.id).eq("id", link.rsvp_id);
+      return { ok: !error };
+    }
     const { error } = await db.from("rsvps").insert({
       invitation_id: data.id, name: data.name, attending: data.attending,
       guests: data.attending ? data.guests : 0, note: data.note,
@@ -117,6 +125,26 @@ export const getInvitationCode = createServerFn({ method: "GET" })
     const db = await admin();
     const { data: row } = await db.from("invitation_owners").select("code").eq("invitation_id", data.id).maybeSingle();
     return { code: row?.code ?? null };
+  });
+
+export const createOwnerGuestLink = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ id: idSchema, key: keySchema, rsvpId: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const { data: owner } = await db.from("invitation_owners").select("key_hash,code").eq("invitation_id", data.id).maybeSingle();
+    if (!owner?.code || owner.key_hash !== await sha256(data.key)) throw new Error("Invitation inaccessible.");
+    const { issueGuestLink } = await import("@/lib/guest-link.server");
+    return issueGuestLink(data.id, data.rsvpId);
+  });
+
+export const getGuestResponse = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ id: idSchema, token: z.string().regex(/^[a-f0-9]{64}$/) }).parse(d))
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const { data: link } = await db.from("guest_response_links").select("rsvp_id,expires_at").eq("invitation_id", data.id).eq("token_hash", await sha256(data.token)).maybeSingle();
+    if (!link || !guestLinkValid(link.expires_at)) return null;
+    const { data: response } = await db.from("rsvps").select("name,attending,guests,note").eq("id", link.rsvp_id).eq("invitation_id", data.id).maybeSingle();
+    return response;
   });
 
 /** Couverture IA : décor seul (sans texte ni personne), stocké avec les photos de l'invitation. */

@@ -10,12 +10,20 @@ import { MusicPlayer } from "@/components/MusicPlayer";
 import { DEMO, decodeInvitation, formatDate, isHidden, isPremiumTheme, visibleInvitation, type Invitation } from "@/lib/invitation";
 import { CINEMATIC_COVER, JARDIN_PETALS, THEME_ART } from "@/lib/theme-assets";
 import { templateArt } from "@/lib/templates";
+import { getGuestResponse } from "@/lib/responses.functions";
+import { GuestResponseContext } from "@/components/GuestResponseProvider";
 
 export const Route = createFileRoute("/invitation")({
-  validateSearch: (s: Record<string, unknown>): { d?: string | undefined; n?: string | undefined } => ({
+  validateSearch: (s: Record<string, unknown>): { d?: string | undefined; n?: string | undefined; g?: string } => ({
     d: typeof s["d"] === "string" ? s["d"] : undefined,
     n: typeof s["n"] === "string" ? s["n"] : undefined,
+    g: typeof s["g"] === "string" && /^[a-f0-9]{64}$/.test(s["g"]) ? s["g"] : undefined,
   }),
+  loaderDeps: ({ search }) => ({ d: search.d, g: search.g }),
+  loader: async ({ deps }) => {
+    const inv = deps.d ? decodeInvitation(deps.d) : null;
+    return deps.g && inv?.id ? getGuestResponse({ data: { id: inv.id, token: deps.g } }) : null;
+  },
   head: () => ({
     meta: [
       { title: "Vous êtes invité — ECF Invitations IA" },
@@ -24,10 +32,17 @@ export const Route = createFileRoute("/invitation")({
       { property: "og:description", content: "Une invitation vous attend. Touchez pour l'ouvrir." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "referrer", content: "no-referrer" },
     ],
   }),
-  component: InvitationPage,
+  component: PersonalizedInvitation,
 });
+
+function PersonalizedInvitation() {
+  const response = Route.useLoaderData();
+  const { n, g } = Route.useSearch();
+  return <GuestResponseContext.Provider value={{ response, token: g, name: response?.name ?? n }}>{g && !response ? <p role="alert" className="bg-background p-4 text-center text-foreground">Ce lien personnel a expiré. Demandez un nouveau lien aux hôtes.</p> : <InvitationPage />}</GuestResponseContext.Provider>;
+}
 
 function Reveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -343,7 +358,8 @@ function JardinPage({
 }
 
 function InvitationPage() {
-  const { d, n } = Route.useSearch();
+  const { d } = Route.useSearch();
+  const { name: n } = useGuestResponse();
   const inv = visibleInvitation((d && decodeInvitation(d)) || DEMO);
   const premium = isPremiumTheme(inv.theme);
   const jardin = inv.theme === "jardin";
