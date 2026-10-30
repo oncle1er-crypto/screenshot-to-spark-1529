@@ -15,6 +15,13 @@
       "when": 1793316173333,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793326741433,
+      "tag": "0002_account_profiles_invitation_ownership",
+      "breakpoints": true
     }
   ]
 }
