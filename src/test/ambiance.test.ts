@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanAmbiance, contrastRatio, ambianceProps, personalAmbiance } from "@/lib/ambiance";
+import { cleanAmbiance, contrastRatio, ambianceProps } from "@/lib/ambiance";
 
 const base = { name: "Assinie", why: "", bg: "#f5ece0", fg: "#2a1f1a", accent: "#c0563f", env: "#e0c9a6", display: "lora", script: "caveat", musicStyle: "Piano", searchTerms: ["a", "b", "c", "d"] };
 
