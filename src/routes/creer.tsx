@@ -10,6 +10,7 @@ import { parseYouTubeId } from "@/lib/invitation-extras";
 import { MusicAdvisor } from "@/components/MusicAdvisor";
 import { AmbianceGenerator } from "@/components/AmbianceGenerator";
 import { MyColors } from "@/components/MyColors";
+import { FabricScanner } from "@/components/FabricScanner";
 import { CoverGenerator } from "@/components/CoverGenerator";
 import { TEMPLATE_BY_ID } from "@/lib/templates";
 
@@ -171,6 +172,12 @@ function Creer() {
             onChange={(a) => setInv((v) => ({ ...v, ambiance: a }))} />
           <MyColors value={inv.ambiance} base={inv.tpl ? TEMPLATE_BY_ID[inv.tpl]?.ambiance : undefined}
             onChange={(a) => setInv((v) => ({ ...v, ambiance: a }))} />
+          {inv.id && ownerKey && (
+            <FabricScanner fabric={inv.fabric} base={inv.tpl ? TEMPLATE_BY_ID[inv.tpl]?.ambiance : undefined}
+              upload={async (data) => { const r = await upload({ data: { id: inv.id!, key: ownerKey, type: "image/jpeg", data } }); return r.ok ? r.url : null; }}
+              onAmbiance={(a) => setInv((v) => ({ ...v, ambiance: a }))}
+              onFabric={(f) => setInv((v) => ({ ...v, fabric: f }))} />
+          )}
           {inv.id && ownerKey && <CoverGenerator inv={inv} ownerKey={ownerKey} onChange={(c) => setInv((v) => ({ ...v, cover: c }))} />}
 
           <section className="grid gap-4 sm:grid-cols-2">

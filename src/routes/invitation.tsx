@@ -430,6 +430,7 @@ function InvitationPage() {
               ))}
               <div className="env-float">
                 <div className="inv-env relative aspect-[4/3] rounded-sm shadow-luxe" style={{ transformStyle: "preserve-3d" }}>
+                  {inv.fabric && <div className="absolute inset-0 rounded-sm bg-cover bg-center" style={{ backgroundImage: `url("${inv.fabric}")` }} aria-hidden />}
                   <div className="card-rise absolute inset-x-4 top-4 h-[85%] overflow-hidden rounded-sm">
                     <div className="inv flex h-full flex-col items-center justify-center border inv-border">
                       <p className="font-script text-2xl">{inv.title}</p>
