@@ -1,5 +1,5 @@
 # Roadmap
-- [ ] Reprendre la séquence vidéo complète : scintillements, ouverture, zoom, photo, faire-part et cadeaux
+- [x] Reprendre la séquence vidéo complète : scintillements, ouverture, zoom, photo, faire-part et cadeaux
 - [x] Démonstration Perles & Or inspirée de la vidéo, ouverture, revoir et retour à l’accueil
 - [x] Connexion e-mail complète et récupération du mot de passe
 - [x] Liens privés personnalisés avec réponses préremplies et bouton e-mail individuel

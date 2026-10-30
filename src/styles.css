@@ -368,7 +368,7 @@
 .pearl-sparkles i:nth-child(5n) { animation-delay: 1.6s; }
 @keyframes pearlFlap { 55% { transform: rotateX(95deg); } 100% { transform: rotateX(165deg); z-index: 0; } }
 @keyframes pearlSeal { to { transform: translate(-50%, -220%) scale(.6); opacity: 0; } }
-@keyframes pearlLetter { to { transform: translateY(-22%); } }
+@keyframes pearlLetter { to { transform: translateY(-48%); } }
 @keyframes pearlCamera { 0%, 25% { transform: rotate(-6deg) scale(1); } 55% { transform: rotate(-3deg) scale(1.15); } 100% { transform: translateY(35px) rotate(0) scale(1.8); } }
 @keyframes pearlWriting { to { clip-path: inset(0 0 0 0); } }
 @keyframes pearlFade { to { opacity: 0; } }
@@ -380,6 +380,7 @@
 .pearl-cover.pearl-active .pearl-page-content, .pearl-ending.pearl-active .pearl-page-content { animation: pearlText 1.3s .2s both; }
 @keyframes pearlText { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
 .pearl-cinema .pearl-page { min-height: 0; padding: 55px 42px; }
+.pearl-cinema .pearl-scene { position: absolute; }
 .pearl-cinema .pearl-message { font-size: 17px; }
 .pearl-cinema .pearl-names { font-size: 54px; margin-block: 14px; }
 .pearl-gift-list { display: grid; gap: 24px; margin-block: 35px; text-align: left; }
