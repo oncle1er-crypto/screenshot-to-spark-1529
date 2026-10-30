@@ -444,6 +444,8 @@ function InvitationPage() {
                   </div>
                   <div className="flap-3d absolute inset-x-0 top-0 z-[7] h-[58%] origin-top" style={{ transformStyle: "preserve-3d" }}>
                     <div className="inv-env h-full brightness-90" style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)", backfaceVisibility: "hidden" }} />
+                    {inv.fabric && <div className="absolute inset-0 bg-cover bg-center" aria-hidden
+                      style={{ backgroundImage: `url("${inv.fabric}")`, clipPath: "polygon(0 0, 100% 0, 50% 100%)", transform: "rotateX(180deg)", backfaceVisibility: "hidden" }} />}
                   </div>
                   {Array.from({ length: 16 }).map((_, i) => (
                     <span key={i} className="burst z-[9]" aria-hidden
