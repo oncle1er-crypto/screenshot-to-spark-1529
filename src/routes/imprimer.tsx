@@ -9,8 +9,9 @@ import { ambianceProps } from "@/lib/ambiance";
 import { CropMarks } from "@/components/CropMarks";
 
 export const Route = createFileRoute("/imprimer")({
-  validateSearch: (s: Record<string, unknown>): { d?: string | undefined } => ({
+  validateSearch: (s: Record<string, unknown>): { d?: string | undefined; pdf?: string | undefined } => ({
     d: typeof s["d"] === "string" ? s["d"] : undefined,
+    pdf: s["pdf"] === "1" || s["pdf"] === 1 ? "1" : undefined,
   }),
   head: () => ({
     meta: [
@@ -26,7 +27,13 @@ export const Route = createFileRoute("/imprimer")({
 });
 
 function Imprimer() {
-  const { d } = Route.useSearch();
+  const { d, pdf } = Route.useSearch();
+  useEffect(() => {
+    if (pdf !== "1") return;
+    // Laisse le temps aux images et au QR code de se charger avant d'ouvrir « Enregistrer en PDF ».
+    const t = setTimeout(() => window.print(), 1200);
+    return () => clearTimeout(t);
+  }, [pdf]);
   const inv = (d && decodeInvitation(d)) || DEMO;
   const photos = (inv.photos ?? []).filter(Boolean).slice(0, 4);
   const program = inv.program.filter((p) => p.label);
