@@ -1,0 +1,52 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+import "@lovable.dev/cloud-auth-js/styles.css";
+import { useAccount } from "@/components/AccountProvider";
+import { SiteHeader } from "@/components/SiteHeader";
+import { Button } from "@/components/ui/button";
+
+export const Route = createFileRoute("/auth")({
+  head: () => ({ meta: [{ title: "Connexion — ECF Invitations IA" }, { name: "description", content: "Connectez-vous pour retrouver vos invitations et les réponses privées de vos invités." }, { property: "og:title", content: "Votre compte ECF Invitations IA" }, { property: "og:description", content: "Vos créations et vos invités dans votre espace personnel." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  component: Auth,
+});
+
+function Auth() {
+  const navigate = useNavigate();
+  const { user } = useAccount();
+  const [signup, setSignup] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  useEffect(() => { if (user) void navigate({ to: "/espace", replace: true }); }, [user, navigate]);
+  const oauth = async (provider: "google" | "lovable") => {
+    setError(""); setBusy(true);
+    try { const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/auth` }); if (result.error) setError("La connexion n’a pas abouti. Réessayez."); } catch { setError("La connexion n’a pas abouti. Réessayez."); } finally { setBusy(false); }
+  };
+  return <div className="min-h-screen"><SiteHeader /><main className="mx-auto max-w-md px-5 py-12"><p className="text-xs uppercase text-primary">Espace personnel</p><h1 className="mt-3 text-3xl">{signup ? "Créer votre compte" : "Connexion"}</h1>
+    <div className="my-7 grid grid-cols-2 border-b"><Button variant="ghost" onClick={() => { setSignup(false); setError(""); setNotice(""); }} aria-pressed={!signup}>Connexion</Button><Button variant="ghost" onClick={() => { setSignup(true); setError(""); setNotice(""); }} aria-pressed={signup}>Créer un compte</Button></div>
+    <form className="space-y-5" onSubmit={async (e) => {
+      e.preventDefault(); setBusy(true); setError(""); setNotice("");
+      try {
+        const result = signup ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/auth`, data: { full_name: name } } }) : await supabase.auth.signInWithPassword({ email, password });
+        if (result.error) { setError(signup ? "Création impossible. Vérifiez votre email et votre mot de passe, puis réessayez." : "Email ou mot de passe incorrect, ou email non confirmé."); return; }
+        if (signup && !result.data.session) setNotice("Consultez votre boîte mail pour confirmer votre compte, puis connectez-vous.");
+        else await navigate({ to: "/espace" });
+      } catch { setError("Connexion indisponible. Réessayez dans un instant."); } finally { setBusy(false); }
+    }}>
+      {signup && <label className="block text-sm">Votre nom<input className="mt-2 h-11 w-full rounded-md border bg-card px-3" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} /></label>}
+      <label className="block text-sm">Email<input type="email" className="mt-2 h-11 w-full rounded-md border bg-card px-3" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+      <label className="block text-sm">Mot de passe<input type="password" className="mt-2 h-11 w-full rounded-md border bg-card px-3" autoComplete={signup ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} /></label>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}{notice && <p role="status" className="text-sm text-primary">{notice}</p>}
+      <Button type="submit" className="h-11 w-full" disabled={busy}>{busy ? "Patientez…" : signup ? "Créer mon compte" : "Se connecter"}</Button>
+    </form>
+    <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />ou<span className="h-px flex-1 bg-border" /></div>
+    <Button variant="outline" className="mb-3 h-11 w-full" disabled={busy} onClick={() => void oauth("google")}>Continuer avec Google</Button>
+    <button className="lovable-auth-button w-full" type="button" disabled={busy} onClick={() => void oauth("lovable")}>Continue with Lovable</button>
+    <Button variant="link" asChild className="mt-6"><Link to="/">Retour à l’accueil</Link></Button>
+  </main></div>;
+}
