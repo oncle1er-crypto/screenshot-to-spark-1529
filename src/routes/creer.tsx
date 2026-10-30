@@ -6,7 +6,7 @@ import { registerOwner, uploadPhoto } from "@/lib/responses.functions";
 import { randomId } from "@/lib/invitation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { InvitationCard } from "@/components/InvitationCard";
-import { DEMO, EVENT_TYPES, PROVIDERS, THEMES, TIMEZONES, encodeInvitation, type Invitation, type ThemeId } from "@/lib/invitation";
+import { DEMO, PROVIDERS, THEMES, TIMEZONES, encodeInvitation, type Invitation, type ThemeId } from "@/lib/invitation";
 import { parseYouTubeId } from "@/lib/invitation-extras";
 import { MusicAdvisor } from "@/components/MusicAdvisor";
 import { AmbianceGenerator } from "@/components/AmbianceGenerator";
@@ -155,16 +155,14 @@ function Creer() {
             <p className="text-sm text-muted-foreground">L'aperçu se met à jour pendant que vous écrivez.</p>
           </div>
 
-          <EditorPanel icon="🎉" title="Type d'événement" className="space-y-3">
-            <div className="flex flex-wrap gap-2">
-              {EVENT_TYPES.map((t) => (
-                <button key={t} onClick={() => setInv({ ...inv, type: t })}
-                  className={`rounded-full border px-4 py-1.5 text-sm ${inv.type === t ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>
-                  {t}
-                </button>
-              ))}
-            </div>
-          </EditorPanel>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3" data-testid="model-summary">
+            <p className="text-sm">
+              <span className="text-muted-foreground">Modèle : </span>
+              <strong>{(inv.tpl && TEMPLATE_BY_ID[inv.tpl]?.name) || THEMES.find((t) => t.id === inv.theme)?.name || "Personnalisé"}</strong>
+              <span className="text-muted-foreground"> · {inv.type}</span>
+            </p>
+            <Link to="/modeles" className="min-h-11 inline-flex items-center rounded-full border px-4 text-sm font-medium text-primary hover:border-primary">Changer de modèle</Link>
+          </div>
 
           <EditorPanel icon="✦" title="Modèle Élite (cinématique)" className="space-y-3">
             <p className="text-xs text-muted-foreground">Vos invités verront l'enveloppe animée, puis vos prénoms, date, lieu et programme réels, avec le formulaire de réponse.</p>
@@ -173,18 +171,6 @@ function Creer() {
               {ELITE.map((m) => (
                 <button key={m.id} onClick={() => setInv({ ...inv, elite: m.id })}
                   className={`rounded-full border px-4 py-1.5 text-sm ${inv.elite === m.id ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>{m.name}</button>
-              ))}
-            </div>
-          </EditorPanel>
-
-          <EditorPanel icon="🎨" title="Univers graphique" className="space-y-3">
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-              {THEMES.map((t) => (
-                <button key={t.id} onClick={() => setInv({ ...inv, theme: t.id, tpl: undefined })}
-                  className={`theme-${t.id} rounded-md border-2 p-1 ${inv.theme === t.id ? "border-accent" : "border-transparent"}`}>
-                  <div className="inv inv-pattern flex h-12 items-center justify-center rounded-sm"><span className="inv-accent">✦</span></div>
-                  <p className="mt-1 text-[0.7rem]">{t.name}</p>
-                </button>
               ))}
             </div>
           </EditorPanel>
