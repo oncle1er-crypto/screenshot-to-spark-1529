@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreerRouteImport } from './routes/creer'
+import { Route as GabaritsRouteImport } from './routes/gabarits'
 import { Route as ImprimerRouteImport } from './routes/imprimer'
 import { Route as InvitationRouteImport } from './routes/invitation'
 import { Route as ModelesRouteImport } from './routes/modeles'
@@ -26,6 +27,11 @@ const IndexRoute = IndexRouteImport.update({
 const CreerRoute = CreerRouteImport.update({
   id: '/creer',
   path: '/creer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GabaritsRoute = GabaritsRouteImport.update({
+  id: '/gabarits',
+  path: '/gabarits',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImprimerRoute = ImprimerRouteImport.update({
@@ -62,6 +68,7 @@ const IIdRoute = IIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/creer': typeof CreerRoute
+  '/gabarits': typeof GabaritsRoute
   '/imprimer': typeof ImprimerRoute
   '/invitation': typeof InvitationRoute
   '/modeles': typeof ModelesRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/creer': typeof CreerRoute
+  '/gabarits': typeof GabaritsRoute
   '/imprimer': typeof ImprimerRoute
   '/invitation': typeof InvitationRoute
   '/modeles': typeof ModelesRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/creer': typeof CreerRoute
+  '/gabarits': typeof GabaritsRoute
   '/imprimer': typeof ImprimerRoute
   '/invitation': typeof InvitationRoute
   '/modeles': typeof ModelesRoute
@@ -95,6 +104,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/creer'
+    | '/gabarits'
     | '/imprimer'
     | '/invitation'
     | '/modeles'
@@ -105,6 +115,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/creer'
+    | '/gabarits'
     | '/imprimer'
     | '/invitation'
     | '/modeles'
@@ -115,6 +126,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/creer'
+    | '/gabarits'
     | '/imprimer'
     | '/invitation'
     | '/modeles'
@@ -126,6 +138,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CreerRoute: typeof CreerRoute
+  GabaritsRoute: typeof GabaritsRoute
   ImprimerRoute: typeof ImprimerRoute
   InvitationRoute: typeof InvitationRoute
   ModelesRoute: typeof ModelesRoute
@@ -148,6 +161,13 @@ declare module '@tanstack/react-router' {
       path: '/creer'
       fullPath: '/creer'
       preLoaderRoute: typeof CreerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gabarits': {
+      id: '/gabarits'
+      path: '/gabarits'
+      fullPath: '/gabarits'
+      preLoaderRoute: typeof GabaritsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/imprimer': {
@@ -198,6 +218,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CreerRoute: CreerRoute,
+  GabaritsRoute: GabaritsRoute,
   ImprimerRoute: ImprimerRoute,
   InvitationRoute: InvitationRoute,
   ModelesRoute: ModelesRoute,
