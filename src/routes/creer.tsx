@@ -303,7 +303,7 @@ function Creer() {
               </label>
             </div>
             <p className="rounded-xl bg-muted px-4 py-3 text-xs text-muted-foreground">
-              ⓘ Vos invités confirment directement sur l'invitation. Retrouvez leurs réponses dans « Voir les réponses ».
+              ⓘ Vos invités confirment directement sur l'invitation. Retrouvez leurs réponses dans « Liste des invités ».
             </p>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={!isHidden(inv, "guestbook")} onChange={(e) => toggle("guestbook", e.target.checked)} />
@@ -355,9 +355,9 @@ function Creer() {
               <h3 className="text-lg">Suivi des réponses &amp; impression</h3>
               <p className="mt-1 text-sm text-muted-foreground">Gardez ce lien secret : il affiche les confirmations et le livre d'or de vos invités.</p>
               <div className="mt-3 flex flex-wrap gap-3">
-                <Link to="/reponses" search={{ i: inv.id, k: ownerKey }} onClick={() => void save()} className="rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground">Voir les réponses</Link>
+                <Link to="/reponses" search={{ i: inv.id, k: ownerKey }} onClick={() => void save()} className="rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground">Liste des invités</Link>
                 <Link to="/imprimer" search={{ d: code, pdf: "1" }} onClick={() => void save()} className="rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground">📄 Télécharger la carte PDF (A4)</Link>
-                <Link to="/imprimer" search={{ d: code }} onClick={() => void save()} className="rounded-full border px-5 py-2.5 text-sm">Fiche & faire-part papier (A4)</Link>
+                <Link to="/imprimer" search={{ d: code }} onClick={() => void save()} className="rounded-full border px-5 py-2.5 text-sm">Invitation complète à imprimer (A4)</Link>
                 <Link to="/gabarits" search={{ d: code, theme: inv.theme }} className="rounded-full border px-5 py-2.5 text-sm">Gabarit papier épais</Link>
                 <Link to="/video" search={{ d: code }} className="rounded-full border px-5 py-2.5 text-sm">Vidéo Stories &amp; Reels</Link>
               </div>
