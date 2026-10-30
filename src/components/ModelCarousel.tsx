@@ -16,10 +16,10 @@ export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId) => void }) {
       <div
         className="relative mx-auto h-[460px] max-w-6xl select-none overflow-hidden md:h-[520px]"
         style={{ perspective: "1400px" }}
-        onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+        onTouchStart={(e) => (touch.current = (e.touches[0]?.clientX ?? 0))}
         onTouchEnd={(e) => {
           if (touch.current == null) return;
-          const dx = e.changedTouches[0].clientX - touch.current;
+          const dx = (e.changedTouches[0]?.clientX ?? 0) - touch.current;
           if (Math.abs(dx) > 40) go(active + (dx < 0 ? 1 : -1));
           touch.current = null;
         }}
