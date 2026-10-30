@@ -85,3 +85,34 @@ export function ambianceProps(a: Ambiance | undefined): { className: string; sty
     } as CSSProperties,
   };
 }
+
+const toRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const toHex = (c: number[]) => "#" + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("");
+/** Mixes colour a toward b by t (0..1). */
+export function mixHex(a: string, b: string, t: number): string {
+  const x = toRgb(a), y = toRgb(b);
+  return toHex(x.map((v, i) => v + (y[i] - v) * t));
+}
+
+/**
+ * Builds an ambiance from the user's own colours, keeping the template's fonts/music.
+ * Text is always ≥ 4.5:1 on the background and the accent ≥ 3:1 (adjusted if needed).
+ */
+export function personalAmbiance(main: string, second: string, mode: "clair" | "sombre", base?: Ambiance): Ambiance | null {
+  if (!HEX.test(main) || !HEX.test(second)) return null;
+  const bg = mode === "clair" ? mixHex(second, "#ffffff", 0.88) : mixHex(main, "#000000", 0.82);
+  const fg = mode === "clair" ? mixHex(main, "#000000", 0.55) : mixHex(second, "#ffffff", 0.85);
+  const safeFg = contrastRatio(bg, fg) >= 4.5 ? fg : mode === "clair" ? "#1f1a17" : "#f8f3ea";
+  let accent = main;
+  const toward = mode === "clair" ? "#000000" : "#ffffff";
+  for (let t = 0.1; contrastRatio(bg, accent) < 3 && t <= 1; t += 0.1) accent = mixHex(main, toward, t);
+  return {
+    name: "Mes couleurs",
+    why: "Vos couleurs, harmonisées avec le modèle choisi.",
+    bg, fg: safeFg, accent, env: second,
+    display: base?.display ?? "cormorant",
+    script: base?.script ?? "greatvibes",
+    musicStyle: base?.musicStyle ?? "",
+    searchTerms: base?.searchTerms ?? [],
+  };
+}
