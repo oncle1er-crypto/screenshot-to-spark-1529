@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { guestLinkValid } from "@/lib/guest-link";
 
@@ -140,6 +141,7 @@ export const createOwnerGuestLink = createServerFn({ method: "POST" })
 export const getGuestResponse = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: idSchema, token: z.string().regex(/^[a-f0-9]{64}$/) }).parse(d))
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
     const db = await admin();
     const { data: link } = await db.from("guest_response_links").select("rsvp_id,expires_at").eq("invitation_id", data.id).eq("token_hash", await sha256(data.token)).maybeSingle();
     if (!link || !guestLinkValid(link.expires_at)) return null;

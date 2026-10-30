@@ -1,7 +1,8 @@
 # Roadmap
-- [ ] Connexion e-mail complète et récupération du mot de passe
-- [ ] Liens privés personnalisés avec réponses préremplies et bouton e-mail individuel
-- [ ] Vérification A4 complète et traits de coupe
+- [x] Connexion e-mail complète et récupération du mot de passe
+- [x] Liens privés personnalisés avec réponses préremplies et bouton e-mail individuel
+- [x] Vérification A4 complète et traits de coupe
+- [ ] Vérification du compte et de la récupération avec un compte confirmé — aucun compte utilisateur existant
 - [ ] Envoi automatique des e-mails — domaine d’envoi à configurer par l’utilisateur
 - [x] Connexion, profil personnel et créations liées au compte
 - [x] Suivi privé des invités depuis l’espace personnel
