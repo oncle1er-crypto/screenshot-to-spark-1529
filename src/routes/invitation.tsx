@@ -10,6 +10,8 @@ import { MusicPlayer } from "@/components/MusicPlayer";
 import { DEMO, decodeInvitation, formatDate, isHidden, isPremiumTheme, visibleInvitation, type Invitation } from "@/lib/invitation";
 import { CINEMATIC_COVER, JARDIN_PETALS, THEME_ART } from "@/lib/theme-assets";
 import { templateArt } from "@/lib/templates";
+import { ElitePlayer, eliteDataFrom } from "@/components/ElitePlayer";
+import { ELITE_BY_ID } from "@/lib/elite";
 import { getGuestResponse } from "@/lib/responses.functions";
 import { GuestResponseContext, useGuestResponse } from "@/components/GuestResponseProvider";
 
@@ -411,6 +413,11 @@ function InvitationPage() {
     setStage("opening");
     setTimeout(() => setStage("open"), 1600);
   };
+
+  const elite = inv.elite ? ELITE_BY_ID[inv.elite] : undefined;
+  if (elite) {
+    return <ElitePlayer model={elite} data={eliteDataFrom(inv)} inv={inv} topLeft={isOwner ? <Link to="/creer" className="elite-btn">← Modifier</Link> : <span />} />;
+  }
 
   if (jardin) {
     return <>{backButton}<JardinPage inv={inv} n={n} stage={stage} onOpen={openJardin} autoMusic={autoMusic} /></>;

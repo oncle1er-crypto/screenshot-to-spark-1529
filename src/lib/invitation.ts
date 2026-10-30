@@ -73,6 +73,8 @@ export type Invitation = {
   cover?: string | undefined;
   /** Modèle de la galerie (décor + palette) superposé à l'univers. */
   tpl?: string | undefined;
+  /** Modèle cinématographique Élite (lecteur dédié). */
+  elite?: "dentelle" | "lustres" | "domaine" | undefined;
   /** Photo du pagne de l'événement : doublure intérieure de l'enveloppe. */
   fabric?: string | undefined;
   /** Rubriques masquées par les hôtes sur l'invitation. */
