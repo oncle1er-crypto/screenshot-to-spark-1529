@@ -7,7 +7,7 @@ import {
   MonthCalendarBlock, ProgramBlock, ReceptionBlock, RsvpBlock, GuestbookBlock,
 } from "@/components/InvitationExtras";
 import { MusicPlayer } from "@/components/MusicPlayer";
-import { DEMO, decodeInvitation, formatDate, isPremiumTheme, type Invitation } from "@/lib/invitation";
+import { DEMO, decodeInvitation, formatDate, isHidden, isPremiumTheme, visibleInvitation, type Invitation } from "@/lib/invitation";
 import { CINEMATIC_COVER, JARDIN_PETALS, THEME_ART } from "@/lib/theme-assets";
 import { templateArt } from "@/lib/templates";
 
@@ -268,8 +268,8 @@ function JardinOpen({ inv, n }: { inv: Invitation; n: string | undefined }) {
         {inv.program.some((s) => s.label) && <JardinPanel><ProgramBlock inv={inv} /></JardinPanel>}
 
         {/* 10. Confirmer sa présence */}
-        <JardinPanel><RsvpBlock inv={inv} /></JardinPanel>
-        <JardinPanel><GuestbookBlock inv={inv} /></JardinPanel>
+        {!isHidden(inv, "rsvp") && <JardinPanel><RsvpBlock inv={inv} /></JardinPanel>}
+        {!isHidden(inv, "guestbook") && <JardinPanel><GuestbookBlock inv={inv} /></JardinPanel>}
 
         {/* Enveloppe digitale */}
         {inv.payments.some((p) => p.number) && <JardinPanel><GiftBlock inv={inv} /></JardinPanel>}
@@ -344,7 +344,7 @@ function JardinPage({
 
 function InvitationPage() {
   const { d, n } = Route.useSearch();
-  const inv = (d && decodeInvitation(d)) || DEMO;
+  const inv = visibleInvitation((d && decodeInvitation(d)) || DEMO);
   const premium = isPremiumTheme(inv.theme);
   const jardin = inv.theme === "jardin";
   const [stage, setStage] = useState<"closed" | "opening" | "open">("closed");
@@ -484,8 +484,8 @@ function InvitationPage() {
                 </div>}
                 <GiftBlock inv={inv} />
               </Reveal>
-              <Reveal><RsvpBlock inv={inv} /></Reveal>
-              <Reveal><GuestbookBlock inv={inv} /></Reveal>
+              {!isHidden(inv, "rsvp") && <Reveal><RsvpBlock inv={inv} /></Reveal>}
+              {!isHidden(inv, "guestbook") && <Reveal><GuestbookBlock inv={inv} /></Reveal>}
               <p className="pt-6 text-xs opacity-60">
                 Créé avec <Link to="/" className="underline">ECF Invitations IA</Link>
               </p>
@@ -500,8 +500,8 @@ function InvitationPage() {
             <ProgramBlock inv={inv} />
             <ActionsBlock inv={inv} />
             <GiftBlock inv={inv} />
-            <RsvpBlock inv={inv} />
-            <GuestbookBlock inv={inv} />
+            {!isHidden(inv, "rsvp") && <RsvpBlock inv={inv} />}
+            {!isHidden(inv, "guestbook") && <GuestbookBlock inv={inv} />}
             <p className="pt-6 text-xs opacity-60">
               Créé avec <Link to="/" className="underline">ECF Invitations IA</Link>
             </p>

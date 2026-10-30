@@ -13,6 +13,8 @@ import { MyColors } from "@/components/MyColors";
 import { FabricScanner } from "@/components/FabricScanner";
 import { CoverGenerator } from "@/components/CoverGenerator";
 import { TEMPLATE_BY_ID } from "@/lib/templates";
+import { EditorPanel } from "@/components/EditorPanel";
+import { isHidden, type SectionKey } from "@/lib/invitation";
 
 export const Route = createFileRoute("/creer")({
   validateSearch: (s: Record<string, unknown>): { theme?: ThemeId; type?: string; tpl?: string } => ({ ...(typeof s["tpl"] === "string" ? { tpl: s["tpl"] } : {}), ...(typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}), ...(typeof s["type"] === "string" ? { type: s["type"] } : {}) }),
@@ -121,6 +123,8 @@ function Creer() {
   const set = (k: "title" | "hosts" | "date" | "time" | "place" | "address" | "message" | "dress" | "giftNote" | "welcome" | "families" | "receptionPlace" | "receptionAddress" | "rsvpDeadline" | "tz") =>
     (e: { target: { value: string } }) => setInv({ ...inv, [k]: e.target.value });
 
+  const toggle = (k: SectionKey, show: boolean) =>
+    setInv((v) => ({ ...v, hidden: show ? (v.hidden ?? []).filter((x) => x !== k) : [...new Set([...(v.hidden ?? []), k])] }));
   const code = encodeInvitation(inv);
   const share = async () => {
     const ok = await save();
@@ -137,14 +141,13 @@ function Creer() {
     <div className="min-h-screen">
       <SiteHeader />
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-10 lg:grid-cols-[1fr_380px]">
-        <main className="space-y-8">
+        <main className="space-y-4">
           <div>
             <h1 className="text-4xl">Votre invitation</h1>
             <p className="text-sm text-muted-foreground">L'aperçu se met à jour pendant que vous écrivez.</p>
           </div>
 
-          <section>
-            <h2 className="mb-3 text-xl">1. Type d'événement</h2>
+          <EditorPanel icon="🎉" title="Type d'événement" className="space-y-3">
             <div className="flex flex-wrap gap-2">
               {EVENT_TYPES.map((t) => (
                 <button key={t} onClick={() => setInv({ ...inv, type: t })}
@@ -153,10 +156,9 @@ function Creer() {
                 </button>
               ))}
             </div>
-          </section>
+          </EditorPanel>
 
-          <section>
-            <h2 className="mb-3 text-xl">2. Univers graphique</h2>
+          <EditorPanel icon="🎨" title="Univers graphique" className="space-y-3">
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {THEMES.map((t) => (
                 <button key={t.id} onClick={() => setInv({ ...inv, theme: t.id, tpl: undefined })}
@@ -166,7 +168,7 @@ function Creer() {
                 </button>
               ))}
             </div>
-          </section>
+          </EditorPanel>
 
           <AmbianceGenerator eventType={inv.type} theme={inv.theme} value={inv.ambiance}
             onChange={(a) => setInv((v) => ({ ...v, ambiance: a }))} />
@@ -180,8 +182,7 @@ function Creer() {
           )}
           {inv.id && ownerKey && <CoverGenerator inv={inv} ownerKey={ownerKey} onChange={(c) => setInv((v) => ({ ...v, cover: c }))} />}
 
-          <section className="grid gap-4 sm:grid-cols-2">
-            <h2 className="text-xl sm:col-span-2">3. Informations</h2>
+          <EditorPanel icon="💍" title="Informations principales" className="grid gap-4 sm:grid-cols-2">
             <label className="sm:col-span-2 text-sm">Titre / noms<input className={field} value={inv.title} onChange={set("title")} /></label>
             <label className="sm:col-span-2 text-sm">Organisateurs<input className={field} value={inv.hosts} onChange={set("hosts")} /></label>
             <label className="text-sm">Date<input type="date" className={field} value={inv.date} onChange={set("date")} /></label>
@@ -198,16 +199,14 @@ function Creer() {
             <label className="sm:col-span-2 text-sm">Présentation des familles (facultatif)<input className={field} value={inv.families ?? ""} onChange={set("families")} placeholder="Les familles Koné et N'Guessan, unies par leurs enfants" /></label>
             <label className="sm:col-span-2 text-sm">Message<textarea rows={3} className={field} value={inv.message} onChange={set("message")} /></label>
             <label className="sm:col-span-2 text-sm">Dress code<input className={field} value={inv.dress} onChange={set("dress")} /></label>
-          </section>
+          </EditorPanel>
 
-          <section className="grid gap-4 sm:grid-cols-2">
-            <h2 className="text-xl sm:col-span-2">4. Réception (facultatif)</h2>
+          <EditorPanel icon="🥂" title="Réception" className="grid gap-4 sm:grid-cols-2" shown={!isHidden(inv, "reception")} onShown={(v) => toggle("reception", v)}>
             <label className="text-sm">Lieu de la réception<input className={field} value={inv.receptionPlace ?? ""} onChange={set("receptionPlace")} placeholder="Salle des fêtes…" /></label>
             <label className="text-sm">Adresse de la réception<input className={field} value={inv.receptionAddress ?? ""} onChange={set("receptionAddress")} /></label>
-          </section>
+          </EditorPanel>
 
-          <section className="space-y-3">
-            <h2 className="text-xl">5. Photographies (facultatif)</h2>
+          <EditorPanel icon="📷" title="Galerie photos" className="space-y-3" shown={!isHidden(inv, "photos")} onShown={(v) => toggle("photos", v)}>
             <p className="text-xs text-muted-foreground">Chargez vos photos depuis votre téléphone ou collez leur adresse. Dans les modèles Atelier, Kraft et Instant Polaroid, elles s'affichent façon Polaroid. Sans photo, la galerie disparaît de l'invitation.</p>
             {(inv.photos ?? []).map((url, i) => (
               <div key={i} className="flex gap-2">
@@ -225,10 +224,9 @@ function Creer() {
                 onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} />
             </label>
             {uploading && <p role="status" className="text-xs text-muted-foreground">{uploading}</p>}
-          </section>
+          </EditorPanel>
 
-          <section className="space-y-3">
-            <h2 className="text-xl">6. Programme de la journée</h2>
+          <EditorPanel icon="🕰" title="Déroulement du jour J" className="space-y-3" shown={!isHidden(inv, "program")} onShown={(v) => toggle("program", v)}>
             {inv.program.map((s, i) => (
               <div key={i} className="flex gap-2">
                 <input type="time" className={`${field} w-32`} value={s.time}
@@ -241,10 +239,9 @@ function Creer() {
             ))}
             <button className="rounded-full border px-4 py-1.5 text-sm"
               onClick={() => setInv({ ...inv, program: [...inv.program, { time: "", label: "" }] })}>+ Ajouter une étape</button>
-          </section>
+          </EditorPanel>
 
-          <section className="space-y-3 rounded-md border bg-card p-5">
-            <h2 className="text-xl">7. Musique d'ambiance (facultatif)</h2>
+          <EditorPanel icon="🎵" title="Musique de fond" className="space-y-3">
             <p className="text-xs text-muted-foreground">
               Fournissez un fichier audio instrumental (MP3 ou OGG, piano doux ou cordes, 2–4 min)
               dont la licence permet cet usage, hébergé en ligne. Sans adresse de piste, aucun lecteur
@@ -294,10 +291,9 @@ function Creer() {
                 )}
               </>
             )}
-          </section>
+          </EditorPanel>
 
-          <section className="space-y-3 rounded-md border bg-card p-5">
-            <h2 className="text-xl">8. Confirmation de présence (RSVP)</h2>
+          <EditorPanel icon="✅" title="Confirmation de présence (RSVP)" className="space-y-3" shown={!isHidden(inv, "rsvp")} onShown={(v) => toggle("rsvp", v)}>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="text-sm">Date limite de réponse<input type="date" className={field} value={inv.rsvpDeadline ?? ""} onChange={set("rsvpDeadline")} /></label>
               <label className="flex items-end gap-2 pb-2 text-sm">
@@ -306,14 +302,16 @@ function Creer() {
                 Autoriser les accompagnants
               </label>
             </div>
-            <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
-              Mode démonstration : le formulaire est visible par vos invités, mais les réponses ne sont
-              pas encore enregistrées. L'activation du service de réponses est prévue prochainement.
+            <p className="rounded-xl bg-muted px-4 py-3 text-xs text-muted-foreground">
+              ⓘ Vos invités confirment directement sur l'invitation. Retrouvez leurs réponses dans « Voir les réponses ».
             </p>
-          </section>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={!isHidden(inv, "guestbook")} onChange={(e) => toggle("guestbook", e.target.checked)} />
+              Afficher le livre d'or (messages des invités)
+            </label>
+          </EditorPanel>
 
-          <section className="space-y-3">
-            <h2 className="text-xl">9. Enveloppe digitale</h2>
+          <EditorPanel icon="🎁" title="Enveloppe digitale" className="space-y-3" shown={!isHidden(inv, "gift")} onShown={(v) => toggle("gift", v)}>
             <label className="block text-sm">Message<textarea rows={2} className={field} value={inv.giftNote} onChange={set("giftNote")} /></label>
             {inv.payments.map((p, i) => {
               const upd = (k: keyof typeof p, v: string) =>
@@ -332,10 +330,9 @@ function Creer() {
             })}
             <button className="rounded-full border px-4 py-1.5 text-sm"
               onClick={() => setInv({ ...inv, payments: [...inv.payments, { provider: "Wave", number: "", holder: "" }] })}>+ Ajouter un moyen</button>
-          </section>
+          </EditorPanel>
 
-          <section className="rounded-md border bg-card p-5">
-            <h2 className="mb-3 text-xl">10. Partager</h2>
+          <EditorPanel icon="💌" title="Partager" className="space-y-3">
             <label className="text-sm">Nom de l'invité (facultatif, affiché sur l'enveloppe)
               <input className={field} value={guest} onChange={(e) => setGuest(e.target.value)} placeholder="M. et Mme Traoré" />
             </label>
@@ -352,7 +349,7 @@ function Creer() {
                 Lien unique à envoyer : <a href={shortLink} target="_blank" rel="noreferrer" className="font-medium text-primary underline" data-testid="short-link">{shortLink}</a>
               </p>
             )}
-          </section>
+          </EditorPanel>
           {inv.id && ownerKey && (
             <section className="rounded-xl border bg-card p-5">
               <h3 className="text-lg">Suivi des réponses &amp; impression</h3>
