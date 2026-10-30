@@ -6,7 +6,7 @@ import { MODEL_DETAILS } from "@/components/ModelSheet";
 import { parseYouTubeId } from "@/lib/invitation-extras";
 import { InvitationCard } from "@/components/InvitationCard";
 import { ambianceProps } from "@/lib/ambiance";
-import { CropMarks } from "@/routes/gabarits";
+import { CropMarks } from "@/components/CropMarks";
 
 export const Route = createFileRoute("/imprimer")({
   validateSearch: (s: Record<string, unknown>): { d?: string | undefined } => ({
