@@ -3,6 +3,8 @@ import envIvory from "@/assets/elite/env-ivory.jpg";
 import envSage from "@/assets/elite/env-sage.jpg";
 import sceneDrapes from "@/assets/elite/scene-drapes.jpg";
 import sceneVilla from "@/assets/elite/scene-villa.jpg";
+import videoDrapes from "@/assets/elite/scene-drapes.mp4.asset.json";
+import videoVilla from "@/assets/elite/scene-villa.mp4.asset.json";
 
 export type EliteId = "dentelle" | "lustres" | "domaine";
 
@@ -14,6 +16,8 @@ export type EliteModel = {
   /** zoom applied to the envelope photo so it fills the screen */
   envZoom: number;
   scene: string | null;
+  /** optional ambient video loop played over the scene still */
+  video?: string;
   /** palette used by the cinematic player */
   bg: string; paper: string; ink: string; paperInk: string; accent: string; seal: string; sealInk: string;
   opening: "gatefold" | "flap";
@@ -24,10 +28,10 @@ export const ELITE: EliteModel[] = [
     envelope: envBordeaux, envZoom: 1.12, scene: null,
     bg: "#4a1f26", paper: "#efe7da", ink: "#7a2633", paperInk: "#7a2633", accent: "#b8908f", seal: "#c9a24a", sealInk: "#7a5a1c", opening: "gatefold" },
   { id: "lustres", name: "Drapés & Lustres", tagline: "Soies dorées, lustres de cristal et monogramme lumineux.",
-    envelope: envIvory, envZoom: 1.9, scene: sceneDrapes,
+    envelope: envIvory, envZoom: 1.9, scene: sceneDrapes, video: videoDrapes.url,
     bg: "#2a2114", paper: "#f6efe0", ink: "#f4e6c4", paperInk: "#7d5f28", accent: "#d9bf86", seal: "#f3eee3", sealInk: "#9c8e74", opening: "flap" },
   { id: "domaine", name: "Domaine des Jardins", tagline: "Villa dans la vallée, fleurs au premier plan, travelling de caméra.",
-    envelope: envSage, envZoom: 1.9, scene: sceneVilla,
+    envelope: envSage, envZoom: 1.9, scene: sceneVilla, video: videoVilla.url,
     bg: "#e9e6db", paper: "#f7f3ea", ink: "#8a2346", paperInk: "#8a2346", accent: "#5f7a55", seal: "#b85c6c", sealInk: "#7a2e3c", opening: "flap" },
 ];
 

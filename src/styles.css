@@ -461,3 +461,5 @@
 }
 .elite-form { color: var(--el-paper-ink); text-align: left; }
 .elite-form input, .elite-form textarea, .elite-form select { color: #2a2018; background: #fffdf8; }
+.elite-scene-video { position: absolute; inset: 0; animation: none; }
+@media (prefers-reduced-motion: reduce) { .elite-scene-video { display: none; } }

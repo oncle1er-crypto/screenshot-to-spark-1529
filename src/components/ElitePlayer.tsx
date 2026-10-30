@@ -49,6 +49,7 @@ export function ElitePlayer({ model, data, inv, topLeft }: { model: EliteModel; 
           {model.scene ? (
             <>
               <img src={model.scene} alt="" className="elite-scene-img" width={768} height={1376} />
+              {model.video && <video src={model.video} poster={model.scene} className="elite-scene-img elite-scene-video" autoPlay muted loop playsInline preload="auto" aria-hidden="true" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
               <div className="elite-scene-veil" />
               <div className="elite-scene-text">
                 <div className="elite-mono-ring"><span>{mono[0]}</span><span>{mono[1]}</span></div>
