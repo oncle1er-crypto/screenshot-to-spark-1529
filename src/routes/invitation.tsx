@@ -11,7 +11,7 @@ import { DEMO, decodeInvitation, formatDate, isHidden, isPremiumTheme, visibleIn
 import { CINEMATIC_COVER, JARDIN_PETALS, THEME_ART } from "@/lib/theme-assets";
 import { templateArt } from "@/lib/templates";
 import { getGuestResponse } from "@/lib/responses.functions";
-import { GuestResponseContext } from "@/components/GuestResponseProvider";
+import { GuestResponseContext, useGuestResponse } from "@/components/GuestResponseProvider";
 
 export const Route = createFileRoute("/invitation")({
   validateSearch: (s: Record<string, unknown>): { d?: string | undefined; n?: string | undefined; g?: string } => ({
