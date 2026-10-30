@@ -355,7 +355,7 @@ function Creer() {
               <h3 className="text-lg">Suivi des réponses &amp; impression</h3>
               <p className="mt-1 text-sm text-muted-foreground">Gardez ce lien secret : il affiche les confirmations et le livre d'or de vos invités.</p>
               <div className="mt-3 flex flex-wrap gap-3">
-                <Link to="/reponses" search={{ i: inv.id, k: ownerKey }} onClick={() => void save()} className="rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground">Liste des invités</Link>
+                <Link to="/reponses" search={{ i: inv.id, k: ownerKey, q: "", status: "all" }} onClick={() => void save()} className="rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground">Liste des invités</Link>
                 <Link to="/imprimer" search={{ d: code, pdf: "1" }} onClick={() => void save()} className="rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground">📄 Télécharger la carte PDF (A4)</Link>
                 <Link to="/imprimer" search={{ d: code }} onClick={() => void save()} className="rounded-full border px-5 py-2.5 text-sm">Invitation complète à imprimer (A4)</Link>
                 <Link to="/gabarits" search={{ d: code, theme: inv.theme }} className="rounded-full border px-5 py-2.5 text-sm">Gabarit papier épais</Link>

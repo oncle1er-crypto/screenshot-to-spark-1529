@@ -7,7 +7,7 @@ import { listResponses } from "@/lib/responses.functions";
 
 const responsesQuery = (i?: string, k?: string) => queryOptions({
   queryKey: ["invitation-responses", i, k],
-  queryFn: () => i && k ? listResponses({ data: { id: i, key: k } }) : Promise.resolve({ ok: false as const }),
+  queryFn: async (): Promise<Awaited<ReturnType<typeof listResponses>>> => i && k ? listResponses({ data: { id: i, key: k } }) : { ok: false },
   staleTime: 0,
 });
 
