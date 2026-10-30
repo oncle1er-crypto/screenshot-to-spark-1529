@@ -95,13 +95,13 @@ export function GiftBlock({ inv }: { inv: Invitation }) {
 }
 
 /** La cérémonie : message des mariés, familles, lieu, date et heure. */
-export function CeremonyBlock({ inv }: { inv: Invitation }) {
+export function CeremonyBlock({ inv, dated = true }: { inv: Invitation; dated?: boolean }) {
   return (
     <Section title="La cérémonie">
       {inv.message && <p className="mx-auto max-w-sm font-display text-xl italic leading-relaxed opacity-90">« {inv.message} »</p>}
       {inv.families && <p className="text-sm opacity-80">{inv.families}</p>}
       <div className="space-y-1 pt-2">
-        <p className="font-display text-lg capitalize">{formatDate(inv.date)}</p>
+        {dated && <p className="font-display text-lg capitalize">{formatDate(inv.date)}</p>}
         {inv.time && <p className="inv-accent text-xs tracking-widest">{inv.time.replace(":", "H")}</p>}
         <p className="text-sm font-semibold">{inv.place}</p>
         {inv.address && <p className="text-xs opacity-70">{inv.address}</p>}

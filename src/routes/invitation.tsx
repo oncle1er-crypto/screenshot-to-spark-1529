@@ -237,7 +237,7 @@ function JardinOpen({ inv, n }: { inv: Invitation; n: string | undefined }) {
         </Reveal>
 
         {/* 2. La cérémonie */}
-        <JardinPanel><CeremonyBlock inv={inv} /></JardinPanel>
+        <JardinPanel><CeremonyBlock inv={inv} dated={false} /></JardinPanel>
 
         {/* 3. Nos photographies */}
         {(inv.photos ?? []).some((p) => p.trim()) && <JardinPanel><GalleryBlock inv={inv} /></JardinPanel>}
@@ -281,7 +281,6 @@ function JardinOpen({ inv, n }: { inv: Invitation; n: string | undefined }) {
             <p className="font-parisienne text-4xl" style={{ color: "var(--inv-accent)" }}>
               {a}{b ? ` & ${b}` : ""}
             </p>
-            <p className="text-xs uppercase tracking-[0.3em] opacity-70">{formatDate(inv.date)}</p>
           </section>
         </Reveal>
 
@@ -471,10 +470,10 @@ function InvitationPage() {
             <div className="mx-auto max-w-md space-y-8 px-5 py-14 text-center">
               <Reveal>
                 {n && <p className="font-display text-xl italic">Cher(e) {n},</p>}
-                <p className="mx-auto max-w-sm font-display text-xl italic leading-relaxed opacity-90">« {inv.message} »</p>
+                <CeremonyBlock inv={inv} dated={false} />
                 {inv.dress && <p className="mt-4 text-sm"><span className="inv-accent">Dress code · </span>{inv.dress}</p>}
               </Reveal>
-              <Reveal><InvitationCard inv={inv} /></Reveal>
+              <Reveal><ReceptionBlock inv={inv} /></Reveal>
               <Reveal><GalleryBlock inv={inv} /></Reveal>
               <Reveal><CountdownBlock inv={inv} /></Reveal>
               <Reveal><ProgramBlock inv={inv} /></Reveal>
