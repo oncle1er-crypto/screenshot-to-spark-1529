@@ -64,7 +64,7 @@ function Gabarits() {
 }
 
 /** Traits de coupe placés hors de la carte, à chaque coin. */
-function CropMarks() {
+export function CropMarks() {
   const l = "absolute bg-foreground";
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
