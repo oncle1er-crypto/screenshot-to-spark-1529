@@ -57,7 +57,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
 
 /** Dessine l'image de la vidéo au temps t (secondes). */
 export function drawFrame(ctx: CanvasRenderingContext2D, inv: Invitation, scenes: Scene[], assets: Assets, t: number) {
-  const p = PALETTES[inv.theme] ?? PALETTES.royal;
+  const p = { ...(PALETTES[inv.theme] ?? PALETTES.royal) };
   const { index, progress } = sceneAt(scenes, t);
   const scene = scenes[index]!;
   const serif = "'Cormorant Garamond', 'Playfair Display', Georgia, serif";
@@ -109,9 +109,21 @@ export function drawFrame(ctx: CanvasRenderingContext2D, inv: Invitation, scenes
   ctx.translate(0, rise);
   const cx = VIDEO_W / 2, cw = 820, ch = 1180, x0 = cx - cw / 2, y0 = (VIDEO_H - ch) / 2;
   ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 60;
-  ctx.fillStyle = p.card; ctx.beginPath(); ctx.roundRect(x0, y0, cw, ch, 28); ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = p.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x0 + 24, y0 + 24, cw - 48, ch - 48, 18); ctx.stroke();
+  const float = !!inv.cover && scene.kind === "cover";
+  if (float) {
+    // Texte flottant : voile dégradé sur l'image, texte clair ombré, sans panneau.
+    ctx.restore(); ctx.save();
+    const sg = ctx.createLinearGradient(0, 0, 0, VIDEO_H);
+    sg.addColorStop(0, "rgba(0,0,0,0.5)"); sg.addColorStop(0.3, "rgba(0,0,0,0.1)"); sg.addColorStop(0.6, "rgba(0,0,0,0.25)"); sg.addColorStop(1, "rgba(0,0,0,0.75)");
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, VIDEO_W, VIDEO_H);
+    ctx.globalAlpha = fade; ctx.translate(0, rise);
+    ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 3;
+    p.ink = "#fbf7f0"; p.accent = "#fbf7f0";
+  } else {
+    ctx.fillStyle = p.card; ctx.beginPath(); ctx.roundRect(x0, y0, cw, ch, 28); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = p.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x0 + 24, y0 + 24, cw - 48, ch - 48, 18); ctx.stroke();
+  }
   ctx.textAlign = "center"; ctx.fillStyle = p.ink;
   const max = cw - 140;
 
