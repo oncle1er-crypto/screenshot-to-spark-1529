@@ -270,7 +270,6 @@
 
 /* Galerie /modeles : défilement de l'invitation au survol */
 .tpl-scroll { transition: transform 5s ease-in-out; will-change: transform; }
-.tpl-tile:hover .tpl-scroll, .tpl-tile:focus-visible .tpl-scroll { transform: translateY(calc(-100% + var(--tpl-h, 0px))); }
-.tpl-tile { --tpl-h: 100%; container-type: size; }
+.tpl-tile { container-type: size; }
 .tpl-tile:hover .tpl-scroll, .tpl-tile:focus-visible .tpl-scroll { transform: translateY(calc(-100% + 100cqh)); }
 @media (prefers-reduced-motion: reduce) { .tpl-scroll { transition: none; } }
