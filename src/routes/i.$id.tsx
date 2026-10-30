@@ -2,11 +2,11 @@ import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { getInvitationCode } from "@/lib/responses.functions";
 
 export const Route = createFileRoute("/i/$id")({
-  validateSearch: (s: Record<string, unknown>): { n?: string | undefined } => (typeof s["n"] === "string" ? { n: s["n"] } : {}),
-  loaderDeps: ({ search }) => ({ n: search.n }),
+  validateSearch: (s: Record<string, unknown>): { n?: string | undefined; g?: string } => ({ ...(typeof s["n"] === "string" ? { n: s["n"] } : {}), ...(typeof s["g"] === "string" && /^[a-f0-9]{64}$/.test(s["g"]) ? { g: s["g"] } : {}) }),
+  loaderDeps: ({ search }) => ({ n: search.n, g: search.g }),
   loader: async ({ params, deps }) => {
     const { code } = await getInvitationCode({ data: { id: params.id } }).catch(() => ({ code: null }));
-    if (code) throw redirect({ to: "/invitation", search: { d: code, n: deps.n } });
+    if (code) throw redirect({ to: "/invitation", search: { d: code, n: deps.n, g: deps.g } });
     return null;
   },
   head: () => ({
@@ -17,6 +17,7 @@ export const Route = createFileRoute("/i/$id")({
       { property: "og:description", content: "Ouvrez votre invitation numérique personnalisée." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "referrer", content: "no-referrer" },
     ],
   }),
   component: () => (

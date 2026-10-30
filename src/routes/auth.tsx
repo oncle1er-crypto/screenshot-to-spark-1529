@@ -22,28 +22,36 @@ function Auth() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [forgot, setForgot] = useState(false);
   useEffect(() => { if (user) void navigate({ to: "/espace", replace: true }); }, [user, navigate]);
   const oauth = async (provider: "google" | "lovable") => {
     setError(""); setBusy(true);
     try { const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/auth` }); if (result.error) setError("La connexion n’a pas abouti. Réessayez."); } catch { setError("La connexion n’a pas abouti. Réessayez."); } finally { setBusy(false); }
   };
-  return <div className="min-h-screen"><SiteHeader /><main className="mx-auto max-w-md px-5 py-12"><p className="text-xs uppercase text-primary">Espace personnel</p><h1 className="mt-3 text-3xl">{signup ? "Créer votre compte" : "Connexion"}</h1>
-    <div className="my-7 grid grid-cols-2 border-b"><Button variant="ghost" onClick={() => { setSignup(false); setError(""); setNotice(""); }} aria-pressed={!signup}>Connexion</Button><Button variant="ghost" onClick={() => { setSignup(true); setError(""); setNotice(""); }} aria-pressed={signup}>Créer un compte</Button></div>
+  return <div className="min-h-screen"><SiteHeader /><main className="mx-auto max-w-md px-5 py-12"><p className="text-xs uppercase text-primary">Espace personnel</p><h1 className="mt-3 text-3xl">{forgot ? "Mot de passe oublié" : signup ? "Créer votre compte" : "Connexion"}</h1>
+    <div className="my-7 grid grid-cols-2 border-b"><Button variant="ghost" onClick={() => { setSignup(false); setForgot(false); setError(""); setNotice(""); }} aria-pressed={!signup}>Connexion</Button><Button variant="ghost" onClick={() => { setSignup(true); setForgot(false); setError(""); setNotice(""); }} aria-pressed={signup}>Créer un compte</Button></div>
     <form className="space-y-5" onSubmit={async (e) => {
       e.preventDefault(); setBusy(true); setError(""); setNotice("");
       try {
+        if (forgot) {
+          const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
+          if (resetError) setError("Le lien n’a pas pu être envoyé. Réessayez dans un instant.");
+          else setNotice("Si un compte correspond à cet e-mail, vous recevrez un lien pour choisir un nouveau mot de passe.");
+          return;
+        }
         const result = signup ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/auth`, data: { full_name: name } } }) : await supabase.auth.signInWithPassword({ email, password });
         if (result.error) { setError(signup ? "Création impossible. Vérifiez votre email et votre mot de passe, puis réessayez." : "Email ou mot de passe incorrect, ou email non confirmé."); return; }
         if (signup && !result.data.session) setNotice("Consultez votre boîte mail pour confirmer votre compte, puis connectez-vous.");
         else await navigate({ to: "/espace" });
       } catch { setError("Connexion indisponible. Réessayez dans un instant."); } finally { setBusy(false); }
     }}>
-      {signup && <label className="block text-sm">Votre nom<input className="mt-2 h-11 w-full rounded-md border bg-card px-3" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} /></label>}
+      {signup && !forgot && <label className="block text-sm">Votre nom<input className="mt-2 h-11 w-full rounded-md border bg-card px-3" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} /></label>}
       <label className="block text-sm">Email<input type="email" className="mt-2 h-11 w-full rounded-md border bg-card px-3" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-      <label className="block text-sm">Mot de passe<input type="password" className="mt-2 h-11 w-full rounded-md border bg-card px-3" autoComplete={signup ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} /></label>
+      {!forgot && <label className="block text-sm">Mot de passe<input type="password" className="mt-2 h-11 w-full rounded-md border bg-card px-3" autoComplete={signup ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} /></label>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}{notice && <p role="status" className="text-sm text-primary">{notice}</p>}
-      <Button type="submit" className="h-11 w-full" disabled={busy}>{busy ? "Patientez…" : signup ? "Créer mon compte" : "Se connecter"}</Button>
+      <Button type="submit" className="h-11 w-full" disabled={busy}>{busy ? "Patientez…" : forgot ? "Envoyer le lien de récupération" : signup ? "Créer mon compte" : "Se connecter"}</Button>
     </form>
+    {!signup && <Button variant="link" className="mt-3 px-0" disabled={busy} onClick={() => { setForgot(!forgot); setError(""); setNotice(""); }}>{forgot ? "Retour à la connexion" : "Mot de passe oublié ?"}</Button>}
     <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />ou<span className="h-px flex-1 bg-border" /></div>
     <Button variant="outline" className="mb-3 h-11 w-full" disabled={busy} onClick={() => void oauth("google")}>Continuer avec Google</Button>
     <button className="lovable-auth-button w-full" type="button" disabled={busy} onClick={() => void oauth("lovable")}>Continue with Lovable</button>

@@ -3,6 +3,7 @@ import { formatDate, type Invitation } from "@/lib/invitation";
 import { useServerFn } from "@tanstack/react-start";
 import { listGuestbook, signGuestbook, submitRsvp } from "@/lib/responses.functions";
 import { countdown, eventStart, googleCalendarUrl, icsContent, whatsappUrl } from "@/lib/invitation-extras";
+import { useGuestResponse } from "@/components/GuestResponseProvider";
 
 const btn = "inv-border inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm transition hover:opacity-80";
 
@@ -243,11 +244,12 @@ export function MonthCalendarBlock({ inv }: { inv: Invitation }) {
 
 /** Confirmation de présence, enregistrée et visible par les mariés. */
 export function RsvpBlock({ inv }: { inv: Invitation }) {
+  const { response, token, name: guestName } = useGuestResponse();
   const send = useServerFn(submitRsvp);
-  const [name, setName] = useState("");
-  const [attending, setAttending] = useState<"yes" | "no">("yes");
-  const [guests, setGuests] = useState(0);
-  const [note, setNote] = useState("");
+  const [name, setName] = useState(response?.name ?? guestName ?? "");
+  const [attending, setAttending] = useState<"yes" | "no">(response?.attending === false ? "no" : "yes");
+  const [guests, setGuests] = useState(response?.guests ?? 0);
+  const [note, setNote] = useState(response?.note ?? "");
   const [error, setError] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
 
@@ -257,7 +259,7 @@ export function RsvpBlock({ inv }: { inv: Invitation }) {
     if (!inv.id) { setError("Cette invitation n'accepte pas encore les réponses en ligne."); return; }
     setError(""); setState("sending");
     try {
-      const r = await send({ data: { id: inv.id, name: name.trim(), attending: attending === "yes", guests, note: note.trim() } });
+      const r = await send({ data: { id: inv.id, name: name.trim(), attending: attending === "yes", guests, note: note.trim(), ...(response && token ? { token } : {}) } });
       if (!r.ok) throw new Error();
       setState("done");
     } catch {

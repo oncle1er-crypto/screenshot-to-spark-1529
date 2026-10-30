@@ -14,6 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      guest_response_links: {
+        Row: {
+          expires_at: string
+          id: string
+          invitation_id: string
+          rsvp_id: string
+          token_hash: string
+        }
+        Insert: {
+          expires_at?: string
+          id?: string
+          invitation_id: string
+          rsvp_id: string
+          token_hash: string
+        }
+        Update: {
+          expires_at?: string
+          id?: string
+          invitation_id?: string
+          rsvp_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guest_response_links_rsvp_id_fkey"
+            columns: ["rsvp_id"]
+            isOneToOne: false
+            referencedRelation: "rsvps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guestbook: {
         Row: {
           created_at: string

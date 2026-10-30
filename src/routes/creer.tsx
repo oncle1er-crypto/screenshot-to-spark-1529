@@ -15,7 +15,7 @@ import { CoverGenerator } from "@/components/CoverGenerator";
 import { TEMPLATE_BY_ID } from "@/lib/templates";
 import { EditorPanel } from "@/components/EditorPanel";
 import { isHidden, type SectionKey } from "@/lib/invitation";
-import { attachInvitation } from "@/lib/account.functions";
+import { saveAccountInvitation } from "@/lib/account.functions";
 import { useAccount } from "@/components/AccountProvider";
 
 export const Route = createFileRoute("/creer")({
@@ -39,7 +39,7 @@ const field = "w-full rounded-md border bg-card px-3 py-2.5 text-sm outline-none
 
 function Creer() {
   const { user } = useAccount();
-  const attach = useServerFn(attachInvitation);
+  const accountSave = useServerFn(saveAccountInvitation);
   const { theme, type, tpl } = Route.useSearch();
   const tplPatch = (): Partial<Invitation> => { const t = tpl ? TEMPLATE_BY_ID[tpl] : undefined; return t ? { tpl: t.id, theme: t.theme, ambiance: t.ambiance } : {}; };
   const [inv, setInv] = useState<Invitation>({ ...DEMO, ...(type ? { type } : {}), theme: theme && THEMES.some((t) => t.id === theme) ? theme : DEMO.theme, ...tplPatch() });
@@ -64,7 +64,9 @@ function Creer() {
         const r = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
         const c = document.createElement("canvas");
         c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r);
-        c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+        const ctx = c.getContext("2d");
+        if (!ctx) continue;
+        ctx.drawImage(bmp, 0, 0, c.width, c.height);
         const data = c.toDataURL("image/jpeg", 0.85).split(",")[1];
         const res = await upload({ data: { id: inv.id, key: ownerKey, type: "image/jpeg", data } });
         if (res.ok) urls.push(res.url); else setUploading(res.error);
@@ -105,8 +107,8 @@ function Creer() {
     if (!inv.id || !ownerKey) return false;
     localStorage.setItem(DRAFT_KEY, JSON.stringify({ inv, key: ownerKey }));
     try {
-      const r = await register({ data: { id: inv.id, key: ownerKey, title: inv.title.slice(0, 200), code: encodeInvitation(inv) } });
-      if (r.ok && user) await attach({ data: { id: inv.id, key: ownerKey } });
+      const data = { id: inv.id, key: ownerKey, title: inv.title.slice(0, 200), code: encodeInvitation(inv) };
+      const r = user ? await accountSave({ data }) : await register({ data });
       setSaved(r.ok ? "Invitation sauvegardée ✓" : "Sauvegardée sur cet appareil");
       setTimeout(() => setSaved(""), 2500);
       return r.ok;
