@@ -64,7 +64,7 @@ function Index() {
             Créez des invitations numériques élégantes, interactives et personnalisées grâce à l'intelligence artificielle.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link to="/creer" className="rounded-full bg-primary px-7 py-3.5 text-primary-foreground hover:opacity-90">Créer mon invitation</Link>
+            <Link to="/modeles" className="rounded-full bg-primary px-7 py-3.5 text-primary-foreground hover:opacity-90">Créer mon invitation</Link>
             <a href="#modeles" className="rounded-full border border-foreground/30 px-7 py-3.5 hover:border-foreground">Explorer les modèles</a>
             <Link to="/invitation" search={{ d: demoCode, n: "Aya Diallo" }} className="px-4 py-3.5 underline decoration-accent underline-offset-4">
               Voir une démonstration
@@ -179,7 +179,7 @@ function Index() {
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap items-center gap-5">
-              <Link to="/creer" className="rounded-full bg-primary px-7 py-3.5 font-semibold text-primary-foreground">Créer un faire-part</Link>
+              <Link to="/modeles" className="rounded-full bg-primary px-7 py-3.5 font-semibold text-primary-foreground">Créer un faire-part</Link>
               <Link to="/video" search={{ d: demoCode }} className="font-semibold underline-offset-4 hover:underline">Voir la vidéo de démo</Link>
             </div>
           </div>

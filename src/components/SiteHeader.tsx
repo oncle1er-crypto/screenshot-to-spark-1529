@@ -13,7 +13,7 @@ export function SiteHeader() {
           <a href="/#tarifs" className="hover:text-accent">Tarifs</a>
           <a href="/#faq" className="hover:text-accent">FAQ</a>
         </nav>
-        <Link to="/creer" className="rounded-full bg-primary px-5 py-2 text-sm text-primary-foreground transition hover:opacity-90">
+        <Link to="/modeles" className="rounded-full bg-primary px-5 py-2 text-sm text-primary-foreground transition hover:opacity-90">
           Créer
         </Link>
       </div>
