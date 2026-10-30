@@ -18,3 +18,4 @@
 - Guest email buttons prepare individual drafts in the host's mail application until a sender domain is configured. Why: automatic app email requires a verified domain and must not pretend to send.
 - Password recovery is handled by the public reset-password page and requires a recovery link plus a validated user. Why: ordinary signed-in sessions must not silently bypass password-change verification.
 - The homepage demonstration is an isolated /demo presentation with original decorative assets and no response writes or draft storage. Why: replaying sample invitations must never modify a host’s creations or collect real guest data.
+- The demo uses one pauseable elapsed-time sequence with layered HTML scenes; optional portrait files remain session-local object URLs. Why: transitions stay synchronized and uploaded demo photos never enter invitation storage.
