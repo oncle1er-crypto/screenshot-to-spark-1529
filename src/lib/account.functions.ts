@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { canAttachInvitation } from "@/lib/account-ownership";
 
 export const getAccount = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const [p, invitations] = await Promise.all([
@@ -26,7 +27,7 @@ export const attachInvitation = createServerFn({ method: "POST" }).middleware([r
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data.key));
     const hash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
     const { data: row, error } = await supabaseAdmin.from("invitation_owners").select("user_id,key_hash").eq("invitation_id", data.id).maybeSingle();
-    if (error || !row || row.key_hash !== hash || (row.user_id && row.user_id !== context.userId)) throw new Error("Cette invitation ne peut pas être rattachée à votre compte.");
+    if (error || !row || !canAttachInvitation(row.user_id, context.userId, row.key_hash, hash)) throw new Error("Cette invitation ne peut pas être rattachée à votre compte.");
     const { error: updateError } = await supabaseAdmin.from("invitation_owners").update({ user_id: context.userId }).eq("invitation_id", data.id).eq("key_hash", hash).or(`user_id.is.null,user_id.eq.${context.userId}`);
     if (updateError) throw new Error("Le rattachement a échoué.");
     return { ok: true };

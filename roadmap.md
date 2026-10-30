@@ -1,7 +1,7 @@
 # Roadmap
-- [ ] Connexion, profil personnel et créations liées au compte
-- [ ] Suivi privé des invités depuis l’espace personnel
-- [ ] Retrait du champ WhatsApp et mode sombre dans la navigation
+- [x] Connexion, profil personnel et créations liées au compte
+- [x] Suivi privé des invités depuis l’espace personnel
+- [x] Retrait du champ WhatsApp et mode sombre dans la navigation
 - [x] Liste privée des invités reçus, statuts et lien de l’invitation
 - [x] Invitation complète imprimable A4 respectant les sections visibles
 - [x] Bouton « Ouvrir » sur l'accueil
