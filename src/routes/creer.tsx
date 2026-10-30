@@ -9,6 +9,7 @@ import { DEMO, EVENT_TYPES, PROVIDERS, THEMES, TIMEZONES, encodeInvitation, type
 import { parseYouTubeId } from "@/lib/invitation-extras";
 import { MusicAdvisor } from "@/components/MusicAdvisor";
 import { AmbianceGenerator } from "@/components/AmbianceGenerator";
+import { MyColors } from "@/components/MyColors";
 import { CoverGenerator } from "@/components/CoverGenerator";
 import { TEMPLATE_BY_ID } from "@/lib/templates";
 
@@ -167,6 +168,8 @@ function Creer() {
           </section>
 
           <AmbianceGenerator eventType={inv.type} theme={inv.theme} value={inv.ambiance}
+            onChange={(a) => setInv((v) => ({ ...v, ambiance: a }))} />
+          <MyColors value={inv.ambiance} base={inv.tpl ? TEMPLATE_BY_ID[inv.tpl]?.ambiance : undefined}
             onChange={(a) => setInv((v) => ({ ...v, ambiance: a }))} />
           {inv.id && ownerKey && <CoverGenerator inv={inv} ownerKey={ownerKey} onChange={(c) => setInv((v) => ({ ...v, cover: c }))} />}
 
