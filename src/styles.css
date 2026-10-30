@@ -267,3 +267,10 @@
 .cover-float {
   text-shadow: 0 1px 2px oklch(0 0 0 / 0.75), 0 0 18px oklch(0 0 0 / 0.55);
 }
+
+/* Galerie /modeles : défilement de l'invitation au survol */
+.tpl-scroll { transition: transform 5s ease-in-out; will-change: transform; }
+.tpl-tile:hover .tpl-scroll, .tpl-tile:focus-visible .tpl-scroll { transform: translateY(calc(-100% + var(--tpl-h, 0px))); }
+.tpl-tile { --tpl-h: 100%; container-type: size; }
+.tpl-tile:hover .tpl-scroll, .tpl-tile:focus-visible .tpl-scroll { transform: translateY(calc(-100% + 100cqh)); }
+@media (prefers-reduced-motion: reduce) { .tpl-scroll { transition: none; } }

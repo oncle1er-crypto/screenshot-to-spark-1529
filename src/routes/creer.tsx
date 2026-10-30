@@ -12,7 +12,7 @@ import { AmbianceGenerator } from "@/components/AmbianceGenerator";
 import { CoverGenerator } from "@/components/CoverGenerator";
 
 export const Route = createFileRoute("/creer")({
-  validateSearch: (s: Record<string, unknown>): { theme?: ThemeId } => (typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}),
+  validateSearch: (s: Record<string, unknown>): { theme?: ThemeId; type?: string } => ({ ...(typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}), ...(typeof s["type"] === "string" ? { type: s["type"] } : {}) }),
   head: () => ({
     meta: [
       { title: "Créer une invitation — ECF Invitations IA" },
@@ -31,8 +31,8 @@ const DRAFT_KEY = "ecf-draft";
 const field = "w-full rounded-md border bg-card px-3 py-2.5 text-sm outline-none focus:border-accent";
 
 function Creer() {
-  const { theme } = Route.useSearch();
-  const [inv, setInv] = useState<Invitation>({ ...DEMO, theme: theme && THEMES.some((t) => t.id === theme) ? theme : DEMO.theme });
+  const { theme, type } = Route.useSearch();
+  const [inv, setInv] = useState<Invitation>({ ...DEMO, ...(type ? { type } : {}), theme: theme && THEMES.some((t) => t.id === theme) ? theme : DEMO.theme });
   const [guest, setGuest] = useState("");
   const [copied, setCopied] = useState(false);
   const [preview, setPreview] = useState(false);
