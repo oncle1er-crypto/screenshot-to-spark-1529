@@ -17,3 +17,4 @@
 - Personal guest response links use expiring hashed capabilities scoped to one invitation and RSVP; updates target that existing response. Why: prefilled responses must never be exposed in ordinary share links or duplicate guest rows.
 - Guest email buttons prepare individual drafts in the host's mail application until a sender domain is configured. Why: automatic app email requires a verified domain and must not pretend to send.
 - Password recovery is handled by the public reset-password page and requires a recovery link plus a validated user. Why: ordinary signed-in sessions must not silently bypass password-change verification.
+- The homepage demonstration is an isolated /demo presentation with original decorative assets and no response writes or draft storage. Why: replaying sample invitations must never modify a host’s creations or collect real guest data.

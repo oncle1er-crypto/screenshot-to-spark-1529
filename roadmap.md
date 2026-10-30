@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Démonstration Perles & Or inspirée de la vidéo, ouverture, revoir et retour à l’accueil
 - [x] Connexion e-mail complète et récupération du mot de passe
 - [x] Liens privés personnalisés avec réponses préremplies et bouton e-mail individuel
 - [x] Vérification A4 complète et traits de coupe

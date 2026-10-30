@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CreerRouteImport } from './routes/creer'
+import { Route as DemoRouteImport } from './routes/demo'
 import { Route as GabaritsRouteImport } from './routes/gabarits'
 import { Route as ImprimerRouteImport } from './routes/imprimer'
 import { Route as InvitationRouteImport } from './routes/invitation'
@@ -41,6 +42,11 @@ const AuthRoute = AuthRouteImport.update({
 const CreerRoute = CreerRouteImport.update({
   id: '/creer',
   path: '/creer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GabaritsRoute = GabaritsRouteImport.update({
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/creer': typeof CreerRoute
+  '/demo': typeof DemoRoute
   '/gabarits': typeof GabaritsRoute
   '/imprimer': typeof ImprimerRoute
   '/invitation': typeof InvitationRoute
@@ -114,6 +121,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/creer': typeof CreerRoute
+  '/demo': typeof DemoRoute
   '/gabarits': typeof GabaritsRoute
   '/imprimer': typeof ImprimerRoute
   '/invitation': typeof InvitationRoute
@@ -131,6 +139,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/creer': typeof CreerRoute
+  '/demo': typeof DemoRoute
   '/gabarits': typeof GabaritsRoute
   '/imprimer': typeof ImprimerRoute
   '/invitation': typeof InvitationRoute
@@ -148,6 +157,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/creer'
+    | '/demo'
     | '/gabarits'
     | '/imprimer'
     | '/invitation'
@@ -163,6 +173,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/creer'
+    | '/demo'
     | '/gabarits'
     | '/imprimer'
     | '/invitation'
@@ -179,6 +190,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/creer'
+    | '/demo'
     | '/gabarits'
     | '/imprimer'
     | '/invitation'
@@ -196,6 +208,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   CreerRoute: typeof CreerRoute
+  DemoRoute: typeof DemoRoute
   GabaritsRoute: typeof GabaritsRoute
   ImprimerRoute: typeof ImprimerRoute
   InvitationRoute: typeof InvitationRoute
@@ -234,6 +247,13 @@ declare module '@tanstack/react-router' {
       path: '/creer'
       fullPath: '/creer'
       preLoaderRoute: typeof CreerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gabarits': {
@@ -327,6 +347,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   CreerRoute: CreerRoute,
+  DemoRoute: DemoRoute,
   GabaritsRoute: GabaritsRoute,
   ImprimerRoute: ImprimerRoute,
   InvitationRoute: InvitationRoute,
