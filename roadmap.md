@@ -1,4 +1,8 @@
 # Roadmap
+- [ ] Connexion e-mail complète et récupération du mot de passe
+- [ ] Liens privés personnalisés avec réponses préremplies et bouton e-mail individuel
+- [ ] Vérification A4 complète et traits de coupe
+- [ ] Envoi automatique des e-mails — domaine d’envoi à configurer par l’utilisateur
 - [x] Connexion, profil personnel et créations liées au compte
 - [x] Suivi privé des invités depuis l’espace personnel
 - [x] Retrait du champ WhatsApp et mode sombre dans la navigation
