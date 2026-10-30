@@ -38,3 +38,25 @@ describe("couleurs personnelles", () => {
     expect(a.display).toBe("lora"); expect(a.env).toBe("#d4a373");
   });
 });
+
+import { UNIVERSE_PALETTES } from "@/components/MyColors";
+describe("palettes par univers", () => {
+  it("propose Mariage, Dot et Baptême, chacune avec des palettes lisibles", () => {
+    expect(UNIVERSE_PALETTES.map((u) => u.label)).toEqual(["Mariage", "Dot", "Baptême"]);
+    for (const u of UNIVERSE_PALETTES) for (const p of u.presets) {
+      const a = personalAmbiance(p.main, p.second, "clair")!;
+      expect(contrastRatio(a.bg, a.fg)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it("reconnaît le type d'événement Dot", () => {
+    expect(UNIVERSE_PALETTES.find((u) => u.match.test("Dot"))?.id).toBe("dot");
+  });
+});
+
+import { envText } from "@/lib/ambiance";
+describe("texte de l'enveloppe", () => {
+  it("reste lisible sur une enveloppe verte même si le texte du modèle est sombre", () => {
+    const c = envText({ env: "#148c46", fg: "#3a2a10" });
+    expect(contrastRatio("#148c46", c)).toBeGreaterThanOrEqual(4.5);
+  });
+});

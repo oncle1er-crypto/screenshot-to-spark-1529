@@ -437,7 +437,7 @@ function InvitationPage() {
                     </div>
                   </div>
                   <div className="inv-env absolute inset-0 z-[6] rounded-sm" style={{ clipPath: "polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%)" }}>
-                    <div className="absolute inset-x-0 bottom-6 text-center">
+                    <div className="absolute inset-x-0 bottom-6 text-center" style={{ color: "var(--inv-env-fg, inherit)" }}>
                       <p className="text-[0.6rem] uppercase tracking-[0.3em] opacity-70">Pour</p>
                       <p className="font-display text-2xl italic">{n || "Vous"}</p>
                     </div>

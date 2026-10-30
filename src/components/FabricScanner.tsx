@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { dominantColors } from "@/lib/fabric";
 import { personalAmbiance, type Ambiance } from "@/lib/ambiance";
+import { FabricCamera } from "@/components/FabricCamera";
 
 /** « Mon pagne » : photo du tissu → couleurs extraites localement + doublure d'enveloppe. */
 export function FabricScanner({ fabric, base, upload, onAmbiance, onFabric }: {
@@ -11,11 +12,19 @@ export function FabricScanner({ fabric, base, upload, onAmbiance, onFabric }: {
   const [colors, setColors] = useState<string[]>([]);
   const [status, setStatus] = useState("");
   const [mode, setMode] = useState<"clair" | "sombre">("clair");
+  const [cam, setCam] = useState(false);
 
   const apply = (c = colors, md = mode) => {
     if (c.length < 2) return;
     const a = personalAmbiance(c[0]!, c[1]!, md, base);
     if (a) onAmbiance({ ...a, name: "Mon pagne" });
+  };
+
+  const send = async (data: string) => {
+    setStatus("Envoi du motif…");
+    const url = await upload(data);
+    if (url) { onFabric(url); setStatus("Couleurs et motif appliqués ✓"); }
+    else setStatus("Couleurs appliquées ; le motif n'a pas pu être envoyé.");
   };
 
   const read = async (f: File | undefined) => {
@@ -31,21 +40,22 @@ export function FabricScanner({ fabric, base, upload, onAmbiance, onFabric }: {
       const big = document.createElement("canvas");
       big.width = Math.round(bmp.width * r); big.height = Math.round(bmp.height * r);
       big.getContext("2d")!.drawImage(bmp, 0, 0, big.width, big.height);
-      setStatus("Envoi du motif…");
-      const url = await upload(big.toDataURL("image/jpeg", 0.82).split(",")[1]!);
-      if (url) { onFabric(url); setStatus("Couleurs et motif appliqués ✓"); }
-      else setStatus("Couleurs appliquées ; le motif n'a pas pu être envoyé.");
+      await send(big.toDataURL("image/jpeg", 0.82).split(",")[1]!);
     } catch { setStatus("Cette photo n'a pas pu être lue."); }
   };
 
   return (
     <section className="space-y-3 rounded-md border p-5">
       <h2 className="text-xl">🧵 Mon pagne</h2>
-      <p className="text-xs text-muted-foreground">Photographiez votre pagne de dot à plat, en pleine lumière. Ses couleurs habillent le modèle et son motif tapisse l'intérieur de l'enveloppe.</p>
-      <label className="inline-flex cursor-pointer items-center rounded-md border px-4 py-2.5 text-sm hover:border-primary">
-        {fabric ? "Changer de pagne" : "Importer la photo de mon pagne"}
-        <input type="file" accept="image/*" className="sr-only" onChange={(e) => read(e.target.files?.[0])} />
-      </label>
+      <p className="text-xs text-muted-foreground">Visez votre pagne de dot avec la caméra (ou importez une photo). Ses couleurs habillent le modèle et son motif tapisse l'intérieur de l'enveloppe.</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => setCam(true)} className="rounded-md bg-primary px-4 py-2.5 text-sm text-primary-foreground">📷 Scanner avec la caméra</button>
+        <label className="inline-flex cursor-pointer items-center rounded-md border px-4 py-2.5 text-sm hover:border-primary">
+          {fabric ? "Changer de pagne" : "Importer la photo de mon pagne"}
+          <input type="file" accept="image/*" className="sr-only" onChange={(e) => read(e.target.files?.[0])} />
+        </label>
+      </div>
+      {cam && <FabricCamera onClose={() => setCam(false)} onCapture={(c, data) => { setCam(false); setColors(c); apply(c); void send(data); }} />}
       {status && <p className="text-xs" role="status">{status}</p>}
       {(colors.length > 0 || fabric) && (
         <div className="flex flex-wrap items-center gap-3">

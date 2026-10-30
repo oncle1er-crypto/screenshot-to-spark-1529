@@ -70,6 +70,13 @@ export function cleanAmbiance(raw: unknown): Ambiance | null {
   };
 }
 
+/** Readable text colour on the envelope: the ambiance text if it contrasts enough, else near-black/near-white. */
+export function envText(a: Pick<Ambiance, "env" | "fg">): string {
+  if (HEX.test(a.env) && HEX.test(a.fg) && contrastRatio(a.env, a.fg) >= 4.5) return a.fg;
+  if (!HEX.test(a.env)) return a.fg;
+  return contrastRatio(a.env, "#000000") >= contrastRatio(a.env, "#ffffff") ? "#000000" : "#ffffff";
+}
+
 /** Class + CSS variables that layer the ambiance on top of the chosen theme. */
 export function ambianceProps(a: Ambiance | undefined): { className: string; style: CSSProperties } {
   if (!a) return { className: "", style: {} };
@@ -80,6 +87,8 @@ export function ambianceProps(a: Ambiance | undefined): { className: string; sty
       ["--inv-fg" as string]: a.fg,
       ["--inv-accent" as string]: a.accent,
       ["--inv-env" as string]: a.env,
+      // Texte posé sur l'enveloppe : toujours lisible (≥ 4.5:1) sur sa couleur.
+      ["--inv-env-fg" as string]: envText(a),
       ["--amb-display" as string]: DISPLAY_FONTS[a.display],
       ["--amb-script" as string]: SCRIPT_FONTS[a.script],
     } as CSSProperties,
