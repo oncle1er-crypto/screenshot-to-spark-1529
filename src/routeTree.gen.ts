@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CreerRouteImport } from './routes/creer'
 import { Route as GabaritsRouteImport } from './routes/gabarits'
 import { Route as ImprimerRouteImport } from './routes/imprimer'
@@ -17,11 +19,22 @@ import { Route as InvitationRouteImport } from './routes/invitation'
 import { Route as ModelesRouteImport } from './routes/modeles'
 import { Route as ReponsesRouteImport } from './routes/reponses'
 import { Route as VideoRouteImport } from './routes/video'
+import { Route as AuthenticatedEspaceRouteImport } from './routes/_authenticated/espace'
 import { Route as IIdRouteImport } from './routes/i.$id'
+import { Route as AuthenticatedEspaceInvitesIdRouteImport } from './routes/_authenticated/espace_.invites.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreerRoute = CreerRouteImport.update({
@@ -59,14 +72,26 @@ const VideoRoute = VideoRouteImport.update({
   path: '/video',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedEspaceRoute = AuthenticatedEspaceRouteImport.update({
+  id: '/espace',
+  path: '/espace',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const IIdRoute = IIdRouteImport.update({
   id: '/i/$id',
   path: '/i/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedEspaceInvitesIdRoute =
+  AuthenticatedEspaceInvitesIdRouteImport.update({
+    id: '/espace_/invites/$id',
+    path: '/espace/invites/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/creer': typeof CreerRoute
   '/gabarits': typeof GabaritsRoute
   '/imprimer': typeof ImprimerRoute
@@ -74,10 +99,13 @@ export interface FileRoutesByFullPath {
   '/modeles': typeof ModelesRoute
   '/reponses': typeof ReponsesRoute
   '/video': typeof VideoRoute
+  '/espace': typeof AuthenticatedEspaceRoute
   '/i/$id': typeof IIdRoute
+  '/espace/invites/$id': typeof AuthenticatedEspaceInvitesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/creer': typeof CreerRoute
   '/gabarits': typeof GabaritsRoute
   '/imprimer': typeof ImprimerRoute
@@ -85,11 +113,15 @@ export interface FileRoutesByTo {
   '/modeles': typeof ModelesRoute
   '/reponses': typeof ReponsesRoute
   '/video': typeof VideoRoute
+  '/espace': typeof AuthenticatedEspaceRoute
   '/i/$id': typeof IIdRoute
+  '/espace/invites/$id': typeof AuthenticatedEspaceInvitesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
   '/creer': typeof CreerRoute
   '/gabarits': typeof GabaritsRoute
   '/imprimer': typeof ImprimerRoute
@@ -97,12 +129,15 @@ export interface FileRoutesById {
   '/modeles': typeof ModelesRoute
   '/reponses': typeof ReponsesRoute
   '/video': typeof VideoRoute
+  '/_authenticated/espace': typeof AuthenticatedEspaceRoute
   '/i/$id': typeof IIdRoute
+  '/_authenticated/espace_/invites/$id': typeof AuthenticatedEspaceInvitesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/creer'
     | '/gabarits'
     | '/imprimer'
@@ -110,10 +145,13 @@ export interface FileRouteTypes {
     | '/modeles'
     | '/reponses'
     | '/video'
+    | '/espace'
     | '/i/$id'
+    | '/espace/invites/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/creer'
     | '/gabarits'
     | '/imprimer'
@@ -121,10 +159,14 @@ export interface FileRouteTypes {
     | '/modeles'
     | '/reponses'
     | '/video'
+    | '/espace'
     | '/i/$id'
+    | '/espace/invites/$id'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
+    | '/auth'
     | '/creer'
     | '/gabarits'
     | '/imprimer'
@@ -132,11 +174,15 @@ export interface FileRouteTypes {
     | '/modeles'
     | '/reponses'
     | '/video'
+    | '/_authenticated/espace'
     | '/i/$id'
+    | '/_authenticated/espace_/invites/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
   CreerRoute: typeof CreerRoute
   GabaritsRoute: typeof GabaritsRoute
   ImprimerRoute: typeof ImprimerRoute
@@ -154,6 +200,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/creer': {
@@ -205,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VideoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/espace': {
+      id: '/_authenticated/espace'
+      path: '/espace'
+      fullPath: '/espace'
+      preLoaderRoute: typeof AuthenticatedEspaceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/i/$id': {
       id: '/i/$id'
       path: '/i/$id'
@@ -212,11 +279,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/espace_/invites/$id': {
+      id: '/_authenticated/espace_/invites/$id'
+      path: '/espace/invites/$id'
+      fullPath: '/espace/invites/$id'
+      preLoaderRoute: typeof AuthenticatedEspaceInvitesIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedEspaceRoute: typeof AuthenticatedEspaceRoute
+  AuthenticatedEspaceInvitesIdRoute: typeof AuthenticatedEspaceInvitesIdRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedEspaceRoute: AuthenticatedEspaceRoute,
+  AuthenticatedEspaceInvitesIdRoute: AuthenticatedEspaceInvitesIdRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
   CreerRoute: CreerRoute,
   GabaritsRoute: GabaritsRoute,
   ImprimerRoute: ImprimerRoute,

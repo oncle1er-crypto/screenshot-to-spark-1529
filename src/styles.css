@@ -71,6 +71,21 @@
   --shadow-luxe: 0 30px 60px -25px oklch(0.17 0.012 60 / 0.45);
 }
 
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.15 0.006 350);
+  --foreground: oklch(0.95 0.005 350);
+  --card: oklch(0.2 0.008 350);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary: oklch(0.25 0.01 350);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.25 0.008 350);
+  --muted-foreground: oklch(0.73 0.01 350);
+  --border: oklch(0.34 0.01 350);
+  --input: var(--border);
+}
 @layer base {
   * { border-color: var(--color-border); }
   body {

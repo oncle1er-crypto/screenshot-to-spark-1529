@@ -15,6 +15,8 @@ import { CoverGenerator } from "@/components/CoverGenerator";
 import { TEMPLATE_BY_ID } from "@/lib/templates";
 import { EditorPanel } from "@/components/EditorPanel";
 import { isHidden, type SectionKey } from "@/lib/invitation";
+import { attachInvitation } from "@/lib/account.functions";
+import { useAccount } from "@/components/AccountProvider";
 
 export const Route = createFileRoute("/creer")({
   validateSearch: (s: Record<string, unknown>): { theme?: ThemeId; type?: string; tpl?: string } => ({ ...(typeof s["tpl"] === "string" ? { tpl: s["tpl"] } : {}), ...(typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}), ...(typeof s["type"] === "string" ? { type: s["type"] } : {}) }),
@@ -36,6 +38,8 @@ const DRAFT_KEY = "ecf-draft";
 const field = "w-full rounded-md border bg-card px-3 py-2.5 text-sm outline-none focus:border-accent";
 
 function Creer() {
+  const { user } = useAccount();
+  const attach = useServerFn(attachInvitation);
   const { theme, type, tpl } = Route.useSearch();
   const tplPatch = (): Partial<Invitation> => { const t = tpl ? TEMPLATE_BY_ID[tpl] : undefined; return t ? { tpl: t.id, theme: t.theme, ambiance: t.ambiance } : {}; };
   const [inv, setInv] = useState<Invitation>({ ...DEMO, ...(type ? { type } : {}), theme: theme && THEMES.some((t) => t.id === theme) ? theme : DEMO.theme, ...tplPatch() });
@@ -102,6 +106,7 @@ function Creer() {
     localStorage.setItem(DRAFT_KEY, JSON.stringify({ inv, key: ownerKey }));
     try {
       const r = await register({ data: { id: inv.id, key: ownerKey, title: inv.title.slice(0, 200), code: encodeInvitation(inv) } });
+      if (r.ok && user) await attach({ data: { id: inv.id, key: ownerKey } });
       setSaved(r.ok ? "Invitation sauvegardée ✓" : "Sauvegardée sur cet appareil");
       setTimeout(() => setSaved(""), 2500);
       return r.ok;

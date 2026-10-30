@@ -1,6 +1,10 @@
 import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { useAccount } from "@/components/AccountProvider";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function SiteHeader() {
+  const { user } = useAccount();
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
@@ -13,9 +17,7 @@ export function SiteHeader() {
           <a href="/#tarifs" className="hover:text-accent">Tarifs</a>
           <a href="/#faq" className="hover:text-accent">FAQ</a>
         </nav>
-        <Link to="/modeles" className="rounded-full bg-primary px-5 py-2 text-sm text-primary-foreground transition hover:opacity-90">
-          Créer
-        </Link>
+        <div className="flex shrink-0 items-center gap-1"><ThemeToggle /><Button asChild><Link to={user ? "/espace" : "/auth"}>{user ? "Mon espace" : "Connexion"}</Link></Button></div>
       </div>
     </header>
   );
