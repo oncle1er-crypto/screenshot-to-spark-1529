@@ -15,20 +15,20 @@ export type EliteModel = {
   envZoom: number;
   scene: string | null;
   /** palette used by the cinematic player */
-  bg: string; paper: string; ink: string; accent: string; seal: string; sealInk: string;
+  bg: string; paper: string; ink: string; paperInk: string; accent: string; seal: string; sealInk: string;
   opening: "gatefold" | "flap";
 };
 
 export const ELITE: EliteModel[] = [
   { id: "dentelle", name: "Dentelle Bordeaux", tagline: "Enveloppe découpée façon dentelle, papier à bords frangés, calligraphie tracée.",
     envelope: envBordeaux, envZoom: 1.12, scene: null,
-    bg: "#4a1f26", paper: "#efe7da", ink: "#7a2633", accent: "#b8908f", seal: "#c9a24a", sealInk: "#7a5a1c", opening: "gatefold" },
+    bg: "#4a1f26", paper: "#efe7da", ink: "#7a2633", paperInk: "#7a2633", accent: "#b8908f", seal: "#c9a24a", sealInk: "#7a5a1c", opening: "gatefold" },
   { id: "lustres", name: "Drapés & Lustres", tagline: "Soies dorées, lustres de cristal et monogramme lumineux.",
     envelope: envIvory, envZoom: 1.9, scene: sceneDrapes,
-    bg: "#2a2114", paper: "#f6efe0", ink: "#f4e6c4", accent: "#d9bf86", seal: "#f3eee3", sealInk: "#9c8e74", opening: "flap" },
+    bg: "#2a2114", paper: "#f6efe0", ink: "#f4e6c4", paperInk: "#7d5f28", accent: "#d9bf86", seal: "#f3eee3", sealInk: "#9c8e74", opening: "flap" },
   { id: "domaine", name: "Domaine des Jardins", tagline: "Villa dans la vallée, fleurs au premier plan, travelling de caméra.",
     envelope: envSage, envZoom: 1.9, scene: sceneVilla,
-    bg: "#e9e6db", paper: "#f7f3ea", ink: "#8a2346", accent: "#5f7a55", seal: "#b85c6c", sealInk: "#7a2e3c", opening: "flap" },
+    bg: "#e9e6db", paper: "#f7f3ea", ink: "#8a2346", paperInk: "#8a2346", accent: "#5f7a55", seal: "#b85c6c", sealInk: "#7a2e3c", opening: "flap" },
 ];
 
 export const ELITE_BY_ID: Record<string, EliteModel> = Object.fromEntries(ELITE.map((m) => [m.id, m]));

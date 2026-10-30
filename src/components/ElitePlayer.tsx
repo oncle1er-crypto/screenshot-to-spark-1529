@@ -21,10 +21,10 @@ export function ElitePlayer({ model, data }: { model: EliteModel; data: EliteDat
 
   useEffect(() => {
     if (phase === "opening") { const t = setTimeout(() => setPhase("scene"), 2200); return () => clearTimeout(t); }
-    if (phase === "scene") { const t = setTimeout(() => setPhase("pages"), model.scene ? 6500 : 4200); return () => clearTimeout(t); }
+    if (phase === "scene") { const t = setTimeout(() => setPhase("pages"), model.scene ? 5000 : 2800); return () => clearTimeout(t); }
   }, [phase, model.scene, run]);
 
-  const vars = { "--el-bg": model.bg, "--el-paper": model.paper, "--el-ink": model.ink, "--el-accent": model.accent, "--el-seal": model.seal, "--el-seal-ink": model.sealInk, "--el-zoom": model.envZoom } as CSSProperties;
+  const vars = { "--el-bg": model.bg, "--el-paper": model.paper, "--el-ink": model.ink, "--el-paper-ink": model.paperInk, "--el-accent": model.accent, "--el-seal": model.seal, "--el-seal-ink": model.sealInk, "--el-zoom": model.envZoom } as CSSProperties;
   const replay = () => { setRun((r) => r + 1); setPhase("closed"); window.scrollTo({ top: 0 }); };
 
   return (
@@ -34,18 +34,7 @@ export function ElitePlayer({ model, data }: { model: EliteModel; data: EliteDat
         <button type="button" className="elite-btn" onClick={replay}>↻ Revoir</button>
       </div>
 
-      {(phase === "closed" || phase === "opening") && (
-        <div className={`elite-env elite-env--${model.opening} ${phase === "opening" ? "is-opening" : ""}`}>
-          <div className="elite-env-half elite-env-l" style={{ "--el-img": `url(${model.envelope})` } as CSSProperties} />
-          <div className="elite-env-half elite-env-r" style={{ "--el-img": `url(${model.envelope})` } as CSSProperties} />
-          <button type="button" className="elite-seal" onClick={() => setPhase("opening")} aria-label="Ouvrir l'invitation">
-            <span>{mono[0]}<em>&amp;</em>{mono[1]}</span>
-          </button>
-          {phase === "closed" && <p className="elite-hint">Touchez le cachet pour ouvrir</p>}
-        </div>
-      )}
-
-      {phase === "scene" && (
+      {(phase === "opening" || phase === "scene") && (
         <div className="elite-scene">
           {model.scene ? (
             <>
@@ -64,6 +53,17 @@ export function ElitePlayer({ model, data }: { model: EliteModel; data: EliteDat
               <Letters text="invités" className="elite-kicker" delay={1.8} />
             </div>
           )}
+        </div>
+      )}
+
+      {(phase === "closed" || phase === "opening") && (
+        <div className={`elite-env elite-env--${model.opening} ${phase === "opening" ? "is-opening" : ""}`}>
+          <div className="elite-env-half elite-env-l" style={{ "--el-img": `url(${model.envelope})` } as CSSProperties} />
+          <div className="elite-env-half elite-env-r" style={{ "--el-img": `url(${model.envelope})` } as CSSProperties} />
+          <button type="button" className="elite-seal" onClick={() => setPhase("opening")} aria-label="Ouvrir l'invitation">
+            <span>{mono[0]}<em>&amp;</em>{mono[1]}</span>
+          </button>
+          {phase === "closed" && <p className="elite-hint">Touchez le cachet pour ouvrir</p>}
         </div>
       )}
 
