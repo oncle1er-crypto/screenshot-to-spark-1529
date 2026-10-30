@@ -170,7 +170,7 @@ function Creer() {
 
           <AmbianceGenerator eventType={inv.type} theme={inv.theme} value={inv.ambiance}
             onChange={(a) => setInv((v) => ({ ...v, ambiance: a }))} />
-          <MyColors value={inv.ambiance} base={inv.tpl ? TEMPLATE_BY_ID[inv.tpl]?.ambiance : undefined}
+          <MyColors key={inv.type} eventType={inv.type} value={inv.ambiance} base={inv.tpl ? TEMPLATE_BY_ID[inv.tpl]?.ambiance : undefined}
             onChange={(a) => setInv((v) => ({ ...v, ambiance: a }))} />
           {inv.id && ownerKey && (
             <FabricScanner fabric={inv.fabric} base={inv.tpl ? TEMPLATE_BY_ID[inv.tpl]?.ambiance : undefined}
