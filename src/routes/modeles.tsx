@@ -42,7 +42,7 @@ export const Route = createFileRoute("/modeles")({
 });
 
 function Modeles() {
-  const [cat, setCat] = useState(CATS[0]);
+  const [cat, setCat] = useState<Cat>(CATS[0]!);
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
