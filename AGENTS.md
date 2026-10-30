@@ -19,3 +19,4 @@
 - Password recovery is handled by the public reset-password page and requires a recovery link plus a validated user. Why: ordinary signed-in sessions must not silently bypass password-change verification.
 - The homepage demonstration is an isolated /demo presentation with original decorative assets and no response writes or draft storage. Why: replaying sample invitations must never modify a host’s creations or collect real guest data.
 - The demo uses one pauseable elapsed-time sequence with layered HTML scenes; optional portrait files remain session-local object URLs. Why: transitions stay synchronized and uploaded demo photos never enter invitation storage.
+- Élite cinematic invitations live in src/lib/elite.ts (model registry) + ElitePlayer (phased CSS sequence over text-free AI backdrops); names/date stay live HTML passed via search params. Why: video-grade look without baking text into images or loading heavy libraries.

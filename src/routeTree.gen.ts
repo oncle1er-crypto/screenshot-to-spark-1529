@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CreerRouteImport } from './routes/creer'
 import { Route as DemoRouteImport } from './routes/demo'
+import { Route as EliteRouteImport } from './routes/elite'
 import { Route as GabaritsRouteImport } from './routes/gabarits'
 import { Route as ImprimerRouteImport } from './routes/imprimer'
 import { Route as InvitationRouteImport } from './routes/invitation'
@@ -22,6 +23,7 @@ import { Route as ReponsesRouteImport } from './routes/reponses'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as VideoRouteImport } from './routes/video'
 import { Route as AuthenticatedEspaceRouteImport } from './routes/_authenticated/espace'
+import { Route as EliteIdRouteImport } from './routes/elite_.$id'
 import { Route as IIdRouteImport } from './routes/i.$id'
 import { Route as AuthenticatedEspaceInvitesIdRouteImport } from './routes/_authenticated/espace_.invites.$id'
 
@@ -47,6 +49,11 @@ const CreerRoute = CreerRouteImport.update({
 const DemoRoute = DemoRouteImport.update({
   id: '/demo',
   path: '/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EliteRoute = EliteRouteImport.update({
+  id: '/elite',
+  path: '/elite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GabaritsRoute = GabaritsRouteImport.update({
@@ -89,6 +96,11 @@ const AuthenticatedEspaceRoute = AuthenticatedEspaceRouteImport.update({
   path: '/espace',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const EliteIdRoute = EliteIdRouteImport.update({
+  id: '/elite_/$id',
+  path: '/elite/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IIdRoute = IIdRouteImport.update({
   id: '/i/$id',
   path: '/i/$id',
@@ -106,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/creer': typeof CreerRoute
   '/demo': typeof DemoRoute
+  '/elite': typeof EliteRoute
   '/gabarits': typeof GabaritsRoute
   '/imprimer': typeof ImprimerRoute
   '/invitation': typeof InvitationRoute
@@ -114,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/video': typeof VideoRoute
   '/espace': typeof AuthenticatedEspaceRoute
+  '/elite/$id': typeof EliteIdRoute
   '/i/$id': typeof IIdRoute
   '/espace/invites/$id': typeof AuthenticatedEspaceInvitesIdRoute
 }
@@ -122,6 +136,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/creer': typeof CreerRoute
   '/demo': typeof DemoRoute
+  '/elite': typeof EliteRoute
   '/gabarits': typeof GabaritsRoute
   '/imprimer': typeof ImprimerRoute
   '/invitation': typeof InvitationRoute
@@ -130,6 +145,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/video': typeof VideoRoute
   '/espace': typeof AuthenticatedEspaceRoute
+  '/elite/$id': typeof EliteIdRoute
   '/i/$id': typeof IIdRoute
   '/espace/invites/$id': typeof AuthenticatedEspaceInvitesIdRoute
 }
@@ -140,6 +156,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/creer': typeof CreerRoute
   '/demo': typeof DemoRoute
+  '/elite': typeof EliteRoute
   '/gabarits': typeof GabaritsRoute
   '/imprimer': typeof ImprimerRoute
   '/invitation': typeof InvitationRoute
@@ -148,6 +165,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/video': typeof VideoRoute
   '/_authenticated/espace': typeof AuthenticatedEspaceRoute
+  '/elite_/$id': typeof EliteIdRoute
   '/i/$id': typeof IIdRoute
   '/_authenticated/espace_/invites/$id': typeof AuthenticatedEspaceInvitesIdRoute
 }
@@ -158,6 +176,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/creer'
     | '/demo'
+    | '/elite'
     | '/gabarits'
     | '/imprimer'
     | '/invitation'
@@ -166,6 +185,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/video'
     | '/espace'
+    | '/elite/$id'
     | '/i/$id'
     | '/espace/invites/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -174,6 +194,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/creer'
     | '/demo'
+    | '/elite'
     | '/gabarits'
     | '/imprimer'
     | '/invitation'
@@ -182,6 +203,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/video'
     | '/espace'
+    | '/elite/$id'
     | '/i/$id'
     | '/espace/invites/$id'
   id:
@@ -191,6 +213,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/creer'
     | '/demo'
+    | '/elite'
     | '/gabarits'
     | '/imprimer'
     | '/invitation'
@@ -199,6 +222,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/video'
     | '/_authenticated/espace'
+    | '/elite_/$id'
     | '/i/$id'
     | '/_authenticated/espace_/invites/$id'
   fileRoutesById: FileRoutesById
@@ -209,6 +233,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CreerRoute: typeof CreerRoute
   DemoRoute: typeof DemoRoute
+  EliteRoute: typeof EliteRoute
   GabaritsRoute: typeof GabaritsRoute
   ImprimerRoute: typeof ImprimerRoute
   InvitationRoute: typeof InvitationRoute
@@ -216,6 +241,7 @@ export interface RootRouteChildren {
   ReponsesRoute: typeof ReponsesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   VideoRoute: typeof VideoRoute
+  EliteIdRoute: typeof EliteIdRoute
   IIdRoute: typeof IIdRoute
 }
 
@@ -254,6 +280,13 @@ declare module '@tanstack/react-router' {
       path: '/demo'
       fullPath: '/demo'
       preLoaderRoute: typeof DemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/elite': {
+      id: '/elite'
+      path: '/elite'
+      fullPath: '/elite'
+      preLoaderRoute: typeof EliteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gabarits': {
@@ -312,6 +345,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEspaceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/elite_/$id': {
+      id: '/elite_/$id'
+      path: '/elite/$id'
+      fullPath: '/elite/$id'
+      preLoaderRoute: typeof EliteIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/i/$id': {
       id: '/i/$id'
       path: '/i/$id'
@@ -348,6 +388,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CreerRoute: CreerRoute,
   DemoRoute: DemoRoute,
+  EliteRoute: EliteRoute,
   GabaritsRoute: GabaritsRoute,
   ImprimerRoute: ImprimerRoute,
   InvitationRoute: InvitationRoute,
@@ -355,6 +396,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReponsesRoute: ReponsesRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   VideoRoute: VideoRoute,
+  EliteIdRoute: EliteIdRoute,
   IIdRoute: IIdRoute,
 }
 export const routeTree = rootRouteImport
