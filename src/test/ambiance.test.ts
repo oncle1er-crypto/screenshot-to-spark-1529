@@ -52,3 +52,11 @@ describe("palettes par univers", () => {
     expect(UNIVERSE_PALETTES.find((u) => u.match.test("Dot"))?.id).toBe("dot");
   });
 });
+
+import { envText } from "@/lib/ambiance";
+describe("texte de l'enveloppe", () => {
+  it("reste lisible sur une enveloppe verte même si le texte du modèle est sombre", () => {
+    const c = envText({ env: "#148c46", fg: "#3a2a10" });
+    expect(contrastRatio("#148c46", c)).toBeGreaterThanOrEqual(4.5);
+  });
+});
