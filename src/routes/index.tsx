@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { DEMO, THEMES, encodeInvitation } from "@/lib/invitation";
 import { THEME_ART } from "@/lib/theme-assets";
 import { ModelSheet } from "@/components/ModelSheet";
+import { ModelCarousel } from "@/components/ModelCarousel";
 import type { ThemeId } from "@/lib/invitation";
 
 export const Route = createFileRoute("/")({
@@ -99,41 +100,15 @@ function Index() {
         </div>
       </section>
 
-      <section id="modeles" className="border-t py-20">
-        <div className="mx-auto max-w-6xl px-5">
-          <h2 className="text-4xl md:text-5xl">{THEMES.length} univers, mille émotions</h2>
-          <p className="mt-3 text-muted-foreground">Touchez un modèle pour découvrir sa fiche, scanner sa démo et le personnaliser. Chaque univers possède ses ornements, ses textures et sa typographie.</p>
-          <div className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-3">
-            {THEMES.map((t) => {
-              const art = THEME_ART[t.id];
-              const premium = t.tier === "premium";
-              return (
-                <button type="button" key={t.id} onClick={() => setSheet(t.id)} aria-label={`Voir la fiche du modèle ${t.name}`} className="group text-left">
-                  <div className={`theme-${t.id} relative aspect-[3/4.1] overflow-hidden rounded-2xl shadow-luxe transition duration-500 group-hover:-translate-y-2`}>
-                    {art ? (
-                      <img src={art} alt="" loading="lazy" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />
-                    ) : (
-                      <div className="inv inv-pattern absolute inset-0" />
-                    )}
-                    <div className="inv inv-border absolute inset-3.5 flex flex-col items-center justify-center rounded-xl border bg-transparent text-center">
-                      <p className="inv-accent text-[0.55rem] uppercase tracking-[0.45em]">{t.id === "corporate" ? "Gala" : "Mariage"}</p>
-                      <p className={premium ? (t.id === "jardin" ? "mt-2 font-lora text-3xl leading-tight" : "mt-2 font-script text-4xl leading-tight") : "mt-2 font-display text-2xl italic"}>Awa &amp; Kouadio</p>
-                      <p className="mt-2 font-display text-xs tracking-[0.2em]">14 · 02 · 2027</p>
-                    </div>
-                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-foreground/55 px-4 py-3 text-background backdrop-blur-sm">
-                      <span className="text-xs tracking-wide">{t.name}</span>
-                      <span className={premium ? "bg-gold-gradient rounded-full px-3 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-primary" : "rounded-full bg-background/20 px-3 py-1 text-[0.6rem] uppercase tracking-[0.2em]"}>
-                        {premium ? "Premium" : "Standard"}
-                      </span>
-                    </div>
-                  </div>
-                  <p className="mt-3 text-xs text-muted-foreground">{t.desc}</p>
-                </button>
-              );
-            })}
-          </div>
-          <ModelSheet theme={sheet} onClose={() => setSheet(null)} />
+      <section id="modeles" className="border-t py-16">
+        <div className="mx-auto max-w-6xl px-5 text-center">
+          <h2 className="text-3xl md:text-4xl">Les plus populaires <span className="font-script text-primary">Modèles de faire-part</span></h2>
+          <p className="mt-3 text-muted-foreground">Découvrez de magnifiques modèles de faire-part</p>
         </div>
+        <div className="mt-8 px-2">
+          <ModelCarousel onOpen={setSheet} />
+        </div>
+        <ModelSheet theme={sheet} onClose={() => setSheet(null)} />
       </section>
 
       <section id="etapes" className="bg-primary py-20 text-primary-foreground">
