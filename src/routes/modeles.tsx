@@ -67,7 +67,7 @@ function Modeles() {
   );
 }
 
-function TemplateTile({ cat, theme, badge }: { cat: Cat; theme: ThemeId; badge?: string }) {
+function TemplateTile({ cat, theme, badge }: { cat: Cat; theme: ThemeId; badge?: string | undefined }) {
   const meta = THEMES.find((t) => t.id === theme)!;
   const inv: Invitation = { ...DEMO, theme, type: cat.type, title: cat.title, hosts: cat.hosts, message: cat.message, program: cat.program, ambiance: undefined, cover: undefined, photos: [] };
   return (
