@@ -210,8 +210,10 @@
 /* Version imprimable A4 */
 .a4-page { width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
 @media screen and (max-width: 840px) { .a4-page { zoom: 0.45; } }
-.print-complete { width: 210mm; padding: 16mm; font-size: 10pt; line-height: 1.6; }
-.print-section { margin-bottom: 7mm; overflow-wrap: anywhere; }
+.print-complete { width: 210mm; padding: 16mm; font-size: 10pt; line-height: 1.45; }
+.print-section { margin-bottom: 5mm; overflow-wrap: anywhere; }
+.print-complete [aria-current="date"] { font-weight: 700; }
+.print-complete .print-section > .max-w-xs { max-width: 55mm; margin-top: 3mm; }
 .print-section h2 { margin-bottom: 3mm; font-size: 12pt; font-weight: 600; color: var(--primary); }
 .print-section p + p, .print-message { margin-top: 3mm; }
 .print-photo, .print-message, .print-section li { break-inside: avoid; }

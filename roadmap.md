@@ -1,6 +1,6 @@
 # Roadmap
-- [ ] Liste privée des invités reçus, statuts et lien de l’invitation
-- [ ] Invitation complète imprimable A4 respectant les sections visibles
+- [x] Liste privée des invités reçus, statuts et lien de l’invitation
+- [x] Invitation complète imprimable A4 respectant les sections visibles
 - [x] Bouton « Ouvrir » sur l'accueil
 - [x] Musique libre de droits (CC0) sur la démo + défilement vérifié
 - [x] RSVP + livre d'or enregistrés, page « Réponses » pour les mariés
