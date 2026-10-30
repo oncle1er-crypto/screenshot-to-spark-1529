@@ -411,15 +411,12 @@
 .elite-btn { pointer-events: auto; min-height: 44px; padding: 0 16px; border-radius: 999px; background: color-mix(in oklab, var(--el-bg) 55%, transparent); color: var(--el-paper); backdrop-filter: blur(8px); font: 600 13px var(--font-sans); display: inline-flex; align-items: center; border: 1px solid color-mix(in oklab, var(--el-paper) 30%, transparent); }
 .elite-btn--ink { background: transparent; color: var(--el-ink); border-color: var(--el-accent); margin-top: 12px; }
 .elite-env { position: fixed; inset: 0; perspective: 1400px; }
-.elite-env-half { position: absolute; top: 0; bottom: 0; width: 50%; background-size: calc(200% * var(--el-zoom)) auto; background-repeat: no-repeat; transition: transform 1.8s cubic-bezier(.7,0,.2,1); }
-.elite-env-l { left: 0; background-position: 50% 50%; transform-origin: left center; background-position: calc(50% - 0px) center; background-position-x: 0%; }
-.elite-env-r { right: 0; background-position-x: 100%; transform-origin: right center; background-position-y: center; }
-.elite-env-l { background-position-y: center; background-position-x: 50%; background-size: calc(200% * var(--el-zoom)) auto; background-position: left calc(50% * 1) center; }
-.elite-env-half { background-size: cover; }
-.elite-env-l { background-image: inherit; clip-path: inset(0); }
-.elite-env-l, .elite-env-r { background-size: auto calc(100% * var(--el-zoom)); }
-.elite-env-l { background-position: right center; }
-.elite-env-r { background-position: left center; }
+.elite-env-half { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; background-image: none !important; transition: transform 1.8s cubic-bezier(.7,0,.2,1); }
+.elite-env-half::before { content: ""; position: absolute; top: 0; bottom: 0; width: 200%; background: var(--el-img) center / cover no-repeat; transform: scale(var(--el-zoom)); }
+.elite-env-l { left: 0; transform-origin: left center; }
+.elite-env-l::before { left: 0; }
+.elite-env-r { right: 0; transform-origin: right center; }
+.elite-env-r::before { right: 0; }
 .elite-env.is-opening .elite-env-l { transform: rotateY(-100deg); }
 .elite-env.is-opening .elite-env-r { transform: rotateY(100deg); }
 .elite-env--flap.is-opening .elite-env-l { transform: translateY(-110%) rotateZ(-4deg); }

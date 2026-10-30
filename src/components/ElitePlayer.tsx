@@ -36,8 +36,8 @@ export function ElitePlayer({ model, data }: { model: EliteModel; data: EliteDat
 
       {(phase === "closed" || phase === "opening") && (
         <div className={`elite-env elite-env--${model.opening} ${phase === "opening" ? "is-opening" : ""}`}>
-          <div className="elite-env-half elite-env-l" style={{ backgroundImage: `url(${model.envelope})` }} />
-          <div className="elite-env-half elite-env-r" style={{ backgroundImage: `url(${model.envelope})` }} />
+          <div className="elite-env-half elite-env-l" style={{ "--el-img": `url(${model.envelope})` } as CSSProperties} />
+          <div className="elite-env-half elite-env-r" style={{ "--el-img": `url(${model.envelope})` } as CSSProperties} />
           <button type="button" className="elite-seal" onClick={() => setPhase("opening")} aria-label="Ouvrir l'invitation">
             <span>{mono[0]}<em>&amp;</em>{mono[1]}</span>
           </button>
