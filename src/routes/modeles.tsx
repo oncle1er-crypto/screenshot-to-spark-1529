@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
+import { ambianceProps } from "@/lib/ambiance";
 import { InvitationCard } from "@/components/InvitationCard";
 import { DEMO, THEMES, formatDate, type Invitation, type ThemeId } from "@/lib/invitation";
+import { TEMPLATES, type CategoryId, type Template } from "@/lib/templates";
 
-type Cat = { id: string; label: string; type: string; title: string; hosts: string; message: string; themes: ThemeId[]; program: { time: string; label: string }[] };
+type Cat = { id: CategoryId; label: string; type: string; title: string; hosts: string; message: string; themes: ThemeId[]; program: { time: string; label: string }[] };
 
 const CATS: Cat[] = [
   { id: "mariage", label: "Mariage", type: "Mariage", title: "Awa & Kouadio", hosts: "Les familles Koné et N'Guessan", message: "Ont la joie de vous convier à la célébration de leur union.",
@@ -61,20 +63,24 @@ function Modeles() {
           ))}
         </div>
         <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-          {cat.themes.map((t, i) => <TemplateTile key={cat.id + t} cat={cat} theme={t} badge={i === 0 ? "Populaire" : i === 1 ? "Nouveau" : undefined} />)}
+          {TEMPLATES.filter((t) => t.cats.includes(cat.id)).map((t, i) => <TemplateTile key={cat.id + t.id} cat={cat} theme={t.theme} tpl={t} badge={i < 2 ? "Nouveau" : undefined} />)}
+          {cat.themes.map((t, i) => <TemplateTile key={cat.id + t} cat={cat} theme={t} badge={i === 0 ? "Populaire" : undefined} />)}
         </div>
       </main>
     </div>
   );
 }
 
-function TemplateTile({ cat, theme, badge }: { cat: Cat; theme: ThemeId; badge?: string | undefined }) {
-  const meta = THEMES.find((t) => t.id === theme)!;
-  const inv: Invitation = { ...DEMO, theme, type: cat.type, title: cat.title, hosts: cat.hosts, message: cat.message, program: cat.program, ambiance: undefined, cover: undefined, photos: [] };
+function ambStyle(t: Template) { return ambianceProps(t.ambiance).style; }
+
+function TemplateTile({ cat, theme, badge, tpl }: { cat: Cat; theme: ThemeId; badge?: string | undefined; tpl?: Template | undefined }) {
+  const base = THEMES.find((t) => t.id === theme)!;
+  const meta = tpl ? { ...base, name: tpl.name, desc: tpl.ambiance.musicStyle } : base;
+  const inv: Invitation = { ...DEMO, theme, type: cat.type, title: cat.title, hosts: cat.hosts, message: cat.message, program: cat.program, ambiance: tpl?.ambiance, tpl: tpl?.id, cover: undefined, photos: [] };
   return (
-    <Link to="/creer" search={{ theme, type: cat.type }} aria-label={`Créer avec le modèle ${meta.name}`}
+    <Link to="/creer" search={{ theme, type: cat.type, ...(tpl ? { tpl: tpl.id } : {}) }} aria-label={`Créer avec le modèle ${meta.name}`}
       className="tpl-tile group relative block aspect-[9/16] overflow-hidden rounded-xl border bg-card shadow-sm transition hover:shadow-xl focus-visible:ring-2 focus-visible:ring-primary">
-      <div className={`tpl-scroll theme-${theme}`}>
+      <div className={`tpl-scroll theme-${theme} ${tpl ? "amb" : ""}`} style={tpl ? ambStyle(tpl) : undefined}>
         <InvitationCard inv={inv} />
         <div className="inv space-y-4 px-[8%] py-8 text-center">
           <p className="inv-accent text-[0.6rem] uppercase tracking-[0.35em]">Programme</p>

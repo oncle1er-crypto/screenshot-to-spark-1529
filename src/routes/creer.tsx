@@ -10,9 +10,10 @@ import { parseYouTubeId } from "@/lib/invitation-extras";
 import { MusicAdvisor } from "@/components/MusicAdvisor";
 import { AmbianceGenerator } from "@/components/AmbianceGenerator";
 import { CoverGenerator } from "@/components/CoverGenerator";
+import { TEMPLATE_BY_ID } from "@/lib/templates";
 
 export const Route = createFileRoute("/creer")({
-  validateSearch: (s: Record<string, unknown>): { theme?: ThemeId; type?: string } => ({ ...(typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}), ...(typeof s["type"] === "string" ? { type: s["type"] } : {}) }),
+  validateSearch: (s: Record<string, unknown>): { theme?: ThemeId; type?: string; tpl?: string } => ({ ...(typeof s["tpl"] === "string" ? { tpl: s["tpl"] } : {}), ...(typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}), ...(typeof s["type"] === "string" ? { type: s["type"] } : {}) }),
   head: () => ({
     meta: [
       { title: "Créer une invitation — ECF Invitations IA" },
@@ -31,8 +32,9 @@ const DRAFT_KEY = "ecf-draft";
 const field = "w-full rounded-md border bg-card px-3 py-2.5 text-sm outline-none focus:border-accent";
 
 function Creer() {
-  const { theme, type } = Route.useSearch();
-  const [inv, setInv] = useState<Invitation>({ ...DEMO, ...(type ? { type } : {}), theme: theme && THEMES.some((t) => t.id === theme) ? theme : DEMO.theme });
+  const { theme, type, tpl } = Route.useSearch();
+  const tplPatch = (): Partial<Invitation> => { const t = tpl ? TEMPLATE_BY_ID[tpl] : undefined; return t ? { tpl: t.id, theme: t.theme, ambiance: t.ambiance } : {}; };
+  const [inv, setInv] = useState<Invitation>({ ...DEMO, ...(type ? { type } : {}), theme: theme && THEMES.some((t) => t.id === theme) ? theme : DEMO.theme, ...tplPatch() });
   const [guest, setGuest] = useState("");
   const [copied, setCopied] = useState(false);
   const [preview, setPreview] = useState(false);
@@ -75,7 +77,7 @@ function Creer() {
         const d = JSON.parse(raw) as { inv: Invitation; key: string };
         if (d.inv?.id && d.key) {
           const t = theme && THEMES.some((x) => x.id === theme) ? { theme } : {};
-          setInv({ ...DEMO, ...d.inv, ...t, ...(type ? { type } : {}) }); setOwnerKey(d.key); return;
+          setInv({ ...DEMO, ...d.inv, ...t, ...(type ? { type } : {}), ...(theme && !tpl ? { tpl: undefined, ambiance: undefined } : {}), ...tplPatch() }); setOwnerKey(d.key); return;
         }
       }
     } catch { /* brouillon illisible : on repart de zéro */ }
@@ -155,7 +157,7 @@ function Creer() {
             <h2 className="mb-3 text-xl">2. Univers graphique</h2>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {THEMES.map((t) => (
-                <button key={t.id} onClick={() => setInv({ ...inv, theme: t.id })}
+                <button key={t.id} onClick={() => setInv({ ...inv, theme: t.id, tpl: undefined })}
                   className={`theme-${t.id} rounded-md border-2 p-1 ${inv.theme === t.id ? "border-accent" : "border-transparent"}`}>
                   <div className="inv inv-pattern flex h-12 items-center justify-center rounded-sm"><span className="inv-accent">✦</span></div>
                   <p className="mt-1 text-[0.7rem]">{t.name}</p>

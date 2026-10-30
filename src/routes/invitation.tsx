@@ -9,6 +9,7 @@ import {
 import { MusicPlayer } from "@/components/MusicPlayer";
 import { DEMO, decodeInvitation, formatDate, isPremiumTheme, type Invitation } from "@/lib/invitation";
 import { CINEMATIC_COVER, JARDIN_PETALS, THEME_ART } from "@/lib/theme-assets";
+import { templateArt } from "@/lib/templates";
 
 export const Route = createFileRoute("/invitation")({
   validateSearch: (s: Record<string, unknown>): { d?: string | undefined; n?: string | undefined } => ({
@@ -297,7 +298,7 @@ function JardinOpen({ inv, n }: { inv: Invitation; n: string | undefined }) {
 function PremiumCover({ inv }: { inv: Invitation }) {
   const isWedding = inv.type.toLowerCase().includes("mariage");
   const paper = inv.theme === "atelier" || inv.theme === "kraft" || inv.theme === "polaroid";
-  const cover = inv.cover || (paper ? THEME_ART[inv.theme] : isWedding ? CINEMATIC_COVER : THEME_ART[inv.theme]);
+  const cover = inv.cover || templateArt(inv) || (paper ? THEME_ART[inv.theme] : isWedding ? CINEMATIC_COVER : THEME_ART[inv.theme]);
   const photo = inv.cover ? (inv.photos ?? []).find((p) => p.trim()) : undefined;
   return (
     <section className={`relative flex min-h-[100svh] w-full flex-col items-center justify-end pb-16 text-center ${inv.theme === "kraft" ? "paper-unroll" : ""}`}>
