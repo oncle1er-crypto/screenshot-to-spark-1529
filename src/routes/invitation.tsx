@@ -366,7 +366,12 @@ function InvitationPage() {
     window.scrollTo({ top: 0 });
   };
 
-  const backButton = stage === "open" && (
+  const backButton = stage === "closed" ? (
+    <Link to="/creer" aria-label="Revenir au formulaire de création"
+      className="fixed left-3 top-3 z-50 rounded-full bg-black/45 px-4 py-2 text-xs text-white backdrop-blur transition hover:bg-black/65">
+      ← Modifier
+    </Link>
+  ) : stage === "open" && (
     <button onClick={close} aria-label="Revenir à l'enveloppe"
       className="fixed left-3 top-3 z-50 rounded-full bg-black/45 px-4 py-2 text-xs text-white backdrop-blur transition hover:bg-black/65">
       ← Retour
@@ -376,13 +381,13 @@ function InvitationPage() {
   const open = () => {
     setAutoMusic(true);
     setStage("opening");
-    setTimeout(() => setStage("open"), 2600);
+    setTimeout(() => setStage("open"), 4600);
   };
 
   const openJardin = (withMusic: boolean) => {
     if (withMusic) setAutoMusic(true);
     setStage("opening");
-    setTimeout(() => setStage("open"), 900);
+    setTimeout(() => setStage("open"), 1600);
   };
 
   if (jardin) {
