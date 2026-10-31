@@ -49,6 +49,7 @@ export type Database = {
       guestbook: {
         Row: {
           created_at: string
+          group_name: string
           id: string
           invitation_id: string
           message: string
@@ -56,6 +57,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          group_name?: string
           id?: string
           invitation_id: string
           message: string
@@ -63,6 +65,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          group_name?: string
           id?: string
           invitation_id?: string
           message?: string
@@ -119,6 +122,7 @@ export type Database = {
         Row: {
           attending: boolean
           created_at: string
+          group_name: string
           guests: number
           id: string
           invitation_id: string
@@ -127,10 +131,12 @@ export type Database = {
           note: string
           phone: string
           responded: boolean
+          welcome: string
         }
         Insert: {
           attending: boolean
           created_at?: string
+          group_name?: string
           guests?: number
           id?: string
           invitation_id: string
@@ -139,10 +145,12 @@ export type Database = {
           note?: string
           phone?: string
           responded?: boolean
+          welcome?: string
         }
         Update: {
           attending?: boolean
           created_at?: string
+          group_name?: string
           guests?: number
           id?: string
           invitation_id?: string
@@ -151,6 +159,7 @@ export type Database = {
           note?: string
           phone?: string
           responded?: boolean
+          welcome?: string
         }
         Relationships: []
       }
