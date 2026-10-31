@@ -4,12 +4,25 @@ import { DEMO, THEMES } from "@/lib/invitation";
 import type { ThemeId } from "@/lib/invitation";
 import { Button } from "@/components/ui/button";
 import { ModelPreview } from "@/components/ModelPreview";
+import { TEMPLATE_BY_ID } from "@/lib/templates";
 
 const { id: _demoId, music: _demoMusic, ...previewInvitation } = DEMO;
-const CAROUSEL_THEMES = ["polaroid", "atelier", "afrique", "kraft", "moderne"].map((id) => THEMES.find((theme) => theme.id === id)).filter((theme) => theme !== undefined);
+const CAROUSEL_MODELS: { theme: ThemeId; tpl?: string }[] = [
+  { theme: "royal", tpl: "emeraude" },
+  { theme: "romantique", tpl: "sauge" },
+  { theme: "afrique", tpl: "wax" },
+  { theme: "atelier" },
+  { theme: "polaroid" },
+];
+const CAROUSEL_THEMES = CAROUSEL_MODELS.flatMap((model) => {
+  const theme = THEMES.find((theme) => theme.id === model.theme);
+  if (!theme) return [];
+  const template = model.tpl ? TEMPLATE_BY_ID[model.tpl] : undefined;
+  return [{ ...theme, name: template?.name ?? theme.name, template }];
+});
 
 /** Compact 3D cover-flow of invitation universes. */
-export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId) => void }) {
+export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId, tpl?: string) => void }) {
   const n = CAROUSEL_THEMES.length;
   const [active, setActive] = useState(Math.min(1, n - 1));
   const touch = useRef<number | null>(null);
@@ -47,13 +60,13 @@ export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId) => void }) {
               key={t.id}
               type="button"
               aria-label={center ? `Voir la fiche du modèle ${t.name}` : `Afficher le modèle ${t.name}`}
-              onClick={() => (center ? onOpen(t.id) : go(i))}
+              onClick={() => (center ? onOpen(t.id, t.template?.id) : go(i))}
               tabIndex={center ? 0 : -1}
               className={`model-carousel-card theme-${t.id} absolute left-1/2 top-1/2 block h-auto aspect-[9/16] w-[220px] overflow-hidden rounded-2xl p-0 text-left whitespace-normal transition-all duration-500 ease-out motion-reduce:transition-none md:w-[260px] ${center ? "shadow-luxe" : "shadow-md"}`}
               style={{ transform, zIndex: 50 - abs, opacity: hidden ? 0 : center ? 1 : abs === 1 ? 0.85 : 0.45, pointerEvents: hidden ? "none" : "auto" }}
             >
               <div className="model-carousel-scroll" aria-hidden="true">
-                <ModelPreview inv={{ ...previewInvitation, theme: t.id }} />
+                <ModelPreview inv={{ ...previewInvitation, theme: t.id, tpl: t.template?.id, ambiance: t.template?.ambiance, cover: undefined, photos: [] }} />
               </div>
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-foreground/55 px-3 py-2 text-xs text-background backdrop-blur-sm">
                 {t.name} · {t.tier === "premium" ? "Premium" : "Standard"}

@@ -4,6 +4,8 @@ import QRCode from "qrcode";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { DEMO, encodeInvitation, THEMES, type ThemeId } from "@/lib/invitation";
 import { InvitationCard } from "@/components/InvitationCard";
+import { TEMPLATE_BY_ID } from "@/lib/templates";
+import { ambianceProps } from "@/lib/ambiance";
 
 /** Caractéristiques affichées dans la fiche de chaque modèle. */
 export const MODEL_DETAILS: Record<ThemeId, { finish: string[]; fonts: string; music: string }> = {
@@ -23,10 +25,15 @@ export function demoCodeFor(theme: ThemeId) {
   return encodeInvitation({ ...DEMO, theme });
 }
 
-export function ModelSheet({ theme, onClose }: { theme: ThemeId | null; onClose: () => void }) {
+export function ModelSheet({ theme, tpl, onClose }: { theme: ThemeId | null; tpl?: string | undefined; onClose: () => void }) {
   const [qr, setQr] = useState<string>("");
-  const t = THEMES.find((x) => x.id === theme);
-  const code = theme ? demoCodeFor(theme) : "";
+  const base = THEMES.find((x) => x.id === theme);
+  const template = tpl ? TEMPLATE_BY_ID[tpl] : undefined;
+  const t = base && { ...base, name: template?.name ?? base.name, desc: template?.ambiance.musicStyle ?? base.desc };
+  const { id: _demoId, music: _demoMusic, ...previewInvitation } = DEMO;
+  const inv = theme ? { ...previewInvitation, theme, tpl: template?.id, ambiance: template?.ambiance, cover: undefined, photos: [] } : undefined;
+  const code = inv ? encodeInvitation(inv) : "";
+  const amb = ambianceProps(template?.ambiance);
 
   useEffect(() => {
     if (!theme) return;
@@ -34,7 +41,7 @@ export function ModelSheet({ theme, onClose }: { theme: ThemeId | null; onClose:
     QRCode.toDataURL(url, { margin: 1, width: 320 }).then(setQr).catch(() => setQr(""));
   }, [theme, code]);
 
-  if (!t || !theme) return null;
+  if (!t || !theme || !inv) return null;
   const d = MODEL_DETAILS[theme];
   const premium = t.tier === "premium";
 
@@ -42,8 +49,8 @@ export function ModelSheet({ theme, onClose }: { theme: ThemeId | null; onClose:
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[92svh] max-w-3xl overflow-y-auto p-0 sm:rounded-2xl">
         <div className="grid md:grid-cols-[1fr_1.1fr]">
-          <div className="model-preview overflow-hidden md:rounded-l-2xl">
-            <InvitationCard inv={{ ...DEMO, theme }} />
+          <div className={`model-preview theme-${theme} ${amb.className} overflow-hidden md:rounded-l-2xl`} style={amb.style}>
+            <InvitationCard inv={inv} />
           </div>
           <div className="space-y-5 p-6">
             <div>
@@ -53,9 +60,9 @@ export function ModelSheet({ theme, onClose }: { theme: ThemeId | null; onClose:
             </div>
             <dl className="space-y-3 text-sm">
               <div><dt className="text-xs uppercase tracking-widest text-muted-foreground">Finitions</dt>
-                <dd className="mt-1 flex flex-wrap gap-1.5">{d.finish.map((f) => <span key={f} className="rounded-full border px-2.5 py-1 text-xs">{f}</span>)}</dd></div>
-              <div><dt className="text-xs uppercase tracking-widest text-muted-foreground">Typographie</dt><dd className="mt-1">{d.fonts}</dd></div>
-              <div><dt className="text-xs uppercase tracking-widest text-muted-foreground">Ambiance musicale</dt><dd className="mt-1">{d.music}</dd></div>
+                <dd className="mt-1 flex flex-wrap gap-1.5">{(template ? [template.name, "Décor original", "Palette assortie"] : d.finish).map((f) => <span key={f} className="rounded-full border px-2.5 py-1 text-xs">{f}</span>)}</dd></div>
+              <div><dt className="text-xs uppercase tracking-widest text-muted-foreground">Typographie</dt><dd className="mt-1">{template ? `${template.ambiance.display} & ${template.ambiance.script}` : d.fonts}</dd></div>
+              <div><dt className="text-xs uppercase tracking-widest text-muted-foreground">Ambiance musicale</dt><dd className="mt-1">{template?.ambiance.musicStyle ?? d.music}</dd></div>
             </dl>
             <div className="flex items-center gap-4 rounded-xl border p-3">
               {qr ? <img src={qr} alt={`QR code de la démo ${t.name}`} width={96} height={96} className="h-24 w-24 rounded" /> : <div className="h-24 w-24 animate-pulse rounded bg-muted" />}
@@ -63,7 +70,7 @@ export function ModelSheet({ theme, onClose }: { theme: ThemeId | null; onClose:
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Link to="/invitation" search={{ d: code }} className="flex-1 rounded-full border px-5 py-3 text-center text-sm font-medium hover:bg-muted">Voir la démo animée</Link>
-              <Link to="/creer" search={{ theme }} className="flex-1 rounded-full bg-accent px-5 py-3 text-center text-sm font-medium text-accent-foreground hover:opacity-90">Personnaliser ce modèle</Link>
+              <Link to="/creer" search={{ theme, ...(template ? { tpl: template.id } : {}) }} className="flex-1 rounded-full bg-accent px-5 py-3 text-center text-sm font-medium text-accent-foreground hover:opacity-90">Personnaliser ce modèle</Link>
             </div>
           </div>
         </div>

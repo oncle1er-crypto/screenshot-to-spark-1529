@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Option A : cinq modèles représentatifs du catalogue, décors et palettes conservés dans la fiche et l’éditeur ; survol, sélection Sauge et affichage téléphone vérifiés.
 - [x] Export MP4 animé de l’ouverture Élite dans l’éditeur : H.264/AAC 720×1280, 16 s, noms/lieu modifiés et musique vérifiés dans le fichier téléchargé ; reproduction canvas, pas captation pixel-identique du lecteur ; validation WhatsApp sur appareil réel restante
 - [x] Cinq compositions réellement distinctes dans le carrousel : cadre photo, papier artisanal, pagne, kraft, typographie moderne — captures navigateur vérifiées
 - [ ] Témoignages et exemples commerciaux — attend les vrais textes, photos et autorisations fournis par l’utilisateur
