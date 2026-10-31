@@ -15,6 +15,13 @@ async function admin() {
   return (await import("@/integrations/supabase/client.server")).supabaseAdmin;
 }
 
+type Db = Awaited<ReturnType<typeof admin>>;
+/** Chronologie invité : enregistre un évènement (envoi, ouverture, réponse, livre d'or). */
+export async function logGuestEvent(db: Db, invitationId: string, rsvpId: string | null, kind: "sent" | "opened" | "responded" | "guestbook", detail = "") {
+  const { error } = await db.from("guest_events").insert({ invitation_id: invitationId, rsvp_id: rsvpId, kind, detail });
+  if (error) console.error("guest_events", error);
+}
+
 /** Enregistre (une seule fois) la clé secrète des mariés pour une invitation. */
 export const registerOwner = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: idSchema, key: keySchema, title: z.string().max(200), code: z.string().max(40000).optional() }).parse(d))
@@ -51,13 +58,15 @@ export const submitRsvp = createServerFn({ method: "POST" })
       const { data: cur } = await db.from("rsvps").select("max_guests").eq("invitation_id", data.id).eq("id", link.rsvp_id).maybeSingle();
       const cap = cur?.max_guests ?? 4;
       const { error } = await db.from("rsvps").update({ name: data.name, attending: data.attending, guests: data.attending ? Math.min(data.guests, cap) : 0, note: data.note, responded: true }).eq("invitation_id", data.id).eq("id", link.rsvp_id);
+      if (!error) await logGuestEvent(db, data.id, link.rsvp_id, "responded", data.attending ? "yes" : "no");
       return { ok: !error };
     }
-    const { error } = await db.from("rsvps").insert({
+    const { data: row, error } = await db.from("rsvps").insert({
       invitation_id: data.id, name: data.name, attending: data.attending,
       guests: data.attending ? data.guests : 0, note: data.note,
-    });
+    }).select("id").single();
     if (error) { console.error(error); return { ok: false }; }
+    await logGuestEvent(db, data.id, row.id, "responded", data.attending ? "yes" : "no");
     return { ok: true };
   });
 
@@ -67,16 +76,20 @@ export const signGuestbook = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const db = await admin();
-    let group = "";
-    if (data.token && data.asGroup) {
+    let group = ""; let rsvpId: string | null = null;
+    if (data.token) {
       const { data: link } = await db.from("guest_response_links").select("rsvp_id,expires_at").eq("invitation_id", data.id).eq("token_hash", await sha256(data.token)).maybeSingle();
       if (link && guestLinkValid(link.expires_at)) {
-        const { data: row } = await db.from("rsvps").select("group_name").eq("id", link.rsvp_id).eq("invitation_id", data.id).maybeSingle();
-        group = row?.group_name ?? "";
+        rsvpId = link.rsvp_id;
+        if (data.asGroup) {
+          const { data: row } = await db.from("rsvps").select("group_name").eq("id", link.rsvp_id).eq("invitation_id", data.id).maybeSingle();
+          group = row?.group_name ?? "";
+        }
       }
     }
     const { error } = await db.from("guestbook").insert({ invitation_id: data.id, name: data.name, message: data.message, group_name: group });
     if (error) { console.error(error); return { ok: false }; }
+    await logGuestEvent(db, data.id, rsvpId, "guestbook", data.name);
     return { ok: true };
   });
 
@@ -97,11 +110,12 @@ export const listResponses = createServerFn({ method: "POST" })
     const db = await admin();
     const { data: owner } = await db.from("invitation_owners").select("key_hash,title").eq("invitation_id", data.id).maybeSingle();
     if (!owner || owner.key_hash !== (await sha256(data.key))) return { ok: false as const };
-    const [r, g] = await Promise.all([
+    const [r, g, e] = await Promise.all([
       db.from("rsvps").select("id,name,attending,guests,note,created_at,phone,max_guests,responded,group_name,welcome").eq("invitation_id", data.id).order("created_at", { ascending: false }),
       db.from("guestbook").select("id,name,message,created_at,group_name").eq("invitation_id", data.id).order("created_at", { ascending: false }),
+      db.from("guest_events").select("id,rsvp_id,kind,detail,created_at").eq("invitation_id", data.id).order("created_at", { ascending: false }).limit(500),
     ]);
-    return { ok: true as const, title: owner.title, rsvps: r.data ?? [], guestbook: g.data ?? [] };
+    return { ok: true as const, title: owner.title, rsvps: r.data ?? [], guestbook: g.data ?? [], events: e.data ?? [] };
   });
 
 /** Téléverse une photo des mariés (clé propriétaire requise) et renvoie une adresse durable. */
@@ -157,6 +171,11 @@ export const getGuestResponse = createServerFn({ method: "POST" })
     const { data: link } = await db.from("guest_response_links").select("rsvp_id,expires_at").eq("invitation_id", data.id).eq("token_hash", await sha256(data.token)).maybeSingle();
     if (!link || !guestLinkValid(link.expires_at)) return null;
     const { data: response } = await db.from("rsvps").select("name,attending,guests,note,max_guests,responded,group_name,welcome").eq("id", link.rsvp_id).eq("invitation_id", data.id).maybeSingle();
+    if (response) {
+      const since = new Date(Date.now() - 30 * 60_000).toISOString();
+      const { count } = await db.from("guest_events").select("id", { count: "exact", head: true }).eq("rsvp_id", link.rsvp_id).eq("kind", "opened").gte("created_at", since);
+      if (!count) await logGuestEvent(db, data.id, link.rsvp_id, "opened");
+    }
     return response;
   });
 
@@ -190,6 +209,18 @@ export const removePlannedGuest = createServerFn({ method: "POST" })
     await db.from("guest_response_links").delete().eq("rsvp_id", data.rsvpId).eq("invitation_id", data.id);
     const { error } = await db.from("rsvps").delete().eq("id", data.rsvpId).eq("invitation_id", data.id);
     return { ok: !error };
+  });
+
+/** Statut WhatsApp manuel : l'organisateur note qu'il a envoyé l'invitation. */
+export const markOwnerGuestSent = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ id: idSchema, key: keySchema, rsvpId: z.string().uuid(), channel: z.enum(["whatsapp", "copie", "manuel", "story"]) }).parse(d))
+  .handler(async ({ data }) => {
+    const db = await admin();
+    if (!(await ownerOk(db, data.id, data.key))) return { ok: false };
+    const { data: row } = await db.from("rsvps").select("id").eq("id", data.rsvpId).eq("invitation_id", data.id).maybeSingle();
+    if (!row) return { ok: false };
+    await logGuestEvent(db, data.id, data.rsvpId, "sent", data.channel);
+    return { ok: true };
   });
 
 /** Couverture IA : décor seul (sans texte ni personne), stocké avec les photos de l'invitation. */
