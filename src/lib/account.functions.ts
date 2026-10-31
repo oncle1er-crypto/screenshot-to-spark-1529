@@ -58,12 +58,13 @@ export const getAccountResponses = createServerFn({ method: "POST" }).middleware
     const { data: owner } = await context.supabase.from("invitation_owners").select("title").eq("invitation_id", data.id).eq("user_id", context.userId).maybeSingle();
     if (!owner) throw new Error("Invitation inaccessible.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [r, g] = await Promise.all([
+    const [r, g, e] = await Promise.all([
       supabaseAdmin.from("rsvps").select("id,name,attending,guests,note,created_at,phone,max_guests,responded,group_name,welcome").eq("invitation_id", data.id).order("created_at", { ascending: false }),
       supabaseAdmin.from("guestbook").select("id,name,message,created_at,group_name").eq("invitation_id", data.id).order("created_at", { ascending: false }),
+      supabaseAdmin.from("guest_events").select("id,rsvp_id,kind,detail,created_at").eq("invitation_id", data.id).order("created_at", { ascending: false }).limit(500),
     ]);
     if (r.error || g.error) throw new Error("Les réponses n’ont pas pu être chargées.");
-    return { title: owner.title, rsvps: r.data ?? [], guestbook: g.data ?? [] };
+    return { title: owner.title, rsvps: r.data ?? [], guestbook: g.data ?? [], events: e.data ?? [] };
   });
 
 export const openAccountInvitation = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
@@ -115,5 +116,18 @@ export const removeAccountGuest = createServerFn({ method: "POST" }).middleware(
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("guest_response_links").delete().eq("rsvp_id", data.rsvpId).eq("invitation_id", data.id);
     const { error } = await supabaseAdmin.from("rsvps").delete().eq("id", data.rsvpId).eq("invitation_id", data.id);
+    return { ok: !error };
+  });
+
+/** Statut WhatsApp manuel (compte) : l'organisateur note un envoi. */
+export const markAccountGuestSent = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().regex(/^[a-z0-9]{4,32}$/), rsvpId: z.string().uuid(), channel: z.enum(["whatsapp", "copie", "manuel", "story"]) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: owner } = await context.supabase.from("invitation_owners").select("invitation_id").eq("invitation_id", data.id).eq("user_id", context.userId).maybeSingle();
+    if (!owner) return { ok: false };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row } = await supabaseAdmin.from("rsvps").select("id").eq("id", data.rsvpId).eq("invitation_id", data.id).maybeSingle();
+    if (!row) return { ok: false };
+    const { error } = await supabaseAdmin.from("guest_events").insert({ invitation_id: data.id, rsvp_id: data.rsvpId, kind: "sent", detail: data.channel });
     return { ok: !error };
   });

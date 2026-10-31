@@ -10,6 +10,7 @@ const responsesQuery = (i?: string, k?: string) => queryOptions({
   queryKey: ["invitation-responses", i, k],
   queryFn: async (): Promise<Awaited<ReturnType<typeof listResponses>>> => i && k ? listResponses({ data: { id: i, key: k } }) : { ok: false },
   staleTime: 0,
+  refetchInterval: 30_000,
 });
 
 export const Route = createFileRoute("/reponses")({
@@ -53,7 +54,7 @@ function Reponses() {
     </header>
     {!ok ? <p role="alert" className="border-l-2 border-primary pl-4 text-sm">Ce lien de suivi est invalide. Ouvrez « Liste des invités » depuis <Link to="/creer" className="underline">votre éditeur</Link> sur l’appareil où vous avez créé l’invitation.</p> : <>
       {i && <div className="flex flex-wrap items-center justify-between gap-3 border-y py-4"><div><p className="text-xs text-muted-foreground">Invitation associée aux réponses</p><p className="mt-1 text-sm">/i/{i}</p></div><Button variant="outline" asChild><Link to="/i/$id" params={{ id: i }} search={{ n: undefined }} target="_blank" rel="noreferrer"><ExternalLink /> Ouvrir le lien partagé</Link></Button></div>}
-      {i && <GuestBookPanel id={i} ownerKey={k} title={ok.title} rsvps={ok.rsvps} guestbook={ok.guestbook} onChange={() => void refetch()} />}
+      {i && <GuestBookPanel id={i} ownerKey={k} title={ok.title} rsvps={ok.rsvps} guestbook={ok.guestbook} events={ok.events} onChange={() => void refetch()} />}
     </>}
   </main></div>;
 }
