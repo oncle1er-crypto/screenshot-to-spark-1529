@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (s: Record<string, unknown>): { next?: "/creer" } => (s["next"] === "/creer" ? { next: "/creer" } : {}),
   head: () => ({ meta: [{ title: "Connexion — ECF Invitations IA" }, { name: "description", content: "Connectez-vous pour retrouver vos invitations et les réponses privées de vos invités." }, { property: "og:title", content: "Votre compte ECF Invitations IA" }, { property: "og:description", content: "Vos créations et vos invités dans votre espace personnel." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Auth,
 });
@@ -23,7 +24,14 @@ function Auth() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [forgot, setForgot] = useState(false);
-  useEffect(() => { if (user) void navigate({ to: "/espace", replace: true }); }, [user, navigate]);
+  const { next } = Route.useSearch();
+  useEffect(() => { if (next) sessionStorage.setItem("ecf-auth-next", next); }, [next]);
+  useEffect(() => {
+    if (!user) return;
+    const back = sessionStorage.getItem("ecf-auth-next") === "/creer";
+    sessionStorage.removeItem("ecf-auth-next");
+    void navigate({ to: back ? "/creer" : "/espace", replace: true });
+  }, [user, navigate]);
   const oauth = async (provider: "google" | "lovable") => {
     setError(""); setBusy(true);
     try { const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/auth` }); if (result.error) setError("La connexion n’a pas abouti. Réessayez."); } catch { setError("La connexion n’a pas abouti. Réessayez."); } finally { setBusy(false); }
