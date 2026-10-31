@@ -5,8 +5,8 @@ import { DEMO, THEMES, encodeInvitation } from "@/lib/invitation";
 import { THEME_ART } from "@/lib/theme-assets";
 import { ModelSheet } from "@/components/ModelSheet";
 import { ModelCarousel } from "@/components/ModelCarousel";
-import logoEcf from "@/assets/logo-ecf.png.asset.json";
-import logoEcfDark from "@/assets/logo-ecf-dark.png.asset.json";
+import logoEcf from "@/assets/logo-ecf-light-clean.png.asset.json";
+import logoEcfDark from "@/assets/logo-ecf-dark-clean.png.asset.json";
 import type { ThemeId } from "@/lib/invitation";
 
 export const Route = createFileRoute("/")({
@@ -208,7 +208,7 @@ function Index() {
       <footer className="border-t py-10 text-center text-sm text-muted-foreground">
         <p className="flex justify-center">
           <span className="inline-block">
-            <img src={logoEcf.url} alt="ECF Invitations" width={1701} height={324} className="h-12 w-auto sm:h-14 dark:hidden" loading="lazy" /><img src={logoEcfDark.url} alt="" width={1701} height={324} className="hidden h-12 w-auto sm:h-14 dark:block" loading="lazy" />
+            <img src={logoEcf.url} alt="ECF Invitations" width={1708} height={400} className="h-12 w-auto sm:h-14 dark:hidden" loading="lazy" /><img src={logoEcfDark.url} alt="ECF Invitations" width={1708} height={400} className="hidden h-12 w-auto sm:h-14 dark:block" loading="lazy" />
           </span>
         </p>
         <p className="mt-3">© {new Date().getFullYear()} — Abidjan, Côte d'Ivoire</p>
