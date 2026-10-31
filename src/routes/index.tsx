@@ -41,8 +41,9 @@ const FEATURES = [
 ];
 
 const PLANS = [
-  { name: "Standard", price: "À définir", items: ["Modèles essentiels", "Lien de partage", "Confirmation de présence"] },
-  { name: "Premium", price: "À définir", items: ["Tous les modèles et animations", "Enveloppe nominative", "Textes IA", "QR code d'accès"], featured: true },
+  { name: "Gratuit", price: "0 F CFA", note: "Pour essayer", items: ["Modèles essentiels", "Lien de partage", "Confirmation de présence"] },
+  { name: "Standard", price: "2 000 F CFA", note: "Par invitation", items: ["Tous les modèles de la galerie", "Couverture IA avec votre photo", "Invitation imprimable A4", "Liste des invités et RSVP"] },
+  { name: "Élite", price: "15 000 F CFA", note: "Par invitation", items: ["Modèles cinématiques Élite", "Ouverture en vidéo avec musique", "Enveloppe nominative", "QR code d'accès et priorité"], featured: true },
 ];
 
 const FAQ = [
