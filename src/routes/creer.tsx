@@ -363,7 +363,7 @@ function Creer() {
               </Button>
               <Button variant="outline" disabled={saving} onClick={() => void save()} className="h-auto rounded-full px-6 py-2.5">Sauvegarder</Button>
               <Link to="/invitation" search={{ d: code, n: guest || undefined }} className="rounded-full border px-6 py-2.5 text-sm">
-                Prévisualiser l'ouverture
+                Tester comme un invité
               </Link>
             </div>
             {shortLink && shortLink.code === code && shortLink.guest === guest && (
