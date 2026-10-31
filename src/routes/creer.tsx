@@ -15,6 +15,7 @@ import { FabricScanner } from "@/components/FabricScanner";
 import { CoverGenerator } from "@/components/CoverGenerator";
 import { TEMPLATE_BY_ID } from "@/lib/templates";
 import { EditorPanel } from "@/components/EditorPanel";
+import { EliteVideoExport } from "@/components/EliteVideoExport";
 import { isHidden, type SectionKey } from "@/lib/invitation";
 import { saveAccountInvitation } from "@/lib/account.functions";
 import { useAccount } from "@/components/AccountProvider";
@@ -382,6 +383,7 @@ function Creer() {
                 <Link to="/gabarits" search={{ d: code, theme: inv.theme }} className="rounded-full border px-5 py-2.5 text-sm">Gabarit papier épais</Link>
                 <Link to="/video" search={{ d: code }} className="rounded-full border px-5 py-2.5 text-sm">Créer la vidéo diaporama (Stories)</Link>
               </div>
+              {inv.elite && <EliteVideoExport inv={inv} />}
             </section>
           )}
         </main>
