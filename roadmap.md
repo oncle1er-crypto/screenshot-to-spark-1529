@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Plan qualité global : fiabilité, cohérence visuelle, Élite, exports et validation des parcours — proposition en attente d'approbation
 - [x] Reprendre la séquence vidéo complète : scintillements, ouverture, zoom, photo, faire-part et cadeaux
 - [x] Démonstration Perles & Or inspirée de la vidéo, ouverture, revoir et retour à l’accueil
 - [x] Connexion e-mail complète et récupération du mot de passe
