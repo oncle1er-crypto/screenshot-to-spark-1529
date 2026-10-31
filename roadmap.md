@@ -1,5 +1,6 @@
 # Roadmap
-- [ ] Plan qualité global : fiabilité, cohérence visuelle, Élite, exports et validation des parcours — proposition en attente d'approbation
+- [ ] Plan qualité global approuvé — lot 1 en cours ; validation authentifiée bloquée par l’absence de compte inscrit
+- [x] Partage sans faux lien de secours après échec de sauvegarde, statut de publication et nom du modèle Élite corrigés
 - [x] Reprendre la séquence vidéo complète : scintillements, ouverture, zoom, photo, faire-part et cadeaux
 - [x] Démonstration Perles & Or inspirée de la vidéo, ouverture, revoir et retour à l’accueil
 - [x] Connexion e-mail complète et récupération du mot de passe

@@ -20,12 +20,13 @@ export const registerOwner = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: idSchema, key: keySchema, title: z.string().max(200), code: z.string().max(40000).optional() }).parse(d))
   .handler(async ({ data }) => {
     const db = await admin();
-    const { data: row } = await db.from("invitation_owners").select("key_hash").eq("invitation_id", data.id).maybeSingle();
+    const { data: row, error: readError } = await db.from("invitation_owners").select("key_hash").eq("invitation_id", data.id).maybeSingle();
+    if (readError) return { ok: false };
     const hash = await sha256(data.key);
     if (row) {
       if (row.key_hash !== hash) return { ok: false };
-      await db.from("invitation_owners").update({ title: data.title, ...(data.code ? { code: data.code } : {}) }).eq("invitation_id", data.id);
-      return { ok: true };
+      const { data: updated, error } = await db.from("invitation_owners").update({ title: data.title, ...(data.code ? { code: data.code } : {}) }).eq("invitation_id", data.id).eq("key_hash", hash).select("invitation_id").maybeSingle();
+      return { ok: !error && Boolean(updated) };
     }
     const { error } = await db.from("invitation_owners").insert({ invitation_id: data.id, key_hash: hash, title: data.title, code: data.code ?? null });
     return { ok: !error };

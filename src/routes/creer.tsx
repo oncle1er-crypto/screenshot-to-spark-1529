@@ -18,6 +18,8 @@ import { EditorPanel } from "@/components/EditorPanel";
 import { isHidden, type SectionKey } from "@/lib/invitation";
 import { saveAccountInvitation } from "@/lib/account.functions";
 import { useAccount } from "@/components/AccountProvider";
+import { Button } from "@/components/ui/button";
+import { publishInvitationLink, selectInvitationModel } from "@/lib/editor-publication";
 
 export const Route = createFileRoute("/creer")({
   validateSearch: (s: Record<string, unknown>): { theme?: ThemeId; type?: string; tpl?: string; elite?: string } => ({ ...(typeof s["elite"] === "string" && ELITE_BY_ID[s["elite"]] ? { elite: s["elite"] } : {}), ...(typeof s["tpl"] === "string" ? { tpl: s["tpl"] } : {}), ...(typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}), ...(typeof s["type"] === "string" ? { type: s["type"] } : {}) }),
@@ -42,13 +44,15 @@ function Creer() {
   const { user } = useAccount();
   const accountSave = useServerFn(saveAccountInvitation);
   const { theme, type, tpl, elite } = Route.useSearch();
-  const tplPatch = (): Partial<Invitation> => { const t = tpl ? TEMPLATE_BY_ID[tpl] : undefined; return { ...(t ? { tpl: t.id, theme: t.theme, ambiance: t.ambiance } : {}), ...(elite ? { elite: elite as Invitation["elite"] } : {}) }; };
+  const tplPatch = (): Partial<Invitation> => { const t = tpl ? TEMPLATE_BY_ID[tpl] : undefined; return elite ? { elite: elite as Invitation["elite"], tpl: undefined, ambiance: undefined } : { ...(t ? { tpl: t.id, theme: t.theme, ambiance: t.ambiance, elite: undefined } : {}), ...(theme && !t ? { theme: theme as ThemeId, elite: undefined, tpl: undefined, ambiance: undefined } : {}) }; };
   const [inv, setInv] = useState<Invitation>({ ...DEMO, ...(type ? { type } : {}), theme: theme && THEMES.some((t) => t.id === theme) ? theme : DEMO.theme, ...tplPatch() });
   const [guest, setGuest] = useState("");
   const [copied, setCopied] = useState(false);
   const [preview, setPreview] = useState(false);
   const [ownerKey, setOwnerKey] = useState("");
   const [saved, setSaved] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [publishedCode, setPublishedCode] = useState("");
   const [menu, setMenu] = useState<{ label: string; el: HTMLElement }[] | null>(null);
   const register = useServerFn(registerOwner);
   const upload = useServerFn(uploadPhoto);
@@ -103,17 +107,20 @@ function Creer() {
     return () => clearTimeout(t);
   }, [inv, ownerKey]);
 
-  const [shortLink, setShortLink] = useState("");
+  const [shortLink, setShortLink] = useState<{ url: string; code: string; guest: string } | null>(null);
   const save = async (): Promise<boolean> => {
-    if (!inv.id || !ownerKey) return false;
-    localStorage.setItem(DRAFT_KEY, JSON.stringify({ inv, key: ownerKey }));
+    if (!inv.id || !ownerKey || saving) return false;
+    setSaving(true);
     try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ inv, key: ownerKey }));
       const data = { id: inv.id, key: ownerKey, title: inv.title.slice(0, 200), code: encodeInvitation(inv) };
       const r = user ? await accountSave({ data }) : await register({ data });
-      setSaved(r.ok ? "Invitation sauvegardée ✓" : "Sauvegardée sur cet appareil");
+      if (r.ok) setPublishedCode(data.code);
+      setSaved(r.ok ? "Invitation sauvegardée ✓" : "Sauvegarde en ligne impossible. Réessayez avant de partager.");
       setTimeout(() => setSaved(""), 2500);
       return r.ok;
-    } catch { setSaved("Sauvegardée sur cet appareil"); setTimeout(() => setSaved(""), 2500); return false; }
+    } catch { setSaved("Sauvegarde en ligne impossible. Réessayez avant de partager."); return false; }
+    finally { setSaving(false); }
   };
 
   const reset = () => {
@@ -121,6 +128,7 @@ function Creer() {
     localStorage.removeItem(DRAFT_KEY);
     setInv({ ...DEMO, music: { enabled: false, url: "", volume: 0.25 }, id: randomId() });
     setOwnerKey(randomId(24));
+    setPublishedCode(""); setShortLink(null); setSaved("");
     window.scrollTo({ top: 0 });
   };
 
@@ -135,13 +143,12 @@ function Creer() {
     setInv((v) => ({ ...v, hidden: show ? (v.hidden ?? []).filter((x) => x !== k) : [...new Set([...(v.hidden ?? []), k])] }));
   const code = encodeInvitation(inv);
   const share = async () => {
-    const ok = await save();
-    const n = guest ? `?n=${encodeURIComponent(guest)}` : "";
-    // Lien court unique (/i/<id>) dès que l'invitation est enregistrée ; sinon lien complet de secours.
-    const url = ok && inv.id ? `${window.location.origin}/i/${inv.id}${n}` : `${window.location.origin}/invitation?d=${code}${guest ? `&n=${encodeURIComponent(guest)}` : ""}`;
-    setShortLink(url);
-    try { await navigator.clipboard.writeText(url); } catch { /* lien affiché ci-dessous */ }
-    setCopied(true);
+    if (!inv.id || saving) return;
+    setShortLink(null);
+    const url = await publishInvitationLink(save, window.location.origin, inv.id, guest);
+    if (!url) return;
+    setShortLink({ url, code, guest });
+    try { await navigator.clipboard.writeText(url); setCopied(true); } catch { setCopied(false); }
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -153,12 +160,13 @@ function Creer() {
           <div>
             <h1 className="text-4xl">Votre invitation</h1>
             <p className="text-sm text-muted-foreground">L'aperçu se met à jour pendant que vous écrivez.</p>
+            <p role="status" className="mt-2 text-sm text-muted-foreground">{saving ? "Sauvegarde en cours…" : publishedCode === code ? "Version partagée à jour" : publishedCode ? "Modifications à sauvegarder pour actualiser le lien partagé" : "Brouillon sur cet appareil · sauvegardez pour partager"}</p>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3" data-testid="model-summary">
             <p className="text-sm">
               <span className="text-muted-foreground">Modèle : </span>
-              <strong>{(inv.tpl && TEMPLATE_BY_ID[inv.tpl]?.name) || THEMES.find((t) => t.id === inv.theme)?.name || "Personnalisé"}</strong>
+              <strong>{(inv.elite && ELITE_BY_ID[inv.elite]?.name) || (inv.tpl && TEMPLATE_BY_ID[inv.tpl]?.name) || THEMES.find((t) => t.id === inv.theme)?.name || "Personnalisé"}</strong>
               <span className="text-muted-foreground"> · {inv.type}</span>
             </p>
             <Link to="/modeles" className="min-h-11 inline-flex items-center rounded-full border px-4 text-sm font-medium text-primary hover:border-primary">Changer de modèle</Link>
@@ -169,8 +177,8 @@ function Creer() {
             <div className="flex flex-wrap gap-2">
               <button onClick={() => setInv({ ...inv, elite: undefined })} className={`rounded-full border px-4 py-1.5 text-sm ${!inv.elite ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>Aucun</button>
               {ELITE.map((m) => (
-                <button key={m.id} onClick={() => setInv({ ...inv, elite: m.id })}
-                  className={`rounded-full border px-4 py-1.5 text-sm ${inv.elite === m.id ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>{m.name}</button>
+                <Button key={m.id} variant={inv.elite === m.id ? "default" : "outline"} onClick={() => setInv(selectInvitationModel(inv, { elite: m.id }))}
+                  className="rounded-full px-4">{m.name}</Button>
               ))}
             </div>
           </EditorPanel>
@@ -181,7 +189,7 @@ function Creer() {
             onChange={(a) => setInv((v) => ({ ...v, ambiance: a }))} />
           {inv.id && ownerKey && (
             <FabricScanner fabric={inv.fabric} base={inv.tpl ? TEMPLATE_BY_ID[inv.tpl]?.ambiance : undefined}
-              upload={async (data) => { const r = await upload({ data: { id: inv.id!, key: ownerKey, type: "image/jpeg", data } }); return r.ok ? r.url : null; }}
+              upload={async (data) => { if (!inv.id) return null; const r = await upload({ data: { id: inv.id, key: ownerKey, type: "image/jpeg", data } }); return r.ok ? r.url : null; }}
               onAmbiance={(a) => setInv((v) => ({ ...v, ambiance: a }))}
               onFabric={(f) => setInv((v) => ({ ...v, fabric: f }))} />
           )}
@@ -342,16 +350,17 @@ function Creer() {
               <input className={field} value={guest} onChange={(e) => setGuest(e.target.value)} placeholder="M. et Mme Traoré" />
             </label>
             <div className="mt-4 flex flex-wrap gap-3">
-              <button onClick={() => void share()} className="rounded-full bg-primary px-6 py-2.5 text-sm text-primary-foreground">
-                {copied ? "Lien copié ✓" : "Copier le lien"}
-              </button>
+              <Button disabled={saving} onClick={() => void share()} className="h-auto rounded-full px-6 py-2.5">
+                {saving ? "Sauvegarde…" : copied ? "Lien copié ✓" : "Copier le lien"}
+              </Button>
+              <Button variant="outline" disabled={saving} onClick={() => void save()} className="h-auto rounded-full px-6 py-2.5">Sauvegarder</Button>
               <Link to="/invitation" search={{ d: code, n: guest || undefined }} className="rounded-full border px-6 py-2.5 text-sm">
                 Prévisualiser l'ouverture
               </Link>
             </div>
-            {shortLink && (
+            {shortLink && shortLink.code === code && shortLink.guest === guest && (
               <p className="mt-3 break-all rounded-md border bg-background px-3 py-2 text-sm">
-                Lien unique à envoyer : <a href={shortLink} target="_blank" rel="noreferrer" className="font-medium text-primary underline" data-testid="short-link">{shortLink}</a>
+                Lien unique à envoyer : <a href={shortLink.url} target="_blank" rel="noreferrer" className="font-medium text-primary underline" data-testid="short-link">{shortLink.url}</a>
               </p>
             )}
           </EditorPanel>
