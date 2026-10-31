@@ -80,7 +80,6 @@ function TemplateTile({ cat, theme, badge, tpl }: { cat: Cat; theme: ThemeId; ba
       className="tpl-tile group relative block aspect-[9/16] overflow-hidden rounded-xl border bg-card shadow-sm transition hover:shadow-xl focus-visible:ring-2 focus-visible:ring-primary">
       <div className="tpl-scroll">
         <ModelPreview inv={inv} />
-        </div>
       </div>
       {badge && <span className="absolute right-2 top-2 rounded-full bg-primary px-2.5 py-0.5 text-[0.65rem] font-semibold text-primary-foreground">{badge}</span>}
       <div className="cover-scrim pointer-events-none absolute inset-x-0 bottom-0 h-1/3 opacity-0 transition group-hover:opacity-100" aria-hidden />
