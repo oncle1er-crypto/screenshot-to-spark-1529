@@ -17,7 +17,7 @@ async function admin() {
 
 type Db = Awaited<ReturnType<typeof admin>>;
 /** Chronologie invité : enregistre un évènement (envoi, ouverture, réponse, livre d'or). */
-export async function logGuestEvent(db: Db, invitationId: string, rsvpId: string | null, kind: "sent" | "opened" | "responded" | "guestbook", detail = "") {
+async function logGuestEvent(db: Db, invitationId: string, rsvpId: string | null, kind: "sent" | "opened" | "responded" | "guestbook", detail = "") {
   const { error } = await db.from("guest_events").insert({ invitation_id: invitationId, rsvp_id: rsvpId, kind, detail });
   if (error) console.error("guest_events", error);
 }

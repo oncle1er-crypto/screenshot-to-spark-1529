@@ -38,3 +38,29 @@ export function groupSummaries(rows: { group_name?: string; responded?: boolean;
   }
   return [...map.values()].map((s) => ({ ...s, status: s.pending === 0 ? "complete" : s.pending === s.total ? "waiting" : "partial" }));
 }
+
+export type GuestEventKind = "sent" | "opened" | "responded" | "guestbook";
+export type GuestEvent = { id: string; rsvp_id: string | null; kind: string; detail: string; created_at: string };
+export type WhatsappStage = "not_sent" | "sent" | "opened" | "responded";
+
+/** Statut WhatsApp d'un invité, d'après sa chronologie (l'étape la plus avancée l'emporte). */
+export function whatsappStage(events: GuestEvent[], responded = false): WhatsappStage {
+  if (responded || events.some((e) => e.kind === "responded")) return "responded";
+  if (events.some((e) => e.kind === "opened")) return "opened";
+  if (events.some((e) => e.kind === "sent")) return "sent";
+  return "not_sent";
+}
+
+const CHANNEL: Record<string, string> = { whatsapp: "sur WhatsApp", copie: "(lien copié)", manuel: "(noté manuellement)", story: "en story" };
+export function eventLabel(e: Pick<GuestEvent, "kind" | "detail">): string {
+  if (e.kind === "sent") return `Invitation envoyée ${CHANNEL[e.detail] ?? ""}`.trim();
+  if (e.kind === "opened") return "A ouvert l’invitation";
+  if (e.kind === "responded") return e.detail === "no" ? "A répondu : absent(e)" : "A répondu : présent(e)";
+  if (e.kind === "guestbook") return "A signé le livre d’or";
+  return e.kind;
+}
+
+/** Notifications : évènements venant des invités, plus récents que la dernière consultation. */
+export function newGuestActivity(events: GuestEvent[], lastSeen: string | null): GuestEvent[] {
+  return events.filter((e) => e.kind !== "sent" && (!lastSeen || e.created_at > lastSeen));
+}

@@ -30,3 +30,18 @@ describe("carnet d'invités", () => {
     expect(s.find((g) => g.group === "Amis")!.status).toBe("complete");
   });
 });
+
+import { newGuestActivity, whatsappStage } from "./guest-planning";
+const ev = (kind: string, created_at = "2026-10-31T10:00:00Z") => ({ id: kind + created_at, rsvp_id: "r", kind, detail: "", created_at });
+describe("statuts WhatsApp et notifications", () => {
+  it("non envoyé tant qu'aucun envoi n'est noté", () => expect(whatsappStage([])).toBe("not_sent"));
+  it("l'étape la plus avancée l'emporte", () => {
+    expect(whatsappStage([ev("sent")])).toBe("sent");
+    expect(whatsappStage([ev("sent"), ev("opened")])).toBe("opened");
+    expect(whatsappStage([ev("opened")], true)).toBe("responded");
+  });
+  it("ne notifie que l'activité des invités après la dernière visite", () => {
+    const list = [ev("sent", "2026-10-31T12:00:00Z"), ev("opened", "2026-10-31T12:00:00Z"), ev("responded", "2026-10-31T08:00:00Z")];
+    expect(newGuestActivity(list, "2026-10-31T09:00:00Z").map((e) => e.kind)).toEqual(["opened"]);
+  });
+});
