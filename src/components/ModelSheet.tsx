@@ -25,7 +25,7 @@ export function demoCodeFor(theme: ThemeId) {
   return encodeInvitation({ ...DEMO, theme });
 }
 
-export function ModelSheet({ theme, tpl, onClose }: { theme: ThemeId | null; tpl?: string; onClose: () => void }) {
+export function ModelSheet({ theme, tpl, onClose }: { theme: ThemeId | null; tpl?: string | undefined; onClose: () => void }) {
   const [qr, setQr] = useState<string>("");
   const base = THEMES.find((x) => x.id === theme);
   const template = tpl ? TEMPLATE_BY_ID[tpl] : undefined;
@@ -60,7 +60,7 @@ export function ModelSheet({ theme, tpl, onClose }: { theme: ThemeId | null; tpl
             </div>
             <dl className="space-y-3 text-sm">
               <div><dt className="text-xs uppercase tracking-widest text-muted-foreground">Finitions</dt>
-                <dd className="mt-1 flex flex-wrap gap-1.5">{d.finish.map((f) => <span key={f} className="rounded-full border px-2.5 py-1 text-xs">{f}</span>)}</dd></div>
+                <dd className="mt-1 flex flex-wrap gap-1.5">{(template ? [template.name, "Décor original", "Palette assortie"] : d.finish).map((f) => <span key={f} className="rounded-full border px-2.5 py-1 text-xs">{f}</span>)}</dd></div>
               <div><dt className="text-xs uppercase tracking-widest text-muted-foreground">Typographie</dt><dd className="mt-1">{template ? `${template.ambiance.display} & ${template.ambiance.script}` : d.fonts}</dd></div>
               <div><dt className="text-xs uppercase tracking-widest text-muted-foreground">Ambiance musicale</dt><dd className="mt-1">{template?.ambiance.musicStyle ?? d.music}</dd></div>
             </dl>
