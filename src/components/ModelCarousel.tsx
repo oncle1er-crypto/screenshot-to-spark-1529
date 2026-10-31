@@ -33,7 +33,7 @@ export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId) => void }) {
           if (off > n / 2) off -= n;
           if (off < -n / 2) off += n;
           const abs = Math.abs(off);
-          const hidden = abs > 5;
+          const hidden = abs > 2;
           const center = off === 0;
           const x = off === 0 ? 0 : Math.sign(off) * (150 + (abs - 1) * 85);
           const transform = `translate(-50%, -50%) translateX(${x}px) translateZ(${-abs * 120}px) rotateY(${center ? 0 : -Math.sign(off) * 38}deg) scale(${center ? 1 : Math.max(0.55, 0.85 - (abs - 1) * 0.07)})`;
@@ -46,7 +46,7 @@ export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId) => void }) {
               onClick={() => (center ? onOpen(t.id) : go(i))}
               tabIndex={center ? 0 : -1}
               className={`theme-${t.id} absolute left-1/2 top-1/2 aspect-[9/16] w-[220px] overflow-hidden rounded-2xl text-left transition-all duration-500 ease-out motion-reduce:transition-none md:w-[260px] ${center ? "shadow-luxe" : "shadow-md"}`}
-              style={{ transform, zIndex: 50 - abs, opacity: hidden ? 0 : center ? 1 : Math.max(0.35, 0.9 - abs * 0.12), pointerEvents: hidden ? "none" : "auto" }}
+              style={{ transform, zIndex: 50 - abs, opacity: hidden ? 0 : center ? 1 : abs === 1 ? 0.85 : 0.45, pointerEvents: hidden ? "none" : "auto" }}
             >
               {art ? (
                 <img src={art} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
