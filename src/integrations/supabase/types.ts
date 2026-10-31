@@ -14,6 +14,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      guest_events: {
+        Row: {
+          created_at: string
+          detail: string
+          id: string
+          invitation_id: string
+          kind: string
+          rsvp_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          detail?: string
+          id?: string
+          invitation_id: string
+          kind: string
+          rsvp_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          detail?: string
+          id?: string
+          invitation_id?: string
+          kind?: string
+          rsvp_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guest_events_rsvp_id_fkey"
+            columns: ["rsvp_id"]
+            isOneToOne: false
+            referencedRelation: "rsvps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guest_response_links: {
         Row: {
           expires_at: string

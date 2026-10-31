@@ -43,6 +43,13 @@
       "when": 1793482733141,
       "tag": "0005_guest_groups_welcome",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793484413512,
+      "tag": "0006_guest_events",
+      "breakpoints": true
     }
   ]
 }
