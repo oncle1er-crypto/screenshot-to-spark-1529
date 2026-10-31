@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState, type CSSProperties } from "react";
-import { monogram, type EliteData, type EliteModel } from "@/lib/elite";
-import { formatDate, isHidden, type Invitation } from "@/lib/invitation";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { eliteSections, monogram, type EliteData, type EliteModel } from "@/lib/elite";
+import { clampVolume, formatDate, type Invitation } from "@/lib/invitation";
 import { GuestbookBlock, RsvpBlock } from "@/components/InvitationExtras";
 
 /** Données réelles d'une invitation enregistrée pour le lecteur Élite. */
@@ -23,7 +23,8 @@ function Letters({ text, delay = 0, className }: { text: string; delay?: number;
 }
 
 export function ElitePlayer({ model, data, inv, topLeft }: { model: EliteModel; data: EliteData; inv?: Invitation; topLeft?: React.ReactNode }) {
-  const program = inv ? inv.program.filter((p) => p.label) : [{ time: "15:00", label: "Cérémonie" }, { time: "17:00", label: "Cocktail" }, { time: "20:00", label: "Dîner & soirée" }];
+  const sec = inv ? eliteSections(inv) : null;
+  const program = sec ? sec.program : [{ time: "15:00", label: "Cérémonie" }, { time: "17:00", label: "Cocktail" }, { time: "20:00", label: "Dîner & soirée" }];
   const [phase, setPhase] = useState<Phase>("closed");
   const [run, setRun] = useState(0);
   const mono = monogram(data);
@@ -35,13 +36,30 @@ export function ElitePlayer({ model, data, inv, topLeft }: { model: EliteModel; 
   }, [phase, model.scene, run]);
 
   const vars = { "--el-bg": model.bg, "--el-paper": model.paper, "--el-ink": model.ink, "--el-paper-ink": model.paperInk, "--el-accent": model.accent, "--el-seal": model.seal, "--el-seal-ink": model.sealInk, "--el-zoom": model.envZoom } as CSSProperties;
-  const replay = () => { setRun((r) => r + 1); setPhase("closed"); window.scrollTo({ top: 0 }); };
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const [muted, setMuted] = useState(false);
+  useEffect(() => () => { audio.current?.pause(); }, []);
+  const open = () => {
+    setPhase("opening");
+    if (sec?.music && !audio.current) {
+      const a = new Audio(sec.music.url); a.loop = true; a.volume = clampVolume(sec.music.volume); audio.current = a;
+    }
+    if (audio.current && !muted) void audio.current.play().catch(() => undefined);
+  };
+  const toggleSound = () => {
+    const a = audio.current; if (!a) return;
+    if (muted) { void a.play().catch(() => undefined); setMuted(false); } else { a.pause(); setMuted(true); }
+  };
+  const replay = () => { setRun((r) => r + 1); setPhase("closed"); if (audio.current) audio.current.currentTime = 0; window.scrollTo({ top: 0 }); };
 
   return (
     <div className="elite-root" style={vars} key={run}>
       <div className="elite-bar">
         {inv ? (topLeft ?? <span />) : <Link to="/elite" className="elite-btn">← Espace Élite</Link>}
-        <button type="button" className="elite-btn" onClick={replay}>↻ Revoir</button>
+        <span style={{ display: "flex", gap: 8 }}>
+          {sec?.music && phase !== "closed" && <button type="button" className="elite-btn" onClick={toggleSound} aria-pressed={!muted}>{muted ? "🔇 Son coupé" : "🔊 Musique"}</button>}
+          <button type="button" className="elite-btn" onClick={replay}>↻ Revoir</button>
+        </span>
       </div>
 
       {(phase === "opening" || phase === "scene") && (
@@ -71,7 +89,7 @@ export function ElitePlayer({ model, data, inv, topLeft }: { model: EliteModel; 
         <div className={`elite-env elite-env--${model.opening} ${phase === "opening" ? "is-opening" : ""}`}>
           <div className="elite-env-half elite-env-l" style={{ "--el-img": `url(${model.envelope})` } as CSSProperties} />
           <div className="elite-env-half elite-env-r" style={{ "--el-img": `url(${model.envelope})` } as CSSProperties} />
-          <button type="button" className="elite-seal" onClick={() => setPhase("opening")} aria-label="Ouvrir l'invitation">
+          <button type="button" className="elite-seal" onClick={open} aria-label="Ouvrir l'invitation">
             <span>{mono[0]}<em>&amp;</em>{mono[1]}</span>
           </button>
           {phase === "closed" && <p className="elite-hint">Touchez le cachet pour ouvrir</p>}
@@ -86,6 +104,8 @@ export function ElitePlayer({ model, data, inv, topLeft }: { model: EliteModel; 
             <div className="elite-rule" />
             <p className="elite-date">{data.date}</p>
             <p className="elite-place">{data.place}</p>
+            {sec?.message && <p className="elite-place" style={{ marginTop: 18 }}>{sec.message}</p>}
+            {sec?.families && <p className="elite-place" style={{ marginTop: 10, fontStyle: "normal", fontSize: 14 }}>{sec.families}</p>}
           </section>
           {program.length > 0 && <section className="elite-paper">
             <h2 className="elite-h2">Le programme</h2>
@@ -93,9 +113,24 @@ export function ElitePlayer({ model, data, inv, topLeft }: { model: EliteModel; 
               <div key={i} className="elite-row"><span>{p.label}</span><strong>{p.time}</strong></div>
             ))}
           </section>}
-          {inv ? (<>
-            {!isHidden(inv, "rsvp") && <section className="elite-paper elite-form"><RsvpBlock inv={inv} /></section>}
-            {!isHidden(inv, "guestbook") && <section className="elite-paper elite-form"><GuestbookBlock inv={inv} /></section>}
+          {sec && (sec.reception || sec.dress || sec.mapQuery) && <section className="elite-paper elite-paper--compact">
+            <h2 className="elite-h2">Informations pratiques</h2>
+            {sec.reception && <p className="elite-place"><strong>Réception :</strong> {sec.reception}</p>}
+            {sec.dress && <p className="elite-place"><strong>Tenue :</strong> {sec.dress}</p>}
+            {sec.mapQuery && <a className="elite-btn elite-btn--ink" style={{ marginTop: 16 }} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sec.mapQuery)}`} target="_blank" rel="noopener noreferrer">📍 Ouvrir l'itinéraire</a>}
+          </section>}
+          {sec && sec.photos.length > 0 && <section className="elite-paper elite-paper--compact">
+            <h2 className="elite-h2">Nos photos</h2>
+            <div className="elite-photos">{sec.photos.map((src, i) => <img key={i} src={src} alt={`Photo ${i + 1}`} loading="lazy" />)}</div>
+          </section>}
+          {sec && (sec.payments.length > 0 || sec.giftNote) && <section className="elite-paper elite-paper--compact">
+            <h2 className="elite-h2">Cadeaux</h2>
+            {sec.giftNote && <p className="elite-place">{sec.giftNote}</p>}
+            {sec.payments.map((p, i) => <div key={i} className="elite-row"><span>{p.provider}{p.holder && ` · ${p.holder}`}</span><strong>{p.number}</strong></div>)}
+          </section>}
+          {inv && sec ? (<>
+            {sec.rsvp && <section className="elite-paper elite-form"><RsvpBlock inv={inv} /></section>}
+            {sec.guestbook && <section className="elite-paper elite-form"><GuestbookBlock inv={inv} /></section>}
             <section className="elite-paper"><button type="button" className="elite-btn elite-btn--ink" onClick={replay}>↻ Revoir la cinématique</button></section>
           </>) : (
           <section className="elite-paper">
