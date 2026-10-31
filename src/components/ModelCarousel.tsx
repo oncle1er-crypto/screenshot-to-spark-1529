@@ -5,6 +5,8 @@ import type { ThemeId } from "@/lib/invitation";
 import { Button } from "@/components/ui/button";
 import { ModelPreview } from "@/components/ModelPreview";
 
+const { id: _demoId, music: _demoMusic, ...previewInvitation } = DEMO;
+
 /** Compact 3D cover-flow of invitation universes. */
 export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId) => void }) {
   const n = THEMES.length;
@@ -50,7 +52,7 @@ export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId) => void }) {
               style={{ transform, zIndex: 50 - abs, opacity: hidden ? 0 : center ? 1 : abs === 1 ? 0.85 : 0.45, pointerEvents: hidden ? "none" : "auto" }}
             >
               <div className="model-carousel-scroll" aria-hidden="true">
-                <ModelPreview inv={{ ...DEMO, theme: t.id, id: undefined, music: undefined }} />
+                <ModelPreview inv={{ ...previewInvitation, theme: t.id }} />
               </div>
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-foreground/55 px-3 py-2 text-xs text-background backdrop-blur-sm">
                 {t.name} · {t.tier === "premium" ? "Premium" : "Standard"}
