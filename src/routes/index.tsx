@@ -58,16 +58,16 @@ function Index() {
     <div className="min-h-screen">
       <SiteHeader />
 
-      <section className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-16 md:grid-cols-2 md:py-24">
+      <section className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-16 pt-6 md:grid-cols-2 md:gap-14 md:py-24">
         <div className="animate-rise">
-          <p className="mb-6 text-xs uppercase tracking-[0.35em] text-muted-foreground">Invitations numériques · Abidjan</p>
-          <h1 className="text-5xl leading-[1.02] md:text-7xl">
-            Chaque événement mérite une invitation <em className="text-gold-gradient">extraordinaire.</em>
+          <p className="mb-4 text-xs uppercase md:mb-6 tracking-[0.35em] text-muted-foreground">Invitations numériques · Abidjan</p>
+          <h1 className="text-4xl leading-[1.05] md:text-7xl">
+            Une invitation <em className="text-gold-gradient">extraordinaire</em> pour chaque événement.
           </h1>
-          <p className="mt-6 max-w-md text-lg text-muted-foreground">
+          <p className="mt-4 max-w-md text-base md:mt-6 md:text-lg text-muted-foreground">
             Créez des invitations numériques élégantes, interactives et personnalisées grâce à l'intelligence artificielle.
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3 md:mt-9">
             <Link to="/modeles" className="rounded-full bg-primary px-7 py-3.5 text-primary-foreground hover:opacity-90">Créer mon invitation</Link>
             <a href="#modeles" className="rounded-full border border-foreground/30 px-7 py-3.5 hover:border-foreground">Explorer les modèles</a>
             <Link to="/demo" className="px-4 py-3.5 underline decoration-accent underline-offset-4">
@@ -80,7 +80,7 @@ function Index() {
             <span><b className="block font-display text-2xl font-medium text-foreground">∞</b>partages WhatsApp</span>
           </div>
         </div>
-        <div className="relative mx-auto w-full max-w-md">
+        <div className="relative order-first mx-auto w-full max-w-[300px] pb-6 md:order-none md:max-w-md md:pb-0">
           <div className="phone-mockup relative z-10 ml-auto w-[64%] rotate-3 animate-floaty">
             <div className="phone-screen aspect-[9/18]">
               <img src={THEME_ART.royal} alt="Invitation Royal Gold sur téléphone" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />
