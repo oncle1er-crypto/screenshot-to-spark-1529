@@ -46,3 +46,23 @@ export const ELITE_DEFAULT: EliteData = { a: "Awa", b: "Kouadio", date: "Samedi 
 export function monogram(d: EliteData) {
   return `${(d.a.trim()[0] ?? "A").toUpperCase()}${(d.b.trim()[0] ?? "K").toUpperCase()}`;
 }
+
+/** Contenu visible d'une invitation dans le lecteur Élite (respecte les rubriques masquées). */
+export function eliteSections(input: import("@/lib/invitation").Invitation) {
+  const inv = input.hidden?.length ? { ...input, ...(input.hidden.includes("program") ? { program: [] } : {}), ...(input.hidden.includes("photos") ? { photos: [] } : {}), ...(input.hidden.includes("reception") ? { receptionPlace: "", receptionAddress: "" } : {}), ...(input.hidden.includes("gift") ? { payments: [] } : {}) } : input;
+  const has = (k: string) => !(input.hidden ?? []).includes(k as never);
+  return {
+    program: inv.program.filter((p) => p.label.trim()),
+    photos: (inv.photos ?? []).filter((p) => p.trim()),
+    payments: inv.payments.filter((p) => p.number.trim()),
+    reception: [inv.receptionPlace, inv.receptionAddress].filter((s) => s?.trim()).join(" — "),
+    families: inv.families?.trim() ?? "",
+    message: inv.message.trim(),
+    dress: inv.dress.trim(),
+    giftNote: has("gift") ? inv.giftNote.trim() : "",
+    mapQuery: [inv.place, inv.address].filter((s) => s.trim()).join(", "),
+    music: inv.music?.enabled && inv.music.url ? inv.music : null,
+    rsvp: has("rsvp"),
+    guestbook: has("guestbook"),
+  };
+}
