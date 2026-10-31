@@ -1,5 +1,8 @@
 # Roadmap
-- [ ] Plan qualité global : fiabilité, cohérence visuelle, Élite, exports et validation des parcours — proposition en attente d'approbation
+- [ ] Plan qualité global approuvé — lot 1 en cours ; validation authentifiée bloquée par l’absence de compte inscrit
+- [x] Partage sans faux lien de secours après échec de sauvegarde, statut de publication et nom du modèle Élite corrigés
+- [x] Parcours sans compte vérifié : sauvegarde, ouverture dans une session invitée, mise à jour du même lien, RSVP lu dans le suivi privé, refus sans clé et reprise du brouillon
+- [ ] Lot 1 : photos, liens personnels et parcours Élite complet à vérifier ; accès entre comptes et récupération bloqués tant qu’aucun compte confirmé n’existe
 - [x] Reprendre la séquence vidéo complète : scintillements, ouverture, zoom, photo, faire-part et cadeaux
 - [x] Démonstration Perles & Or inspirée de la vidéo, ouverture, revoir et retour à l’accueil
 - [x] Connexion e-mail complète et récupération du mot de passe
