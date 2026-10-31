@@ -103,7 +103,10 @@ function Creer() {
   // Sauvegarde automatique du brouillon : « ← Modifier » retrouve toujours la dernière version.
   useEffect(() => {
     if (!inv.id || !ownerKey) return;
-    const t = setTimeout(() => localStorage.setItem(DRAFT_KEY, JSON.stringify({ inv, key: ownerKey })), 300);
+    const t = setTimeout(() => {
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ inv, key: ownerKey })); }
+      catch { setSaved("Brouillon non conservé sur cet appareil. Sauvegardez avant de quitter."); }
+    }, 300);
     return () => clearTimeout(t);
   }, [inv, ownerKey]);
 
@@ -112,7 +115,8 @@ function Creer() {
     if (!inv.id || !ownerKey || saving) return false;
     setSaving(true);
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ inv, key: ownerKey }));
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ inv, key: ownerKey })); }
+      catch { /* Online persistence is still available when browser storage is full. */ }
       const data = { id: inv.id, key: ownerKey, title: inv.title.slice(0, 200), code: encodeInvitation(inv) };
       const r = user ? await accountSave({ data }) : await register({ data });
       if (r.ok) setPublishedCode(data.code);
