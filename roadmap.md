@@ -1,5 +1,5 @@
 # Roadmap
-- [ ] Animer les modèles du carrousel au survol comme la vidéo : défilement intérieur, retour à la couverture et navigation conservée
+- [x] Animer les modèles du carrousel au survol comme la vidéo : défilement intérieur, retour à la couverture et navigation conservée — vérifiés dans le navigateur, avec animations réduites et écran étroit
 - [ ] Plan qualité global approuvé — lot 1 en cours ; validation authentifiée bloquée par l’absence de compte inscrit
 - [x] Partage sans faux lien de secours après échec de sauvegarde, statut de publication et nom du modèle Élite corrigés
 - [x] Parcours sans compte vérifié : sauvegarde, ouverture dans une session invitée, mise à jour du même lien, RSVP lu dans le suivi privé, refus sans clé et reprise du brouillon
