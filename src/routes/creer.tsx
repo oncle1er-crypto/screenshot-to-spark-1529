@@ -2,7 +2,7 @@ import { ELITE, ELITE_BY_ID } from "@/lib/elite";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { registerOwner, uploadPhoto } from "@/lib/responses.functions";
+import { uploadPhoto } from "@/lib/responses.functions";
 import { randomId } from "@/lib/invitation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { LivePreview } from "@/components/LivePreview";
@@ -56,7 +56,6 @@ function Creer() {
   const [saving, setSaving] = useState(false);
   const [publishedCode, setPublishedCode] = useState("");
   const [menu, setMenu] = useState<{ label: string; el: HTMLElement }[] | null>(null);
-  const register = useServerFn(registerOwner);
   const upload = useServerFn(uploadPhoto);
   const [uploading, setUploading] = useState("");
 
