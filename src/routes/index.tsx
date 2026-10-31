@@ -69,7 +69,6 @@ function Index() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3 md:mt-9">
             <Link to="/modeles" className="rounded-full bg-primary px-7 py-3.5 text-primary-foreground hover:opacity-90">Créer mon invitation</Link>
-            <a href="#modeles" className="rounded-full border border-foreground/30 px-7 py-3.5 hover:border-foreground">Explorer les modèles</a>
             <Link to="/demo" className="px-4 py-3.5 underline decoration-accent underline-offset-4">
               Voir une démonstration
             </Link>
