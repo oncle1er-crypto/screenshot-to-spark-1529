@@ -35,21 +35,21 @@ const FEATURES = [
   ["Enveloppe virtuelle", "Une ouverture cinématographique au nom de chaque invité."],
   ["Confirmation de présence", "Vos invités répondent en un geste, vous suivez en temps réel."],
   ["Textes par l'IA", "Des formulations élégantes générées pour votre événement."],
-  ["Contrôle d'accès", "QR code personnel scanné à l'entrée de l'événement."],
-  ["Paiement local", "Mobile Money et cartes, prix en FCFA."],
-  ["Multilingue", "Français, anglais et plus, pour vos invités du monde entier."],
+  ["Liste des invités", "Noms, statuts et livre d'or dans votre espace privé."],
+  ["Version papier A4", "Carte et invitation complète prêtes à imprimer, avec traits de coupe."],
+  ["Vos couleurs, votre pagne", "Scannez votre pagne : le modèle adopte ses couleurs et son motif."],
 ];
 
 const PLANS = [
   { name: "Gratuit", price: "0 F CFA", note: "Pour essayer", items: ["Modèles essentiels", "Lien de partage", "Confirmation de présence"] },
   { name: "Standard", price: "2 000 F CFA", note: "Par invitation", items: ["Tous les modèles de la galerie", "Couverture IA avec votre photo", "Invitation imprimable A4", "Liste des invités et RSVP"] },
-  { name: "Élite", price: "15 000 F CFA", note: "Par invitation", items: ["Modèles cinématiques Élite", "Ouverture en vidéo avec musique", "Enveloppe nominative", "QR code d'accès et priorité"], featured: true },
+  { name: "Élite", price: "15 000 F CFA", note: "Par invitation", items: ["Modèles cinématiques Élite", "Ouverture en vidéo avec musique", "Enveloppe nominative", "Photos, itinéraire et cadeaux sur papier d'art"], featured: true },
 ];
 
 const FAQ = [
   ["Faut-il savoir programmer ?", "Non. Tout se fait en quelques clics, depuis votre téléphone."],
   ["Comment mes invités reçoivent-ils l'invitation ?", "Par un simple lien, à partager sur WhatsApp, SMS ou email."],
-  ["Puis-je modifier après publication ?", "Oui, vos changements sont visibles immédiatement par vos invités."],
+  ["Puis-je modifier après publication ?", "Oui. Après « Sauver », vos invités voient la nouvelle version avec le même lien."],
 ];
 
 function Index() {
