@@ -489,7 +489,7 @@ function InvitationPage() {
           </div>
         ) : premium ? (
           <div className="w-full animate-reveal">
-            <PremiumCover inv={inv} />
+            {!inv.cover && ["atelier", "kraft", "afrique", "polaroid"].includes(inv.theme) ? <div className="mx-auto max-w-md px-5 pt-10"><InvitationCard inv={inv} /></div> : <PremiumCover inv={inv} />}
             <div className="mx-auto max-w-md space-y-8 px-5 py-14 text-center">
               <Reveal>
                 {n && <p className="font-display text-xl italic">Cher(e) {n},</p>}
