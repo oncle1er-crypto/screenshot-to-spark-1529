@@ -8,6 +8,7 @@ export function InvitationCard({ inv, className = "" }: { inv: Invitation; class
   const premium = isPremiumTheme(inv.theme);
   const amb = ambianceProps(inv.ambiance);
   if (inv.theme === "polaroid") return <PolaroidCard inv={inv} className={className} />;
+  if (!inv.cover && (inv.theme === "atelier" || inv.theme === "kraft" || inv.theme === "afrique")) return <CraftCard inv={inv} className={className} />;
   return (
     <div className={`theme-${inv.theme} ${amb.className} ${className}`} style={amb.style}>
       <div className="inv inv-pattern relative aspect-[3/4.2] w-full overflow-hidden rounded-sm shadow-luxe">
@@ -26,6 +27,33 @@ export function InvitationCard({ inv, className = "" }: { inv: Invitation; class
           <div className="space-y-1">
             <p className="font-display text-lg capitalize">{formatDate(inv.date)}</p>
             <p className="inv-accent text-xs tracking-widest">{inv.time && `${inv.time.replace(":", "H")}`}</p>
+            <p className="text-xs font-semibold">{inv.place}</p>
+            <p className="text-[0.65rem] opacity-70">{inv.address}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CraftCard({ inv, className }: { inv: Invitation; className: string }) {
+  const amb = ambianceProps(inv.ambiance);
+  const art = inv.fabric && inv.theme === "afrique" ? inv.fabric : templateArt(inv) || THEME_ART[inv.theme];
+  return (
+    <div className={`theme-${inv.theme} ${amb.className} ${className}`} style={amb.style}>
+      <div className={`inv craft-card craft-card--${inv.theme} relative aspect-[3/4.2] overflow-hidden`}>
+        {art && <img src={art} alt={inv.fabric ? "Motif du pagne" : ""} className="craft-art absolute inset-0 h-full w-full object-cover" loading="lazy" />}
+        <div className={`craft-paper ${inv.theme === "atelier" ? "torn-paper" : ""} relative flex flex-col items-center justify-between text-center`}>
+          <p className="inv-accent text-[0.6rem] uppercase">{inv.type}</p>
+          <div className="space-y-3">
+            <p className="text-xs opacity-80">{inv.hosts}</p>
+            <h3 className={`${inv.theme === "afrique" ? "font-display" : "font-caveat"} text-4xl leading-tight`}>{inv.title}</h3>
+            <div className="inv-accent text-lg">{inv.theme === "afrique" ? "◈" : "✦"}</div>
+            <p className="text-xs leading-relaxed">{inv.message}</p>
+          </div>
+          <div className="space-y-1">
+            <p className="font-display text-lg">{formatDate(inv.date)}</p>
+            <p className="inv-accent text-xs">{inv.time.replace(":", "H")}</p>
             <p className="text-xs font-semibold">{inv.place}</p>
             <p className="text-[0.65rem] opacity-70">{inv.address}</p>
           </div>

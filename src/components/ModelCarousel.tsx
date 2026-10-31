@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import { ModelPreview } from "@/components/ModelPreview";
 
 const { id: _demoId, music: _demoMusic, ...previewInvitation } = DEMO;
+const CAROUSEL_THEMES = ["polaroid", "atelier", "afrique", "kraft", "moderne"].map((id) => THEMES.find((theme) => theme.id === id)).filter((theme) => theme !== undefined);
 
 /** Compact 3D cover-flow of invitation universes. */
 export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId) => void }) {
-  const n = THEMES.length;
+  const n = CAROUSEL_THEMES.length;
   const [active, setActive] = useState(Math.min(1, n - 1));
   const touch = useRef<number | null>(null);
   const go = (i: number) => setActive(((i % n) + n) % n);
@@ -31,7 +32,7 @@ export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId) => void }) {
           if (e.key === "ArrowLeft") go(active - 1);
         }}
       >
-        {THEMES.map((t, i) => {
+        {CAROUSEL_THEMES.map((t, i) => {
           let off = i - active;
           if (off > n / 2) off -= n;
           if (off < -n / 2) off += n;
@@ -64,7 +65,7 @@ export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId) => void }) {
         <Button variant="secondary" size="icon" type="button" aria-label="Modèle suivant" onClick={() => go(active + 1)} className="absolute right-2 top-1/2 z-[60] grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-card text-xl shadow-md transition hover:scale-110">›</Button>
       </div>
       <div className="mt-4 flex justify-center gap-1.5">
-        {THEMES.map((t, i) => (
+        {CAROUSEL_THEMES.map((t, i) => (
           <Button variant="ghost" key={t.id} type="button" aria-label={`Aller au modèle ${t.name}`} aria-pressed={i === active} onClick={() => go(i)} className={`h-2 rounded-full p-0 transition-all ${i === active ? "w-8 bg-primary" : "w-2 bg-muted-foreground/30"}`} />
         ))}
       </div>

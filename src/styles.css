@@ -129,6 +129,14 @@
 .inv-accent { color: var(--inv-accent); }
 .inv-border { border-color: var(--inv-accent); }
 .inv-env { background: var(--inv-env); }
+.craft-paper { background: var(--inv-bg); color: var(--inv-fg); }
+.craft-card--atelier .craft-paper { margin: 9% 8%; height: 86%; padding: 9% 8%; }
+.craft-card--kraft .craft-paper { margin: 6% 12%; height: 91%; padding: 8% 7%; border-inline: 1px solid var(--inv-accent); transform: rotate(-2deg); }
+.craft-card--kraft .craft-paper::before, .craft-card--kraft .craft-paper::after { content: ""; position: absolute; left: -9%; right: -9%; height: 4%; border-radius: 50%; background: var(--inv-env); border: 1px solid var(--inv-accent); }
+.craft-card--kraft .craft-paper::before { top: -2%; }
+.craft-card--kraft .craft-paper::after { bottom: -2%; }
+.craft-card--afrique .craft-paper { margin: 0 15%; height: 100%; padding: 9% 6%; border-inline: 3px solid var(--inv-accent); }
+.craft-card--afrique h3 { font-weight: 700; }
 .theme-afrique .inv-pattern {
   background-image: repeating-linear-gradient(45deg, color-mix(in oklab, var(--inv-accent) 25%, transparent) 0 6px, transparent 6px 18px),
     repeating-linear-gradient(-45deg, color-mix(in oklab, var(--inv-fg) 12%, transparent) 0 6px, transparent 6px 18px);
