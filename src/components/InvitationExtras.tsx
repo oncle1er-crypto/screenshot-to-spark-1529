@@ -311,11 +311,11 @@ export function RsvpBlock({ inv }: { inv: Invitation }) {
             ))}
           </div>
         </fieldset>
-        {inv.allowGuests && attending === "yes" && (
+        {inv.allowGuests && attending === "yes" && maxGuests > 0 && (
           <label className="block text-sm">
-            Accompagnants
+            Accompagnants{response ? ` (jusqu’à ${maxGuests} pour vous)` : ""}
             <select className={input} value={guests} onChange={(e) => setGuests(Number(e.target.value))}>
-              {[0, 1, 2, 3, 4].map((g) => <option key={g} value={g}>{g === 0 ? "Je viens seul(e)" : `+${g} accompagnant${g > 1 ? "s" : ""}`}</option>)}
+              {Array.from({ length: maxGuests + 1 }, (_, g) => g).map((g) => <option key={g} value={g}>{g === 0 ? "Je viens seul(e)" : `+${g} accompagnant${g > 1 ? "s" : ""}`}</option>)}
             </select>
           </label>
         )}
