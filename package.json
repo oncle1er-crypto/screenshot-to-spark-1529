@@ -17,6 +17,8 @@
     "rolldown": "1.2.1"
   },
   "dependencies": {
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
     "@hookform/resolvers": "^5.2.2",
     "@lovable.dev/cloud-auth-js": "^1.2.0",
     "@mediabunny/aac-encoder": "^1.65.0",
