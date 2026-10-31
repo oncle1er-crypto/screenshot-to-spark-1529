@@ -1,52 +1,104 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { MessageCircle, Trash2, UserPlus } from "lucide-react";
+import { Copy, Check, MessageCircle, Trash2, UserPlus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { GuestEmailButton } from "@/components/GuestEmailButton";
 import { addPlannedGuest, createOwnerGuestLink, removePlannedGuest } from "@/lib/responses.functions";
-import { whatsappInviteUrl } from "@/lib/guest-planning";
+import { addAccountGuest, createAccountGuestLink, removeAccountGuest } from "@/lib/account.functions";
+import { GUEST_GROUPS, groupSummaries, guestStatus, personalInviteText, whatsappInviteUrl } from "@/lib/guest-planning";
 
-/** Formulaire d'ajout au carnet d'invités (avant envoi). */
-export function AddGuestForm({ id, ownerKey, onDone }: { id: string; ownerKey: string; onDone: () => void }) {
-  const add = useServerFn(addPlannedGuest);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [max, setMax] = useState(1);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  return <form className="grid gap-3 rounded-md border p-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end" onSubmit={async (e) => {
+export type PlannerRsvp = { id: string; name: string; attending: boolean; guests: number; note: string; created_at: string; phone: string; max_guests: number; responded: boolean; group_name: string; welcome: string };
+export type PlannerEntry = { id: string; name: string; message: string; created_at: string; group_name: string };
+
+const field = "mt-1 h-10 w-full rounded-md border bg-background px-3";
+
+function useGuestFns(ownerKey?: string) {
+  const ownerAdd = useServerFn(addPlannedGuest), accAdd = useServerFn(addAccountGuest);
+  const ownerDel = useServerFn(removePlannedGuest), accDel = useServerFn(removeAccountGuest);
+  const ownerLink = useServerFn(createOwnerGuestLink), accLink = useServerFn(createAccountGuestLink);
+  return {
+    add: (d: { id: string; name: string; phone: string; maxGuests: number; group: string; welcome: string }) => ownerKey ? ownerAdd({ data: { ...d, key: ownerKey } }) : accAdd({ data: d }),
+    remove: (id: string, rsvpId: string) => ownerKey ? ownerDel({ data: { id, key: ownerKey, rsvpId } }) : accDel({ data: { id, rsvpId } }),
+    link: (id: string, rsvpId: string) => ownerKey ? ownerLink({ data: { id, key: ownerKey, rsvpId } }) : accLink({ data: { id, rsvpId } }),
+  };
+}
+
+export function AddGuestForm({ id, ownerKey, onDone }: { id: string; ownerKey?: string; onDone: () => void }) {
+  const fns = useGuestFns(ownerKey);
+  const [name, setName] = useState(""); const [phone, setPhone] = useState("");
+  const [max, setMax] = useState(1); const [group, setGroup] = useState("Famille"); const [welcome, setWelcome] = useState("");
+  const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  return <form className="grid gap-3 rounded-md border p-4 sm:grid-cols-2" onSubmit={async (e) => {
     e.preventDefault(); setBusy(true); setError("");
-    const r = await add({ data: { id, key: ownerKey, name: name.trim(), phone: phone.trim(), maxGuests: max } }).catch(() => ({ ok: false }));
+    const r = await fns.add({ id, name: name.trim(), phone: phone.trim(), maxGuests: max, group, welcome: welcome.trim() }).catch(() => ({ ok: false }));
     setBusy(false);
     if (!r.ok) { setError("L’invité n’a pas pu être ajouté."); return; }
-    setName(""); setPhone(""); setMax(1); onDone();
+    setName(""); setPhone(""); setMax(1); setWelcome(""); onDone();
   }}>
-    <label className="text-sm">Nom de l’invité<input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} className="mt-1 h-10 w-full rounded-md border bg-background px-3" /></label>
-    <label className="text-sm">WhatsApp (avec indicatif)<input inputMode="tel" placeholder="+225 07 00 00 00 00" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^0-9+ ]/g, ""))} className="mt-1 h-10 w-full rounded-md border bg-background px-3" /></label>
-    <label className="text-sm">Accompagnants<select value={max} onChange={(e) => setMax(Number(e.target.value))} className="mt-1 h-10 w-full rounded-md border bg-background px-3">{[0, 1, 2, 3, 4].map((n) => <option key={n} value={n}>{n === 0 ? "Seul(e)" : `+${n}`}</option>)}</select></label>
-    <Button type="submit" disabled={busy}><UserPlus /> {busy ? "Ajout…" : "Ajouter"}</Button>
-    {error && <p role="alert" className="text-sm text-destructive sm:col-span-4">{error}</p>}
+    <label className="text-sm">Nom de l’invité<input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} className={field} /></label>
+    <label className="text-sm">WhatsApp (avec indicatif, facultatif)<input inputMode="tel" placeholder="+225 07 00 00 00 00" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^0-9+ ]/g, ""))} className={field} /></label>
+    <label className="text-sm">Groupe<select value={group} onChange={(e) => setGroup(e.target.value)} className={field}>{GUEST_GROUPS.map((g) => <option key={g}>{g}</option>)}</select></label>
+    <label className="text-sm">Accompagnants autorisés<select value={max} onChange={(e) => setMax(Number(e.target.value))} className={field}>{[0, 1, 2, 3, 4].map((n) => <option key={n} value={n}>{n === 0 ? "Seul(e)" : `+${n}`}</option>)}</select></label>
+    <label className="text-sm sm:col-span-2">Message d’accueil personnalisé (facultatif)<textarea rows={2} maxLength={300} value={welcome} onChange={(e) => setWelcome(e.target.value)} placeholder={`Ex. : Chère tante ${name || "Awa"}, ta présence compte énormément pour nous !`} className="mt-1 w-full rounded-md border bg-background px-3 py-2" /></label>
+    <div className="sm:col-span-2"><Button type="submit" disabled={busy}><UserPlus /> {busy ? "Ajout…" : "Ajouter au carnet"}</Button></div>
+    {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
   </form>;
 }
 
-/** Envoi WhatsApp avec lien personnel + suppression d'un invité prévu. */
-export function GuestRowActions({ id, ownerKey, rsvpId, name, phone, title, pending, onRemoved }: { id: string; ownerKey: string; rsvpId: string; name: string; phone: string; title: string; pending: boolean; onRemoved: () => void }) {
-  const link = useServerFn(createOwnerGuestLink);
-  const remove = useServerFn(removePlannedGuest);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+export function GuestRowActions({ id, ownerKey, guest, title, onRemoved }: { id: string; ownerKey?: string; guest: PlannerRsvp; title: string; onRemoved: () => void }) {
+  const fns = useGuestFns(ownerKey);
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [copied, setCopied] = useState(false);
+  const pending = guestStatus(guest) === "pending";
+  const message = async () => {
+    const r = await fns.link(id, guest.id);
+    const url = `${window.location.origin}/i/${id}?g=${r.token}`;
+    return { url, text: personalInviteText(guest.name, title, url, guest.welcome) };
+  };
+  const copy = async () => {
+    setBusy(true); setError("");
+    try { const { text } = await message(); await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2500); }
+    catch { setError("La copie a échoué. Réessayez."); } finally { setBusy(false); }
+  };
   const send = async () => {
-    // Fenêtre ouverte immédiatement pour éviter le blocage des pop-ups.
     const w = window.open("", "_blank");
     setBusy(true); setError("");
-    try {
-      const r = await link({ data: { id, key: ownerKey, rsvpId } });
-      const url = whatsappInviteUrl(phone, name, title, `${window.location.origin}/i/${id}?g=${r.token}`);
-      if (w) w.location.href = url; else window.location.href = url;
-    } catch { w?.close(); setError("Le lien n’a pas pu être préparé."); } finally { setBusy(false); }
+    try { const { url } = await message(); const wa = whatsappInviteUrl(guest.phone, guest.name, title, url, guest.welcome); if (w) w.location.href = wa; else window.location.href = wa; }
+    catch { w?.close(); setError("Le lien n’a pas pu être préparé."); } finally { setBusy(false); }
   };
   return <div className="flex flex-wrap items-center gap-2">
-    <Button size="sm" onClick={() => void send()} disabled={busy}><MessageCircle /> {busy ? "Préparation…" : pending ? "Envoyer sur WhatsApp" : "Renvoyer sur WhatsApp"}</Button>
-    {pending && <Button size="sm" variant="ghost" aria-label={`Retirer ${name}`} onClick={async () => { if (!confirm(`Retirer ${name} du carnet ?`)) return; const r = await remove({ data: { id, key: ownerKey, rsvpId } }); if (r.ok) onRemoved(); else setError("Suppression impossible."); }}><Trash2 /></Button>}
+    <Button size="sm" variant="outline" onClick={() => void copy()} disabled={busy}>{copied ? <Check /> : <Copy />} {copied ? "Message copié" : "Copier le lien personnel"}</Button>
+    {guest.phone && <Button size="sm" onClick={() => void send()} disabled={busy}><MessageCircle /> {pending ? "Envoyer sur WhatsApp" : "Renvoyer sur WhatsApp"}</Button>}
+    {pending && <Button size="sm" variant="ghost" aria-label={`Retirer ${guest.name}`} onClick={async () => { if (!confirm(`Retirer ${guest.name} du carnet ?`)) return; const r = await fns.remove(id, guest.id); if (r.ok) onRemoved(); else setError("Suppression impossible."); }}><Trash2 /></Button>}
     {error && <p role="alert" className="w-full text-sm text-destructive">{error}</p>}
+  </div>;
+}
+
+const STATUS_LABEL = { yes: "Présent(e)", no: "Absent(e)", pending: "En attente" } as const;
+const GROUP_LABEL = { complete: "Toutes les réponses reçues", partial: "Réponses partielles", waiting: "En attente" } as const;
+
+/** Carnet d'invités complet : ajout, groupes, statuts, liens personnels, livre d'or groupé. */
+export function GuestBookPanel({ id, ownerKey, title, rsvps, guestbook, onChange }: { id: string; ownerKey?: string; title: string; rsvps: PlannerRsvp[]; guestbook: PlannerEntry[]; onChange: () => void }) {
+  const [q, setQ] = useState(""); const [status, setStatus] = useState("all"); const [group, setGroup] = useState("all");
+  const groups = groupSummaries(rsvps);
+  const yes = rsvps.filter((r) => guestStatus(r) === "yes");
+  const pending = rsvps.filter((r) => guestStatus(r) === "pending").length;
+  const rows = rsvps.filter((r) => r.name.toLocaleLowerCase("fr").includes(q.toLocaleLowerCase("fr")) && (status === "all" || guestStatus(r) === status) && (group === "all" || (r.group_name || "Sans groupe") === group));
+  const bookGroups = [...new Set(guestbook.map((g) => g.group_name || ""))];
+  return <div className="space-y-8">
+    <dl className="grid grid-cols-2 gap-4 border-y py-5 sm:grid-cols-5">{[["Invités", rsvps.length], ["En attente", pending], ["Présents", yes.length], ["Absents", rsvps.length - yes.length - pending], ["Personnes confirmées", yes.reduce((n, r) => n + 1 + r.guests, 0)]].map(([l, v]) => <div key={l}><dd className="text-3xl font-semibold tabular-nums">{v}</dd><dt className="mt-1 text-xs text-muted-foreground">{l}</dt></div>)}</dl>
+
+    <section className="space-y-3" aria-label="Ajouter un invité"><h2 className="text-2xl">Ajouter un invité</h2><p className="text-sm text-muted-foreground">Rangez chaque invité dans un groupe, fixez ses places et préparez un mot d’accueil qui s’affichera dans son invitation.</p><AddGuestForm id={id} ownerKey={ownerKey} onDone={onChange} /></section>
+
+    {groups.length > 0 && <section className="space-y-3" aria-label="Statut par groupe"><h2 className="text-2xl">Par groupe</h2><ul className="grid gap-3 sm:grid-cols-3">{groups.map((g) => <li key={g.group}><button type="button" onClick={() => setGroup(group === g.group ? "all" : g.group)} className={`w-full rounded-md border p-4 text-left ${group === g.group ? "border-primary" : ""}`}><p className="flex items-center gap-2 font-medium"><Users className="size-4 text-primary" /> {g.group}</p><p className="mt-1 text-xs text-muted-foreground">{GROUP_LABEL[g.status]}</p><p className="mt-2 text-sm">{g.yes} présent{g.yes > 1 ? "s" : ""} · {g.no} absent{g.no > 1 ? "s" : ""} · {g.pending} en attente</p><p className="text-xs text-muted-foreground">{g.people} personne{g.people > 1 ? "s" : ""} confirmée{g.people > 1 ? "s" : ""}</p></button></li>)}</ul></section>}
+
+    <section className="space-y-4" aria-label="Liste des invités">
+      <h2 className="text-2xl">Invités et réponses</h2>
+      <div className="flex flex-wrap gap-3"><input aria-label="Rechercher un invité" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un nom…" className="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm" />
+        <select aria-label="Filtrer par statut" value={status} onChange={(e) => setStatus(e.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm"><option value="all">Tous les statuts</option><option value="pending">En attente</option><option value="yes">Présents</option><option value="no">Absents</option></select>
+        <select aria-label="Filtrer par groupe" value={group} onChange={(e) => setGroup(e.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm"><option value="all">Tous les groupes</option>{groups.map((g) => <option key={g.group}>{g.group}</option>)}</select></div>
+      {rows.length === 0 ? <p className="py-10 text-center text-sm text-muted-foreground">{rsvps.length ? "Aucun invité ne correspond." : "Aucun invité pour le moment."}</p> : <ul className="divide-y border-y">{rows.map((r) => { const st = guestStatus(r); return <li key={r.id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 py-4"><div className="min-w-0"><p className="break-words font-medium">{r.name}</p><p className="mt-1 text-xs text-muted-foreground">{r.group_name || "Sans groupe"} · {1 + r.max_guests} place{r.max_guests ? "s" : ""} prévue{r.max_guests ? "s" : ""}{st === "yes" && r.guests > 0 ? ` · venu avec ${r.guests}` : ""}{r.phone ? ` · ${r.phone}` : ""}</p></div><span className={`self-start rounded-sm px-2 py-1 text-xs font-medium ${st === "yes" ? "bg-primary/10 text-primary" : st === "pending" ? "border" : "bg-muted text-muted-foreground"}`}>{STATUS_LABEL[st]}</span>{r.welcome && <p className="col-span-2 break-words text-xs text-muted-foreground">Accueil : « {r.welcome} »</p>}{r.note && <p className="col-span-2 break-words text-sm italic">« {r.note} »</p>}<div className="col-span-2 space-y-2"><GuestRowActions id={id} ownerKey={ownerKey} guest={r} title={title} onRemoved={onChange} /><GuestEmailButton id={id} ownerKey={ownerKey} rsvpId={r.id} name={r.name} title={title} /></div></li>; })}</ul>}
+    </section>
+
+    <section className="space-y-4"><h2 className="text-2xl">Livre d’or ({guestbook.length})</h2>{guestbook.length === 0 ? <p className="text-sm text-muted-foreground">Aucun message pour l’instant.</p> : bookGroups.map((bg) => <div key={bg || "-"} className="space-y-2">{bookGroups.length > 1 && <h3 className="text-sm font-medium text-muted-foreground">{bg ? `Au nom du groupe ${bg}` : "Messages individuels"}</h3>}<ul className="divide-y">{guestbook.filter((g) => (g.group_name || "") === bg).map((g) => <li key={g.id} className="py-4"><p className="break-words font-serif text-xl italic">« {g.message} »</p><p className="mt-2 text-xs text-muted-foreground">— {g.name}{g.group_name ? ` (pour ${g.group_name})` : ""}</p></li>)}</ul></div>)}</section>
   </div>;
 }
