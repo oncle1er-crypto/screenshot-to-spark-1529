@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { ModelPreview } from "@/components/ModelPreview";
 import { DEMO, THEMES, type Invitation, type ThemeId } from "@/lib/invitation";
 import { TEMPLATES, type CategoryId, type Template } from "@/lib/templates";
+import { Button } from "@/components/ui/button";
 
 type Cat = { id: CategoryId; label: string; type: string; title: string; hosts: string; message: string; themes: ThemeId[]; program: { time: string; label: string }[] };
 
@@ -32,9 +33,9 @@ export const Route = createFileRoute("/modeles")({
   head: () => ({
     meta: [
       { title: "Modèles d'invitations par événement — ECF Invitations IA" },
-      { name: "description", content: "Choisissez un modèle d'invitation numérique pour mariage, dot, baptême, anniversaire, gala ou événement professionnel." },
+      { name: "description", content: "Parcourez les modèles d'invitations par événement et choisissez leur décor avant de personnaliser les textes, photos et couleurs." },
       { property: "og:title", content: "Modèles d'invitations — ECF Invitations IA" },
-      { property: "og:description", content: "Mariage, dot, baptême, anniversaire, gala : trouvez le modèle parfait." },
+      { property: "og:description", content: "Mariage, dot, baptême, anniversaire, gala : découvrez les décors de chaque modèle et personnalisez votre préféré." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -43,7 +44,13 @@ export const Route = createFileRoute("/modeles")({
 });
 
 function Modeles() {
-  const [cat, setCat] = useState<Cat>(CATS[0]!);
+  const [cat, setCat] = useState<Cat>(() => {
+    const first = CATS[0];
+    if (!first) throw new Error("Missing event categories");
+    return first;
+  });
+  const templates = TEMPLATES.filter((t) => t.cats.includes(cat.id));
+  const models = THEMES.filter((t) => cat.themes.includes(t.id) || templates.some((decor) => decor.theme === t.id));
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
@@ -56,36 +63,51 @@ function Modeles() {
         </div>
         <div role="tablist" aria-label="Type d'événement" className="mt-8 flex flex-wrap justify-center gap-2">
           {CATS.map((c) => (
-            <button key={c.id} role="tab" aria-selected={c.id === cat.id} onClick={() => setCat(c)}
+            <Button variant="outline" key={c.id} role="tab" aria-selected={c.id === cat.id} onClick={() => setCat(c)}
               className={`min-h-11 rounded-full border px-5 text-sm transition ${c.id === cat.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary"}`}>
               {c.label}
-            </button>
+            </Button>
           ))}
         </div>
-        <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-          {TEMPLATES.filter((t) => t.cats.includes(cat.id)).map((t, i) => <TemplateTile key={cat.id + t.id} cat={cat} theme={t.theme} tpl={t} badge={i < 2 ? "Nouveau" : undefined} />)}
-          {cat.themes.map((t, i) => <TemplateTile key={cat.id + t} cat={cat} theme={t} badge={i === 0 ? "Populaire" : undefined} />)}
+        <div key={cat.id} className="mt-10 space-y-12">
+          {models.map((model) => {
+            const decors = templates.filter((t) => t.theme === model.id);
+            return (
+              <section key={model.id} aria-label={`Décors du modèle ${model.name}`} className="border-t pt-6">
+                <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="font-display text-2xl">{model.name}</h2>
+                  <span className="text-sm text-muted-foreground">{decors.length + 1} {decors.length ? "décors" : "décor"} · {model.tier === "premium" ? "Premium" : "Standard"}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+                  <TemplateTile cat={cat} theme={model.id} />
+                  {decors.map((decor) => <TemplateTile key={decor.id} cat={cat} theme={model.id} tpl={decor} />)}
+                </div>
+              </section>
+            );
+          })}
         </div>
       </main>
     </div>
   );
 }
 
-function TemplateTile({ cat, theme, badge, tpl }: { cat: Cat; theme: ThemeId; badge?: string | undefined; tpl?: Template | undefined }) {
-  const base = THEMES.find((t) => t.id === theme)!;
+function TemplateTile({ cat, theme, tpl }: { cat: Cat; theme: ThemeId; tpl?: Template | undefined }) {
+  const base = THEMES.find((t) => t.id === theme);
+  if (!base) return null;
   const meta = tpl ? { ...base, name: tpl.name, desc: tpl.ambiance.musicStyle } : base;
   const inv: Invitation = { ...DEMO, theme, type: cat.type, title: cat.title, hosts: cat.hosts, message: cat.message, program: cat.program, ambiance: tpl?.ambiance, tpl: tpl?.id, cover: undefined, photos: [] };
   return (
-    <Link to="/creer" search={{ theme, type: cat.type, ...(tpl ? { tpl: tpl.id } : {}) }} aria-label={`Créer avec le modèle ${meta.name}`}
-      className="tpl-tile group relative block aspect-[9/16] overflow-hidden rounded-xl border bg-card shadow-sm transition hover:shadow-xl focus-visible:ring-2 focus-visible:ring-primary">
+    <Link to="/creer" search={{ theme, type: cat.type, ...(tpl ? { tpl: tpl.id } : {}) }} aria-label={`Personnaliser ${meta.name} — ${tpl ? "décor" : "décor original"}`}
+      className="group block min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <div className="tpl-tile relative aspect-[9/16] overflow-hidden rounded-lg border bg-card shadow-sm transition group-hover:shadow-xl">
       <div className="tpl-scroll">
         <ModelPreview inv={inv} />
       </div>
-      {badge && <span className="absolute right-2 top-2 rounded-full bg-primary px-2.5 py-0.5 text-[0.65rem] font-semibold text-primary-foreground">{badge}</span>}
-      <div className="cover-scrim pointer-events-none absolute inset-x-0 bottom-0 h-1/3 opacity-0 transition group-hover:opacity-100" aria-hidden />
-      <div className="cover-float pointer-events-none absolute inset-x-0 bottom-0 border-0 p-3 opacity-0 transition group-hover:opacity-100">
-        <p className="text-sm font-semibold">{meta.name}</p>
-        <p className="text-[0.65rem] opacity-90">{meta.tier === "premium" ? "Premium" : "Standard"} · {meta.desc}</p>
+      </div>
+      <div className="pt-3">
+        <p className="break-words text-sm font-semibold group-hover:text-primary">{tpl ? meta.name : "Décor original"}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{tpl ? tpl.ambiance.name : base.name}</p>
+        <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary">Personnaliser <span aria-hidden>↗</span></span>
       </div>
     </Link>
   );
