@@ -54,6 +54,7 @@ const FAQ = [
 
 function Index() {
   const [sheet, setSheet] = useState<ThemeId | null>(null);
+  const [sheetTemplate, setSheetTemplate] = useState<string | undefined>();
   return (
     <div className="min-h-screen">
       <SiteHeader />
@@ -108,9 +109,9 @@ function Index() {
           <p className="mt-3 text-muted-foreground">Découvrez de magnifiques modèles de faire-part</p>
         </div>
         <div className="mt-8 px-2">
-          <ModelCarousel onOpen={setSheet} />
+          <ModelCarousel onOpen={(theme, tpl) => { setSheet(theme); setSheetTemplate(tpl); }} />
         </div>
-        <ModelSheet theme={sheet} onClose={() => setSheet(null)} />
+        <ModelSheet theme={sheet} tpl={sheetTemplate} onClose={() => setSheet(null)} />
       </section>
 
       <section id="etapes" className="bg-primary py-20 text-primary-foreground">
