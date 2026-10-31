@@ -46,3 +46,7 @@
 - [x] 5. Boutons impression et vidéo décrivent le résultat réel
 - [ ] 6. Paiement Mobile Money, témoignages, exemples, contact d'assistance — attend les infos de l'utilisateur
 - [ ] Tests avec un vrai compte (liens personnels, accès entre comptes) — aucun compte inscrit
+- [x] Parcours connecté vérifié : connexion, sauvegarde, modification, réinitialisation, retour à l’espace
+- [x] Groupes d’invités (Famille, Amis, Collègues) avec statut global et réponse groupée au livre d’or
+- [x] Lien personnel copiable avec message d’accueil affiché dans l’invitation
+- [x] Carnet d’invités dans l’espace personnel
