@@ -242,6 +242,9 @@ export const generateCover = createServerFn({ method: "POST" })
     if (row && row.key_hash !== hash) return { ok: false as const, error: "Clé invalide" };
     if (!row) await db.from("invitation_owners").insert({ invitation_id: data.id, key_hash: hash, title: "" });
 
+    const listed = await db.storage.from("invitation-photos").list(data.id, { limit: 100, search: "cover-" });
+    const used = (listed.data ?? []).filter((f) => f.name.startsWith("cover-")).length;
+    if (used >= MAX_COVERS) return { ok: false as const, error: `Vous avez utilisé vos ${MAX_COVERS} décors IA pour cette invitation.`, remaining: 0 };
     const prompt = `Vertical decorative background artwork for a premium ${data.eventType} invitation in Côte d'Ivoire. Mood: ${data.mood}. Style inspired by the "${data.theme}" stationery theme. Elegant textures, florals or ornaments framing the edges, soft cinematic light, calm uncluttered empty area in the center and lower third for overlaid text. Absolutely no text, no letters, no numbers, no logos, no people, no faces.`;
     const res = await fetch("https://ai.gateway.lovable.dev/v1/images/generations", {
       method: "POST",
@@ -280,5 +283,7 @@ export const generateCover = createServerFn({ method: "POST" })
     if (up.error) { console.error(up.error); return { ok: false as const, error: "Échec de l'enregistrement" }; }
     const s = await db.storage.from("invitation-photos").createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
     if (s.error || !s.data) return { ok: false as const, error: "Échec de l'enregistrement" };
-    return { ok: true as const, url: s.data.signedUrl };
+    return { ok: true as const, url: s.data.signedUrl, remaining: MAX_COVERS - used - 1 };
   });
+
+const MAX_COVERS = 5;
