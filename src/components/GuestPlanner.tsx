@@ -12,7 +12,7 @@ export type PlannerEntry = { id: string; name: string; message: string; created_
 
 const field = "mt-1 h-10 w-full rounded-md border bg-background px-3";
 
-function useGuestFns(ownerKey?: string) {
+function useGuestFns(ownerKey?: string | undefined) {
   const ownerAdd = useServerFn(addPlannedGuest), accAdd = useServerFn(addAccountGuest);
   const ownerDel = useServerFn(removePlannedGuest), accDel = useServerFn(removeAccountGuest);
   const ownerLink = useServerFn(createOwnerGuestLink), accLink = useServerFn(createAccountGuestLink);
@@ -23,7 +23,7 @@ function useGuestFns(ownerKey?: string) {
   };
 }
 
-export function AddGuestForm({ id, ownerKey, onDone }: { id: string; ownerKey?: string; onDone: () => void }) {
+export function AddGuestForm({ id, ownerKey, onDone }: { id: string; ownerKey?: string | undefined; onDone: () => void }) {
   const fns = useGuestFns(ownerKey);
   const [name, setName] = useState(""); const [phone, setPhone] = useState("");
   const [max, setMax] = useState(1); const [group, setGroup] = useState("Famille"); const [welcome, setWelcome] = useState("");
@@ -45,7 +45,7 @@ export function AddGuestForm({ id, ownerKey, onDone }: { id: string; ownerKey?: 
   </form>;
 }
 
-export function GuestRowActions({ id, ownerKey, guest, title, onRemoved }: { id: string; ownerKey?: string; guest: PlannerRsvp; title: string; onRemoved: () => void }) {
+export function GuestRowActions({ id, ownerKey, guest, title, onRemoved }: { id: string; ownerKey?: string | undefined; guest: PlannerRsvp; title: string; onRemoved: () => void }) {
   const fns = useGuestFns(ownerKey);
   const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [copied, setCopied] = useState(false);
   const pending = guestStatus(guest) === "pending";
@@ -77,7 +77,7 @@ const STATUS_LABEL = { yes: "Présent(e)", no: "Absent(e)", pending: "En attente
 const GROUP_LABEL = { complete: "Toutes les réponses reçues", partial: "Réponses partielles", waiting: "En attente" } as const;
 
 /** Carnet d'invités complet : ajout, groupes, statuts, liens personnels, livre d'or groupé. */
-export function GuestBookPanel({ id, ownerKey, title, rsvps, guestbook, onChange }: { id: string; ownerKey?: string; title: string; rsvps: PlannerRsvp[]; guestbook: PlannerEntry[]; onChange: () => void }) {
+export function GuestBookPanel({ id, ownerKey, title, rsvps, guestbook, onChange }: { id: string; ownerKey?: string | undefined; title: string; rsvps: PlannerRsvp[]; guestbook: PlannerEntry[]; onChange: () => void }) {
   const [q, setQ] = useState(""); const [status, setStatus] = useState("all"); const [group, setGroup] = useState("all");
   const groups = groupSummaries(rsvps);
   const yes = rsvps.filter((r) => guestStatus(r) === "yes");
