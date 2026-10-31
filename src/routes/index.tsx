@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
-import { DEMO, THEMES, encodeInvitation } from "@/lib/invitation";
+import { DEMO, encodeInvitation } from "@/lib/invitation";
 import { THEME_ART } from "@/lib/theme-assets";
 import { ModelSheet } from "@/components/ModelSheet";
 import { ModelCarousel } from "@/components/ModelCarousel";
@@ -74,7 +74,7 @@ function Index() {
             </Link>
           </div>
           <div className="mt-12 flex gap-9 text-xs tracking-wide text-muted-foreground">
-            <span><b className="block font-display text-2xl font-medium text-foreground">{THEMES.length}</b>univers graphiques</span>
+            <span><b className="block font-display text-2xl font-medium text-foreground">+100</b>univers graphiques</span>
             <span><b className="block font-display text-2xl font-medium text-foreground">2 min</b>pour créer</span>
             <span><b className="block font-display text-2xl font-medium text-foreground">∞</b>partages WhatsApp</span>
           </div>
