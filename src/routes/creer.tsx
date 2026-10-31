@@ -298,7 +298,7 @@ function Creer() {
               <>
                 <label className="block text-sm">Adresse de la piste (fichier MP3/OGG ou lien YouTube)
                   <input className={field} value={inv.music.url} placeholder="https://…/piano-doux.mp3 ou https://youtube.com/watch?v=…"
-                    onChange={(e) => setInv({ ...inv, music: { ...inv.music, enabled: true, url: e.target.value } })} />
+                    onChange={(e) => setInv({ ...inv, music: { enabled: true, volume: inv.music?.volume ?? 0.25, url: e.target.value } })} />
                 </label>
                 {parseYouTubeId(inv.music.url) && (
                   <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">

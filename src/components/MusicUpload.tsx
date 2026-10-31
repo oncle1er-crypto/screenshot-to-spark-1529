@@ -6,7 +6,7 @@ import { uploadMusic } from "@/lib/music-upload.functions";
 import { MUSIC_ACCEPT, musicFileError, musicFileType } from "@/lib/music-upload";
 
 export function MusicUpload({ id, ownerKey, connected, onConnect, onUploaded }: {
-  id?: string; ownerKey: string; connected: boolean; onConnect: () => void; onUploaded: (url: string) => void;
+  id: string | undefined; ownerKey: string; connected: boolean; onConnect: () => void; onUploaded: (url: string) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const upload = useServerFn(uploadMusic);
