@@ -27,8 +27,17 @@
 
 ## Élite — finitions (dans l'ordre)
 - [x] 1. Boucles vidéo de fond (Lustres, Domaine) avec repli image
-- [ ] 2. Musique synchronisée au cachet + bouton son
-- [ ] 3. Galerie photos et plan d'accès sur papier Élite
+- [x] 2. Musique synchronisée au cachet + bouton son
+- [x] 3. Galerie photos et plan d'accès sur papier Élite
 - [ ] 4. Finition des formulaires (réponse, livre d'or)
 - [ ] 5. Export vidéo Stories/WhatsApp
 - [ ] 6. Badges et présentation VIP
+
+## Plan qualité (6 points)
+- [x] 1. Élite : rubriques masquées respectées, photos, réception, tenue, itinéraire, cadeaux, musique
+- [x] 2. Accueil téléphone : invitation visible dès l'arrivée
+- [x] 3. Carrousel limité à 5 cartes lisibles — diversité des compositions encore à approfondir
+- [x] 4. Éditeur en 4 étapes, Élite et musique repliés
+- [x] 5. Boutons impression et vidéo décrivent le résultat réel
+- [ ] 6. Paiement Mobile Money, témoignages, exemples, contact d'assistance — attend les infos de l'utilisateur
+- [ ] Tests avec un vrai compte (liens personnels, accès entre comptes) — aucun compte inscrit
