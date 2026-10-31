@@ -41,8 +41,9 @@ const FEATURES = [
 ];
 
 const PLANS = [
-  { name: "Standard", price: "À définir", items: ["Modèles essentiels", "Lien de partage", "Confirmation de présence"] },
-  { name: "Premium", price: "À définir", items: ["Tous les modèles et animations", "Enveloppe nominative", "Textes IA", "QR code d'accès"], featured: true },
+  { name: "Gratuit", price: "0 F CFA", note: "Pour essayer", items: ["Modèles essentiels", "Lien de partage", "Confirmation de présence"] },
+  { name: "Standard", price: "2 000 F CFA", note: "Par invitation", items: ["Tous les modèles de la galerie", "Couverture IA avec votre photo", "Invitation imprimable A4", "Liste des invités et RSVP"] },
+  { name: "Élite", price: "15 000 F CFA", note: "Par invitation", items: ["Modèles cinématiques Élite", "Ouverture en vidéo avec musique", "Enveloppe nominative", "QR code d'accès et priorité"], featured: true },
 ];
 
 const FAQ = [
@@ -176,12 +177,16 @@ function Index() {
 
       <section id="tarifs" className="border-t bg-secondary/50 py-20">
         <div className="mx-auto max-w-4xl px-5">
-          <h2 className="text-center text-4xl md:text-5xl">Standard ou Premium</h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <h2 className="text-center text-4xl md:text-5xl">Trois formules, en F CFA</h2>
+          <p className="mt-3 text-center text-muted-foreground">Payez une seule fois, par invitation. Sans abonnement.</p>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
             {PLANS.map((p) => (
               <div key={p.name} className={`rounded-md border p-8 ${p.featured ? "bg-primary text-primary-foreground shadow-luxe" : "bg-card"}`}>
-                <h3 className="text-3xl">{p.name}</h3>
-                <p className="mt-1 text-sm opacity-70">{p.price} FCFA</p>
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="text-3xl">{p.name}</h3>
+                  {p.featured && <span className="rounded-full border border-current/30 px-2 py-0.5 text-xs uppercase tracking-wide">Recommandé</span>}
+                </div>
+                <p className="mt-1 text-sm opacity-70">{p.price} · {p.note}</p>
                 <ul className="mt-6 space-y-2 text-sm">
                   {p.items.map((i) => <li key={i}>✦ {i}</li>)}
                 </ul>
