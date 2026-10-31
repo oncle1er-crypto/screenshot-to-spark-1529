@@ -206,8 +206,8 @@ function Index() {
 
       <footer className="border-t py-10 text-center text-sm text-muted-foreground">
         <p className="flex justify-center">
-          <span className="inline-block rounded-lg bg-white px-3 py-2 shadow-sm ring-1 ring-border/60">
-            <img src={logoEcf.url} alt="ECF Invitations" width={1701} height={324} className="h-9 w-auto" loading="lazy" />
+          <span className="inline-block">
+            <img src={logoEcf.url} alt="ECF Invitations" width={1701} height={324} className="h-12 w-auto sm:h-14" loading="lazy" />
           </span>
         </p>
         <p className="mt-3">© {new Date().getFullYear()} — Abidjan, Côte d'Ivoire</p>
