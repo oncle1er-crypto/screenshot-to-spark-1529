@@ -303,19 +303,25 @@
 
 /* Galerie /modeles : défilement de l'invitation au survol */
 .model-carousel-card { container-type: size; }
-.model-carousel-scroll { height: 400%; width: 100%; transition: transform .65s ease-out; }
-.model-carousel-page { position: relative; height: 25%; display: flex; align-items: center; justify-content: center; overflow: hidden; letter-spacing: 0; }
+.model-carousel-scroll { width: 100%; transition: transform .65s ease-out; }
+.model-preview { container-type: inline-size; }
+.model-preview h3 { font-size: 13cqw; overflow-wrap: anywhere; }
+.model-preview .text-lg { font-size: 5cqw; }
+.model-preview .text-xs { font-size: 3.3cqw; }
+.model-preview .text-\[0\.65rem\] { font-size: 2.9cqw; }
+.model-preview .text-\[0\.6rem\] { font-size: 2.7cqw; letter-spacing: 0; }
+.model-preview .polaroid-frame figcaption { font-size: 6cqw; }
 @media (hover: hover) and (pointer: fine) {
-  .model-carousel-card:hover .model-carousel-scroll { transform: translateY(-75%); transition: transform 10s linear; }
+  .model-carousel-card:hover .model-carousel-scroll { transform: translateY(calc(-100% + 100cqh)); transition: transform 7s linear; }
 }
-.model-carousel-card:focus-visible .model-carousel-scroll { transform: translateY(-75%); transition: transform 10s linear; }
+.model-carousel-card:focus-visible .model-carousel-scroll { transform: translateY(calc(-100% + 100cqh)); transition: transform 7s linear; }
 @media (prefers-reduced-motion: reduce) {
   .model-carousel-card:hover .model-carousel-scroll, .model-carousel-card:focus-visible .model-carousel-scroll { transform: none; transition: none; }
 }
 .tpl-scroll { transition: transform 5s ease-in-out; will-change: transform; }
 .tpl-tile { container-type: size; }
 .tpl-tile:hover .tpl-scroll, .tpl-tile:focus-visible .tpl-scroll { transform: translateY(calc(-100% + 100cqh)); }
-@media (prefers-reduced-motion: reduce) { .tpl-scroll { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tpl-tile:hover .tpl-scroll, .tpl-tile:focus-visible .tpl-scroll { transform: none; transition: none; } }
 
 /* Isolated Perles & Or demonstration; invitation tokens do not follow account theme. */
 .pearl-demo {

@@ -2,8 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { DEMO, THEMES } from "@/lib/invitation";
 import type { ThemeId } from "@/lib/invitation";
-import { THEME_ART } from "@/lib/theme-assets";
 import { Button } from "@/components/ui/button";
+import { ModelPreview } from "@/components/ModelPreview";
 
 /** Compact 3D cover-flow of invitation universes. */
 export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId) => void }) {
@@ -38,7 +38,6 @@ export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId) => void }) {
           const center = off === 0;
           const x = off === 0 ? 0 : Math.sign(off) * (150 + (abs - 1) * 85);
           const transform = `translate(-50%, -50%) translateX(${x}px) translateZ(${-abs * 120}px) rotateY(${center ? 0 : -Math.sign(off) * 38}deg) scale(${center ? 1 : Math.max(0.55, 0.85 - (abs - 1) * 0.07)})`;
-          const art = THEME_ART[t.id];
           return (
             <Button
               variant="ghost"
@@ -51,51 +50,7 @@ export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId) => void }) {
               style={{ transform, zIndex: 50 - abs, opacity: hidden ? 0 : center ? 1 : abs === 1 ? 0.85 : 0.45, pointerEvents: hidden ? "none" : "auto" }}
             >
               <div className="model-carousel-scroll" aria-hidden="true">
-                <div className="model-carousel-page">
-                  {art ? (
-                    <img src={art} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                  ) : (
-                    <div className="inv inv-pattern absolute inset-0" />
-                  )}
-                  <div className="inv inv-border absolute inset-3 flex flex-col items-center justify-center rounded-xl border bg-transparent text-center">
-                    <p className="inv-accent text-[0.55rem] uppercase">{t.id === "corporate" ? "Gala" : "Mariage"}</p>
-                    <p className="mt-2 font-script text-3xl leading-tight">Awa &amp; Kouadio</p>
-                    <p className="mt-2 font-display text-[0.65rem]">14 · 02 · 2027</p>
-                  </div>
-                </div>
-                <div className="model-carousel-page inv inv-pattern px-6 text-center">
-                  <div className="inv-border w-full border-y py-6">
-                    <p className="inv-accent text-[0.6rem] uppercase">La célébration</p>
-                    <p className="mt-4 font-script text-3xl">Awa &amp; Kouadio</p>
-                    <p className="mt-4 text-xs leading-relaxed">{DEMO.message}</p>
-                    <p className="mt-5 font-display text-sm">14 février 2027 · 16 h</p>
-                    <p className="mt-4 font-serif text-xl">{DEMO.place}</p>
-                    <p className="mt-2 text-[0.65rem] leading-relaxed">{DEMO.address}</p>
-                  </div>
-                </div>
-                <div className="model-carousel-page inv inv-pattern px-6 text-center">
-                  <div className="w-full">
-                    <p className="inv-accent font-script text-3xl">Programme</p>
-                    <div className="mt-5 space-y-4">
-                      {DEMO.program.map((step) => (
-                        <div key={step.time} className="inv-border border-b pb-3">
-                          <p className="font-display text-sm">{step.time}</p>
-                          <p className="mt-1 text-[0.65rem] leading-relaxed">{step.label}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <div className="model-carousel-page inv inv-pattern px-6 text-center">
-                  <div>
-                    <p className="inv-accent font-script text-3xl">À très bientôt</p>
-                    <p className="mt-5 text-xs leading-relaxed">Votre présence est notre plus beau cadeau.</p>
-                    <div className="inv-border mt-6 border-y py-5">
-                      <p className="text-[0.65rem] uppercase">Confirmation de présence</p>
-                      <p className="mt-3 font-script text-2xl">Awa &amp; Kouadio</p>
-                    </div>
-                  </div>
-                </div>
+                <ModelPreview inv={{ ...DEMO, theme: t.id, id: undefined, music: undefined }} />
               </div>
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-foreground/55 px-3 py-2 text-xs text-background backdrop-blur-sm">
                 {t.name} · {t.tier === "premium" ? "Premium" : "Standard"}

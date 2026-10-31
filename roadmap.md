@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Remplacer les couvertures simplifiées du carrousel et des fiches par le vrai rendu partagé avec la galerie ; vérifier sélection et survol
 - [x] Animer les modèles du carrousel au survol comme la vidéo : défilement intérieur, retour à la couverture et navigation conservée — vérifiés dans le navigateur, avec animations réduites et écran étroit
 - [ ] Plan qualité global approuvé — lot 1 en cours ; validation authentifiée bloquée par l’absence de compte inscrit
 - [x] Partage sans faux lien de secours après échec de sauvegarde, statut de publication et nom du modèle Élite corrigés

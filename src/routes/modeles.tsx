@@ -1,9 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
-import { ambianceProps } from "@/lib/ambiance";
-import { InvitationCard } from "@/components/InvitationCard";
-import { DEMO, THEMES, formatDate, type Invitation, type ThemeId } from "@/lib/invitation";
+import { ModelPreview } from "@/components/ModelPreview";
+import { DEMO, THEMES, type Invitation, type ThemeId } from "@/lib/invitation";
 import { TEMPLATES, type CategoryId, type Template } from "@/lib/templates";
 
 type Cat = { id: CategoryId; label: string; type: string; title: string; hosts: string; message: string; themes: ThemeId[]; program: { time: string; label: string }[] };
@@ -72,8 +71,6 @@ function Modeles() {
   );
 }
 
-function ambStyle(t: Template) { return ambianceProps(t.ambiance).style; }
-
 function TemplateTile({ cat, theme, badge, tpl }: { cat: Cat; theme: ThemeId; badge?: string | undefined; tpl?: Template | undefined }) {
   const base = THEMES.find((t) => t.id === theme)!;
   const meta = tpl ? { ...base, name: tpl.name, desc: tpl.ambiance.musicStyle } : base;
@@ -81,21 +78,8 @@ function TemplateTile({ cat, theme, badge, tpl }: { cat: Cat; theme: ThemeId; ba
   return (
     <Link to="/creer" search={{ theme, type: cat.type, ...(tpl ? { tpl: tpl.id } : {}) }} aria-label={`Créer avec le modèle ${meta.name}`}
       className="tpl-tile group relative block aspect-[9/16] overflow-hidden rounded-xl border bg-card shadow-sm transition hover:shadow-xl focus-visible:ring-2 focus-visible:ring-primary">
-      <div className={`tpl-scroll theme-${theme} ${tpl ? "amb" : ""}`} style={tpl ? ambStyle(tpl) : undefined}>
-        <InvitationCard inv={inv} />
-        <div className="inv space-y-4 px-[8%] py-8 text-center">
-          <p className="inv-accent text-[0.6rem] uppercase tracking-[0.35em]">Programme</p>
-          {cat.program.map((s) => (
-            <div key={s.time} className="inv-border border-b pb-2">
-              <p className="font-display text-lg">{s.time}</p>
-              <p className="text-xs opacity-80">{s.label}</p>
-            </div>
-          ))}
-          <p className="inv-accent pt-4 text-[0.6rem] uppercase tracking-[0.35em]">Lieu</p>
-          <p className="text-sm font-semibold">{inv.place}</p>
-          <p className="text-xs opacity-70">{formatDate(inv.date)}</p>
-          <p className="inv-accent pt-4 text-[0.6rem] uppercase tracking-[0.35em]">Confirmez votre présence</p>
-          <div className="inv-border mx-auto rounded-full border px-4 py-2 text-xs">Je serai présent(e)</div>
+      <div className="tpl-scroll">
+        <ModelPreview inv={inv} />
         </div>
       </div>
       {badge && <span className="absolute right-2 top-2 rounded-full bg-primary px-2.5 py-0.5 text-[0.65rem] font-semibold text-primary-foreground">{badge}</span>}
