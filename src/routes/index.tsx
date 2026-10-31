@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
-import { DEMO, THEMES, encodeInvitation } from "@/lib/invitation";
+import { DEMO, encodeInvitation } from "@/lib/invitation";
 import { THEME_ART } from "@/lib/theme-assets";
 import { ModelSheet } from "@/components/ModelSheet";
 import { ModelCarousel } from "@/components/ModelCarousel";
