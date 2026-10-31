@@ -248,8 +248,10 @@ export function RsvpBlock({ inv }: { inv: Invitation }) {
   const { response, token, name: guestName } = useGuestResponse();
   const send = useServerFn(submitRsvp);
   const [name, setName] = useState(response?.name ?? guestName ?? "");
-  const [attending, setAttending] = useState<"yes" | "no">(response?.attending === false ? "no" : "yes");
-  const [guests, setGuests] = useState(response?.guests ?? 0);
+  const answered = response ? (response as { responded?: boolean }).responded !== false : false;
+  const maxGuests = Math.max(0, Math.min(4, (response as { max_guests?: number } | null)?.max_guests ?? 4));
+  const [attending, setAttending] = useState<"yes" | "no">(answered && response?.attending === false ? "no" : "yes");
+  const [guests, setGuests] = useState(Math.min(response?.guests ?? 0, maxGuests));
   const [note, setNote] = useState(response?.note ?? "");
   const [error, setError] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
