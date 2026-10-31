@@ -1,3 +1,4 @@
+import { Pointer } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { formatDate, type Invitation } from "@/lib/invitation";
 import { useServerFn } from "@tanstack/react-start";
@@ -281,6 +282,14 @@ export function RsvpBlock({ inv }: { inv: Invitation }) {
 
   return (
     <Section title="Confirmer sa présence">
+      <p className="rsvp-hint flex items-center justify-center gap-2 text-center">
+        <span className="rsvp-hand inline-flex" aria-hidden="true">
+          <Pointer className="h-5 w-5 rotate-180" strokeWidth={1.8} />
+        </span>
+        <span className="rsvp-hint-label text-xs font-semibold uppercase tracking-wide">
+          Très important&nbsp;: merci de valider votre réponse
+        </span>
+      </p>
       {inv.rsvpDeadline && (
         <p className="text-xs opacity-75">Merci de répondre avant le <b>{formatDate(inv.rsvpDeadline)}</b>.</p>
       )}
