@@ -62,7 +62,7 @@ function Index() {
         <div className="animate-rise">
           <p className="mb-4 text-xs uppercase md:mb-6 tracking-[0.35em] text-muted-foreground">Invitations numériques · Abidjan</p>
           <h1 className="text-4xl leading-[1.05] md:text-7xl">
-            Une invitation <em className="text-gold-gradient">extraordinaire</em> pour chaque événement.
+            Une invitation <em className="font-lobster font-normal not-italic tracking-normal text-gold-gradient">extraordinaire</em> pour chaque événement.
           </h1>
           <p className="mt-4 max-w-md text-base md:mt-6 md:text-lg text-muted-foreground">
             Créez des invitations numériques élégantes, interactives et personnalisées grâce à l'intelligence artificielle.
