@@ -22,3 +22,4 @@
 - Élite cinematic invitations live in src/lib/elite.ts (model registry) + ElitePlayer (phased CSS sequence over text-free AI backdrops); names/date stay live HTML passed via search params. Why: video-grade look without baking text into images or loading heavy libraries.
 - Editor model selection and publication rules live in editor-publication.ts; gallery and Elite selection are exclusive, and shared short links require successful persistence. Why: previews must identify the active model and offline drafts must not masquerade as published invitations.
 - Élite player content goes through eliteSections() in src/lib/elite.ts. Why: hidden sections and optional content stay consistent with the standard invitation.
+- Homepage carousel hover previews use isolated, fixed-height HTML panels with CSS-only scrolling and no response widgets. Why: previews remain lightweight, accessible, and cannot collect guest responses.
