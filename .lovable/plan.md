@@ -7,6 +7,8 @@ Une plateforme cohérente, soignée et réellement utilisable : ce que l’hôte
 
 Ce plan s’appuie sur l’audit précédent et une vérification complémentaire du projet. Les éléments précédemment déclarés terminés seront retestés, pas considérés comme acquis.
 
+**Deux précisions après revérification :** le bouton de partage sauvegarde déjà avant de créer son lien, et les sections masquées sont filtrées avant l’affichage Élite. Ces mécanismes seront testés ; ils ne sont pas considérés comme des bugs établis. Les principaux écarts confirmés concernent les contenus non repris par Élite, les redémarrages d’aperçu et les promesses d’export.
+
 ## Règle de travail
 - Traiter un lot à la fois ; ne pas passer au suivant tant que ses critères ne sont pas satisfaits.
 - Pour chaque lot : reproduire le problème, corriger, tester, vérifier le résultat à l’écran et présenter un bilan.
@@ -29,7 +31,7 @@ Ce plan s’appuie sur l’audit précédent et une vérification complémentair
 
 ## 2. Rendre la personnalisation fidèle et confortable
 - Faire respecter chaque option exposée dans l’éditeur ; lorsqu’une option n’est pas disponible pour un modèle, l’indiquer clairement ou ne pas la proposer.
-- Corriger les champs ignorés par Élite, notamment l’affichage du programme ; intégrer les sections enrichies dans le lot 3.
+- Corriger les champs ignorés par Élite et vérifier les sections masquées ; intégrer les sections enrichies dans le lot 3. Vérifier aussi les événements autres que le mariage et les titres sans deux prénoms séparés par « & ».
 - Éviter de recommencer l’ouverture à chaque modification ; réserver ce redémarrage à « Rejouer ».
 - Conserver le bandeau compact « modèle · événement » et clarifier l’ordre des sections sans répéter les mêmes informations.
 - Vérifier la lisibilité des textes avec des noms longs, des fonds clairs/sombres et des motifs de pagne contrastés.
@@ -48,7 +50,8 @@ Les boucles vidéo existantes sont retestées d’abord. Ensuite, chaque sous-é
 **Validation :** les trois modèles Élite passent le parcours réel avec contenu personnalisé, sections activées/désactivées, lecture avec/sans son et solution de repli si la vidéo ne charge pas. Un export ne compte comme terminé qu’après lecture du fichier obtenu.
 
 ## 4. Fiabiliser l’impression et les boutons de sortie
-- Distinguer « Imprimer / enregistrer en PDF » d’un véritable téléchargement PDF. Ne conserver le mot « Télécharger » que si un fichier est réellement généré.
+- Distinguer « Imprimer / enregistrer en PDF » d’un véritable téléchargement PDF. Ne conserver le mot « Télécharger » que si un fichier est réellement généré. Préciser le format actuel : carte A5 sur feuille A4, puis contenu complet en A4.
+- Attendre la sauvegarde réussie avant de produire un QR associé au lien court ; vérifier également le cas d’un échec de sauvegarde.
 - Vérifier la carte A4, ses dimensions, les traits de coupe et l’invitation complète sur plusieurs pages, sans texte coupé ni formulaires interactifs inutiles.
 - Vérifier liens, QR, partage WhatsApp et brouillons d’e-mails individuels.
 - Ne pas annoncer un e-mail envoyé lorsqu’un brouillon s’est seulement ouvert.
