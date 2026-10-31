@@ -1,6 +1,6 @@
 # Roadmap
-- [ ] Export MP4 de l’ouverture Élite avec les informations de l’invitation et la musique synchronisée, accessible depuis l’éditeur
-- [ ] Cinq compositions réellement distinctes dans le carrousel : cadre photo, papier artisanal, pagne, kraft, typographie moderne
+- [x] Export MP4 animé de l’ouverture Élite dans l’éditeur : H.264/AAC 720×1280, 16 s, noms/lieu modifiés et musique vérifiés dans le fichier téléchargé ; reproduction canvas, pas captation pixel-identique du lecteur ; validation WhatsApp sur appareil réel restante
+- [x] Cinq compositions réellement distinctes dans le carrousel : cadre photo, papier artisanal, pagne, kraft, typographie moderne — captures navigateur vérifiées
 - [ ] Témoignages et exemples commerciaux — attend les vrais textes, photos et autorisations fournis par l’utilisateur
 - [x] Remplacer les couvertures simplifiées du carrousel et des fiches par le vrai rendu partagé avec la galerie ; sélection Polaroid/Sauge et survol vérifiés — ces cartes ne reproduisent pas toute la séquence animée Premium/Élite
 - [x] Animer les modèles du carrousel au survol comme la vidéo : défilement intérieur, retour à la couverture et navigation conservée — vérifiés dans le navigateur, avec animations réduites et écran étroit
@@ -35,13 +35,13 @@
 - [x] 2. Musique synchronisée au cachet + bouton son
 - [x] 3. Galerie photos et plan d'accès sur papier Élite
 - [ ] 4. Finition des formulaires (réponse, livre d'or)
-- [ ] 5. Export vidéo Stories/WhatsApp
+- [x] 5. Export vidéo animé Élite MP4 ; réception WhatsApp sur appareil réel à confirmer
 - [ ] 6. Badges et présentation VIP
 
 ## Plan qualité (6 points)
 - [x] 1. Élite : rubriques masquées respectées, photos, réception, tenue, itinéraire, cadeaux, musique
 - [x] 2. Accueil téléphone : invitation visible dès l'arrivée
-- [x] 3. Carrousel limité à 5 cartes lisibles — diversité des compositions encore à approfondir
+- [x] 3. Carrousel limité à 5 cartes avec compositions distinctes (photo, artisanal, pagne, kraft, moderne)
 - [x] 4. Éditeur en 4 étapes, Élite et musique repliés
 - [x] 5. Boutons impression et vidéo décrivent le résultat réel
 - [ ] 6. Paiement Mobile Money, témoignages, exemples, contact d'assistance — attend les infos de l'utilisateur
