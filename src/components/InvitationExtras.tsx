@@ -284,6 +284,7 @@ export function RsvpBlock({ inv }: { inv: Invitation }) {
 
   return (
     <Section title="Confirmer sa présence">
+      {(response as { welcome?: string } | null)?.welcome && <p className="mx-auto mb-4 max-w-sm break-words font-display text-lg italic">{(response as { welcome?: string }).welcome}</p>}
       <p className="rsvp-hint flex items-center justify-center gap-2 text-center">
         <span className="rsvp-hand inline-flex" aria-hidden="true">
           <Pointer className="h-5 w-5 rotate-180" strokeWidth={1.8} />
@@ -337,9 +338,12 @@ type GuestEntry = { id: string; name: string; message: string; created_at: strin
 /** Livre d'or : chaque message est enregistré et visible par tous les invités. */
 export function GuestbookBlock({ inv }: { inv: Invitation }) {
   const sign = useServerFn(signGuestbook);
+  const { response: guestResp, token: guestToken, name: gName } = useGuestResponse();
+  const guestGroup = (guestResp as { group_name?: string } | null)?.group_name ?? "";
+  const [asGroup, setAsGroup] = useState(false);
   const list = useServerFn(listGuestbook);
   const [entries, setEntries] = useState<GuestEntry[]>([]);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(gName ?? "");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -357,7 +361,7 @@ export function GuestbookBlock({ inv }: { inv: Invitation }) {
     if (!name.trim() || !message.trim()) { setError("Indiquez votre nom et un message."); return; }
     setError(""); setSending(true);
     try {
-      const r = await sign({ data: { id, name: name.trim(), message: message.trim() } });
+      const r = await sign({ data: { id, name: name.trim(), message: message.trim(), ...(guestToken && asGroup ? { token: guestToken, asGroup: true } : {}) } });
       if (!r.ok) throw new Error();
       setMessage("");
       setEntries(await list({ data: { id } }));
@@ -372,6 +376,7 @@ export function GuestbookBlock({ inv }: { inv: Invitation }) {
       <form onSubmit={submit} className="mx-auto max-w-sm space-y-3 text-left">
         <input aria-label="Votre nom" className={input} value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="Votre nom" />
         <textarea aria-label="Votre message" rows={3} maxLength={500} className={input} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Un mot doux pour les mariés…" />
+        {guestToken && guestGroup && <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={asGroup} onChange={(e) => setAsGroup(e.target.checked)} /> Répondre au nom de mon groupe ({guestGroup})</label>}
         {error && <p role="alert" className="text-xs font-semibold text-destructive">{error}</p>}
         <button type="submit" disabled={sending} className={`${btn} w-full disabled:opacity-50`}>{sending ? "Envoi…" : "Signer le livre d'or"}</button>
       </form>

@@ -36,6 +36,13 @@
       "when": 1793482387737,
       "tag": "0004_guest_planning",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793482733141,
+      "tag": "0005_guest_groups_welcome",
+      "breakpoints": true
     }
   ]
 }

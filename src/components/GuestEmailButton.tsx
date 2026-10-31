@@ -6,7 +6,7 @@ import { createAccountGuestLink } from "@/lib/account.functions";
 import { createOwnerGuestLink } from "@/lib/responses.functions";
 import { guestEmailDraft } from "@/lib/guest-link";
 
-export function GuestEmailButton({ id, rsvpId, name, title, ownerKey }: { id: string; rsvpId: string; name: string; title: string; ownerKey?: string }) {
+export function GuestEmailButton({ id, rsvpId, name, title, ownerKey }: { id: string; rsvpId: string; name: string; title: string; ownerKey?: string | undefined }) {
   const accountLink = useServerFn(createAccountGuestLink);
   const ownerLink = useServerFn(createOwnerGuestLink);
   const [open, setOpen] = useState(false);

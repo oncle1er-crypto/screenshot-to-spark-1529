@@ -63,11 +63,19 @@ export const submitRsvp = createServerFn({ method: "POST" })
 
 export const signGuestbook = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
-    z.object({ id: idSchema, name: z.string().trim().min(1).max(100), message: z.string().trim().min(1).max(500) }).parse(d),
+    z.object({ id: idSchema, name: z.string().trim().min(1).max(100), message: z.string().trim().min(1).max(500), token: z.string().regex(/^[a-f0-9]{64}$/).optional(), asGroup: z.boolean().optional() }).parse(d),
   )
   .handler(async ({ data }) => {
     const db = await admin();
-    const { error } = await db.from("guestbook").insert({ invitation_id: data.id, name: data.name, message: data.message });
+    let group = "";
+    if (data.token && data.asGroup) {
+      const { data: link } = await db.from("guest_response_links").select("rsvp_id,expires_at").eq("invitation_id", data.id).eq("token_hash", await sha256(data.token)).maybeSingle();
+      if (link && guestLinkValid(link.expires_at)) {
+        const { data: row } = await db.from("rsvps").select("group_name").eq("id", link.rsvp_id).eq("invitation_id", data.id).maybeSingle();
+        group = row?.group_name ?? "";
+      }
+    }
+    const { error } = await db.from("guestbook").insert({ invitation_id: data.id, name: data.name, message: data.message, group_name: group });
     if (error) { console.error(error); return { ok: false }; }
     return { ok: true };
   });
@@ -77,7 +85,7 @@ export const listGuestbook = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ id: idSchema }).parse(d))
   .handler(async ({ data }) => {
     const db = await admin();
-    const { data: rows } = await db.from("guestbook").select("id,name,message,created_at")
+    const { data: rows } = await db.from("guestbook").select("id,name,message,created_at,group_name")
       .eq("invitation_id", data.id).order("created_at", { ascending: false }).limit(100);
     return rows ?? [];
   });
@@ -90,8 +98,8 @@ export const listResponses = createServerFn({ method: "POST" })
     const { data: owner } = await db.from("invitation_owners").select("key_hash,title").eq("invitation_id", data.id).maybeSingle();
     if (!owner || owner.key_hash !== (await sha256(data.key))) return { ok: false as const };
     const [r, g] = await Promise.all([
-      db.from("rsvps").select("id,name,attending,guests,note,created_at,phone,max_guests,responded").eq("invitation_id", data.id).order("created_at", { ascending: false }),
-      db.from("guestbook").select("id,name,message,created_at").eq("invitation_id", data.id).order("created_at", { ascending: false }),
+      db.from("rsvps").select("id,name,attending,guests,note,created_at,phone,max_guests,responded,group_name,welcome").eq("invitation_id", data.id).order("created_at", { ascending: false }),
+      db.from("guestbook").select("id,name,message,created_at,group_name").eq("invitation_id", data.id).order("created_at", { ascending: false }),
     ]);
     return { ok: true as const, title: owner.title, rsvps: r.data ?? [], guestbook: g.data ?? [] };
   });
@@ -148,7 +156,7 @@ export const getGuestResponse = createServerFn({ method: "POST" })
     const db = await admin();
     const { data: link } = await db.from("guest_response_links").select("rsvp_id,expires_at").eq("invitation_id", data.id).eq("token_hash", await sha256(data.token)).maybeSingle();
     if (!link || !guestLinkValid(link.expires_at)) return null;
-    const { data: response } = await db.from("rsvps").select("name,attending,guests,note,max_guests,responded").eq("id", link.rsvp_id).eq("invitation_id", data.id).maybeSingle();
+    const { data: response } = await db.from("rsvps").select("name,attending,guests,note,max_guests,responded,group_name,welcome").eq("id", link.rsvp_id).eq("invitation_id", data.id).maybeSingle();
     return response;
   });
 
@@ -164,11 +172,13 @@ export const addPlannedGuest = createServerFn({ method: "POST" })
     name: z.string().trim().min(1).max(100),
     phone: z.string().trim().max(20).regex(/^[0-9+ ]*$/),
     maxGuests: z.number().int().min(0).max(4),
+    group: z.string().trim().max(40).default(""),
+    welcome: z.string().trim().max(300).default(""),
   }).parse(d))
   .handler(async ({ data }) => {
     const db = await admin();
     if (!(await ownerOk(db, data.id, data.key))) return { ok: false as const };
-    const { error } = await db.from("rsvps").insert({ invitation_id: data.id, name: data.name, phone: data.phone, max_guests: data.maxGuests, attending: false, guests: 0, responded: false });
+    const { error } = await db.from("rsvps").insert({ invitation_id: data.id, name: data.name, phone: data.phone, max_guests: data.maxGuests, group_name: data.group, welcome: data.welcome, attending: false, guests: 0, responded: false });
     return { ok: !error };
   });
 

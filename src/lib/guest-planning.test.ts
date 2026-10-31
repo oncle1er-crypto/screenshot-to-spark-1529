@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guestStatus, whatsappDigits, whatsappInviteUrl } from "./guest-planning";
+import { groupSummaries, guestStatus, personalInviteText, whatsappDigits, whatsappInviteUrl } from "./guest-planning";
 
 describe("carnet d'invités", () => {
   it("un invité ajouté avant envoi est en attente", () => {
@@ -12,5 +12,21 @@ describe("carnet d'invités", () => {
   });
   it("le lien WhatsApp contient le lien personnel", () => {
     expect(whatsappInviteUrl("+225 07", "Awa", "Mariage", "https://x/i/ab?g=1")).toContain(encodeURIComponent("https://x/i/ab?g=1"));
+  });
+  it("le message personnel utilise l'accueil personnalisé", () => {
+    const t = personalInviteText("Awa", "Mariage", "https://x", "Chère tante Awa, ta présence compte !");
+    expect(t.startsWith("Chère tante Awa")).toBe(true);
+    expect(t).toContain("https://x");
+  });
+  it("statut global du groupe", () => {
+    const s = groupSummaries([
+      { group_name: "Famille", responded: true, attending: true, guests: 2 },
+      { group_name: "Famille", responded: false, attending: false, guests: 0 },
+      { group_name: "Amis", responded: true, attending: false, guests: 0 },
+    ]);
+    const fam = s.find((g) => g.group === "Famille")!;
+    expect(fam.status).toBe("partial");
+    expect(fam.people).toBe(3);
+    expect(s.find((g) => g.group === "Amis")!.status).toBe("complete");
   });
 });

@@ -59,8 +59,8 @@ export const getAccountResponses = createServerFn({ method: "POST" }).middleware
     if (!owner) throw new Error("Invitation inaccessible.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [r, g] = await Promise.all([
-      supabaseAdmin.from("rsvps").select("id,name,attending,guests,note,created_at").eq("invitation_id", data.id).order("created_at", { ascending: false }),
-      supabaseAdmin.from("guestbook").select("id,name,message,created_at").eq("invitation_id", data.id).order("created_at", { ascending: false }),
+      supabaseAdmin.from("rsvps").select("id,name,attending,guests,note,created_at,phone,max_guests,responded,group_name,welcome").eq("invitation_id", data.id).order("created_at", { ascending: false }),
+      supabaseAdmin.from("guestbook").select("id,name,message,created_at,group_name").eq("invitation_id", data.id).order("created_at", { ascending: false }),
     ]);
     if (r.error || g.error) throw new Error("Les réponses n’ont pas pu être chargées.");
     return { title: owner.title, rsvps: r.data ?? [], guestbook: g.data ?? [] };
@@ -86,4 +86,34 @@ export const createAccountGuestLink = createServerFn({ method: "POST" }).middlew
     if (!owner?.code) throw new Error("Invitation inaccessible.");
     const { issueGuestLink } = await import("@/lib/guest-link.server");
     return issueGuestLink(data.id, data.rsvpId);
+  });
+const plannedGuest = z.object({
+  id: z.string().regex(/^[a-z0-9]{4,32}$/),
+  name: z.string().trim().min(1).max(100),
+  phone: z.string().trim().max(20).regex(/^[0-9+ ]*$/),
+  maxGuests: z.number().int().min(0).max(4),
+  group: z.string().trim().max(40).default(""),
+  welcome: z.string().trim().max(300).default(""),
+});
+
+/** Carnet d'invités du compte : ajout d'un invité avant l'envoi. */
+export const addAccountGuest = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => plannedGuest.parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: owner } = await context.supabase.from("invitation_owners").select("invitation_id").eq("invitation_id", data.id).eq("user_id", context.userId).maybeSingle();
+    if (!owner) return { ok: false };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("rsvps").insert({ invitation_id: data.id, name: data.name, phone: data.phone, max_guests: data.maxGuests, group_name: data.group, welcome: data.welcome, attending: false, guests: 0, responded: false });
+    return { ok: !error };
+  });
+
+export const removeAccountGuest = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().regex(/^[a-z0-9]{4,32}$/), rsvpId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: owner } = await context.supabase.from("invitation_owners").select("invitation_id").eq("invitation_id", data.id).eq("user_id", context.userId).maybeSingle();
+    if (!owner) return { ok: false };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("guest_response_links").delete().eq("rsvp_id", data.rsvpId).eq("invitation_id", data.id);
+    const { error } = await supabaseAdmin.from("rsvps").delete().eq("id", data.rsvpId).eq("invitation_id", data.id);
+    return { ok: !error };
   });
