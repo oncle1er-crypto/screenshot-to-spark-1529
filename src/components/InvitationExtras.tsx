@@ -284,6 +284,7 @@ export function RsvpBlock({ inv }: { inv: Invitation }) {
 
   return (
     <Section title="Confirmer sa présence">
+      {(response as { welcome?: string } | null)?.welcome && <p className="mx-auto mb-4 max-w-sm break-words font-display text-lg italic">{(response as { welcome?: string }).welcome}</p>}
       <p className="rsvp-hint flex items-center justify-center gap-2 text-center">
         <span className="rsvp-hand inline-flex" aria-hidden="true">
           <Pointer className="h-5 w-5 rotate-180" strokeWidth={1.8} />
