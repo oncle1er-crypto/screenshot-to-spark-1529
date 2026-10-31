@@ -5,6 +5,7 @@ import { DEMO, THEMES, encodeInvitation } from "@/lib/invitation";
 import { THEME_ART } from "@/lib/theme-assets";
 import { ModelSheet } from "@/components/ModelSheet";
 import { ModelCarousel } from "@/components/ModelCarousel";
+import logoEcf from "@/assets/logo-ecf.png.asset.json";
 import type { ThemeId } from "@/lib/invitation";
 
 export const Route = createFileRoute("/")({
