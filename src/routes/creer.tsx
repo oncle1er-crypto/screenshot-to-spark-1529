@@ -9,6 +9,7 @@ import { LivePreview } from "@/components/LivePreview";
 import { DEMO, PROVIDERS, THEMES, TIMEZONES, encodeInvitation, type Invitation, type ThemeId } from "@/lib/invitation";
 import { parseYouTubeId } from "@/lib/invitation-extras";
 import { MusicAdvisor } from "@/components/MusicAdvisor";
+import { MusicUpload } from "@/components/MusicUpload";
 import { AmbianceGenerator } from "@/components/AmbianceGenerator";
 import { MyColors } from "@/components/MyColors";
 import { FabricScanner } from "@/components/FabricScanner";
@@ -283,11 +284,11 @@ function Creer() {
 
           <EditorPanel icon="🎵" title="Musique de fond" className="space-y-3" defaultOpen={false}>
             <p className="text-xs text-muted-foreground">
-              Fournissez un fichier audio instrumental (MP3 ou OGG, piano doux ou cordes, 2–4 min)
-              dont la licence permet cet usage, hébergé en ligne. Sans adresse de piste, aucun lecteur
-              ne s'affiche sur l'invitation.
+              Importez votre musique depuis votre appareil ou collez un lien audio ou YouTube.
             </p>
             <MusicAdvisor eventType={inv.type} />
+            <MusicUpload id={inv.id} ownerKey={ownerKey} connected={Boolean(user)} onConnect={() => { void save(); }}
+              onUploaded={(url) => setInv((v) => ({ ...v, music: { enabled: true, url, volume: v.music?.volume ?? 0.25 } }))} />
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={inv.music?.enabled ?? false}
                 onChange={(e) => setInv({ ...inv, music: { enabled: e.target.checked, url: inv.music?.url ?? "", volume: inv.music?.volume ?? 0.25 } })} />
@@ -297,7 +298,7 @@ function Creer() {
               <>
                 <label className="block text-sm">Adresse de la piste (fichier MP3/OGG ou lien YouTube)
                   <input className={field} value={inv.music.url} placeholder="https://…/piano-doux.mp3 ou https://youtube.com/watch?v=…"
-                    onChange={(e) => setInv({ ...inv, music: { ...inv.music!, url: e.target.value } })} />
+                    onChange={(e) => setInv({ ...inv, music: { enabled: true, volume: inv.music?.volume ?? 0.25, url: e.target.value } })} />
                 </label>
                 {parseYouTubeId(inv.music.url) && (
                   <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
@@ -309,7 +310,7 @@ function Creer() {
                 <label className="block text-sm">Volume initial — {Math.round((inv.music.volume ?? 0.25) * 100)} %
                   <input type="range" min={5} max={100} value={Math.round((inv.music.volume ?? 0.25) * 100)}
                     aria-label="Volume initial de la musique"
-                    onChange={(e) => setInv({ ...inv, music: { ...inv.music!, volume: Number(e.target.value) / 100 } })}
+                    onChange={(e) => setInv({ ...inv, music: { ...inv.music, enabled: true, url: inv.music?.url ?? "", volume: Number(e.target.value) / 100 } })}
                     className="w-full accent-[oklch(0.52_0.1_12)]" />
                 </label>
                 {inv.music.url.trim() ? (
