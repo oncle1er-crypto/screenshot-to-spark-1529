@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { registerOwner, uploadPhoto } from "@/lib/responses.functions";
 import { randomId } from "@/lib/invitation";
 import { SiteHeader } from "@/components/SiteHeader";
-import { InvitationCard } from "@/components/InvitationCard";
+import { LivePreview } from "@/components/LivePreview";
 import { DEMO, PROVIDERS, THEMES, TIMEZONES, encodeInvitation, type Invitation, type ThemeId } from "@/lib/invitation";
 import { parseYouTubeId } from "@/lib/invitation-extras";
 import { MusicAdvisor } from "@/components/MusicAdvisor";
@@ -371,7 +371,7 @@ function Creer() {
         </main>
 
         <aside className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
-          <InvitationCard inv={inv} />
+          <LivePreview code={code} />
         </aside>
       </div>
       <div className="h-20 lg:hidden" aria-hidden />
@@ -407,7 +407,7 @@ function Creer() {
               className="mb-4 ml-auto block rounded-full border bg-card px-4 py-2 text-sm">
               Fermer ✕
             </button>
-            <InvitationCard inv={inv} />
+            <LivePreview code={code} tall />
           </div>
         </div>
       )}
