@@ -78,7 +78,7 @@ export async function exportEliteVideo(inv: Invitation, canvas: HTMLCanvasElemen
   const model = inv.elite ? ELITE_BY_ID[inv.elite] : undefined;
   if (!model) throw new Error("Choisissez d’abord un modèle Élite.");
   const { Output, Mp4OutputFormat, BufferTarget, CanvasSource, AudioBufferSource, canEncodeVideo, canEncodeAudio } = await import("mediabunny");
-  if (!await canEncodeVideo("avc", { width: W, height: H })) throw new Error("L’export MP4 n’est pas disponible sur ce navigateur. Essayez Chrome ou Edge récent.");
+  const hardware = await canEncodeVideo("avc", { width: W, height: H });
   const [envelope, scene] = await Promise.all([loadImage(model.envelope), model.scene ? loadImage(model.scene) : Promise.resolve(null)]);
   if (!envelope || (model.scene && !scene)) throw new Error("Le décor n’a pas pu être chargé. Réessayez.");
   await document.fonts.ready;
@@ -106,6 +106,10 @@ export async function exportEliteVideo(inv: Invitation, canvas: HTMLCanvasElemen
       music.connect(gain).connect(offline.destination); music.start(ELITE_MUSIC_START);
       buffer = await offline.startRendering();
       if (!await canEncodeAudio("aac")) { const { registerAacEncoder } = await import("@mediabunny/aac-encoder"); registerAacEncoder(); }
+    }
+    if (!hardware) {
+      const { recordEliteFallback } = await import("@/lib/elite-video-fallback");
+      return await recordEliteFallback(canvas, inv, (t) => drawEliteVideo(ctx, inv, model, { envelope, scene, motion }, t), motion, buffer, onProgress, signal);
     }
     const audioSource = buffer ? new AudioBufferSource({ codec: "aac", bitrate: 128_000 }) : null;
     if (audioSource) output.addAudioTrack(audioSource);
