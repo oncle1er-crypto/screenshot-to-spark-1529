@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { uploadPhoto } from "@/lib/responses.functions";
-import { randomId } from "@/lib/invitation";
+import { randomId, decodeInvitation } from "@/lib/invitation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { LivePreview } from "@/components/LivePreview";
 import { DEMO, PROVIDERS, THEMES, TIMEZONES, encodeInvitation, type Invitation, type ThemeId } from "@/lib/invitation";
@@ -133,14 +133,29 @@ function Creer() {
     finally { setSaving(false); }
   };
 
-  const reset = () => {
-    if (!confirm("Supprimer cette invitation et repartir d'un modèle vierge ? Les réponses déjà reçues restent consultables avec votre ancien lien de suivi.")) return;
+  // Réinitialiser : annule toutes les modifications (retour à la dernière version sauvegardée,
+  // ou à un modèle vierge quand rien n'a encore été sauvegardé).
+  const reinit = () => {
+    if (publishedCode) {
+      if (!confirm("Annuler toutes les modifications et revenir à la dernière version sauvegardée ?")) return;
+      const restored = decodeInvitation(publishedCode);
+      if (!restored) return;
+      setInv(restored);
+      setSaved("Modifications annulées — dernière version sauvegardée restaurée");
+      setTimeout(() => setSaved(""), 2500);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (!confirm("Effacer toutes les modifications et repartir d'un modèle vierge ? Les réponses déjà reçues restent consultables avec votre ancien lien de suivi.")) return;
     localStorage.removeItem(DRAFT_KEY);
     setInv({ ...DEMO, music: { enabled: false, url: "", volume: 0.25 }, id: randomId() });
     setOwnerKey(randomId(24));
     setPublishedCode(""); setShortLink(null); setSaved("");
     window.scrollTo({ top: 0 });
   };
+
+  // Quitter : laisse l'éditeur et retourne à l'espace personnel (accueil si non connecté).
+  const quit = () => { void navigate({ to: user ? "/espace" : "/" }); };
 
   const openMenu = () => {
     const els = Array.from(document.querySelectorAll<HTMLElement>("main section > h2"));
@@ -399,10 +414,10 @@ function Creer() {
       </div>
       <div className="h-20 lg:hidden" aria-hidden />
       {saved && <p role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-foreground px-4 py-2 text-xs text-background shadow-lg">{saved}</p>}
-      <nav aria-label="Actions rapides" className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 gap-1 rounded-2xl border bg-card/95 p-1.5 shadow-lg backdrop-blur lg:hidden">
-        {([["✎", "Modifier", openMenu], ["◉", "Aperçu", () => setPreview(true)], ["✓", "Sauver", save], ["✕", "Supprimer", reset]] as const).map(([i, l, f]) => (
+      <nav aria-label="Actions rapides" className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 gap-1 rounded-2xl border bg-card/95 p-1.5 shadow-lg backdrop-blur lg:hidden">
+        {([["✎", "Modifier", openMenu], ["◉", "Aperçu", () => setPreview(true)], ["✓", "Sauver", save], ["↺", "Réinitialiser", reinit], ["←", "Quitter", quit]] as const).map(([i, l, f]) => (
           <button key={l} type="button" onClick={() => void f()}
-            className={`flex flex-col items-center rounded-xl py-2 text-[0.7rem] transition active:scale-95 ${l === "Sauver" ? "bg-primary text-primary-foreground" : ""}`}>
+            className={`flex flex-col items-center rounded-xl py-2 text-[0.65rem] transition active:scale-95 ${l === "Sauver" ? "bg-primary text-primary-foreground" : ""}`}>
             <span aria-hidden className="text-base leading-none">{i}</span>{l}
           </button>
         ))}
