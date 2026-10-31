@@ -48,7 +48,9 @@ export const submitRsvp = createServerFn({ method: "POST" })
     if (data.token) {
       const { data: link } = await db.from("guest_response_links").select("rsvp_id,expires_at").eq("invitation_id", data.id).eq("token_hash", await sha256(data.token)).maybeSingle();
       if (!link || !guestLinkValid(link.expires_at)) return { ok: false };
-      const { error } = await db.from("rsvps").update({ name: data.name, attending: data.attending, guests: data.attending ? data.guests : 0, note: data.note }).eq("invitation_id", data.id).eq("id", link.rsvp_id);
+      const { data: cur } = await db.from("rsvps").select("max_guests").eq("invitation_id", data.id).eq("id", link.rsvp_id).maybeSingle();
+      const cap = cur?.max_guests ?? 4;
+      const { error } = await db.from("rsvps").update({ name: data.name, attending: data.attending, guests: data.attending ? Math.min(data.guests, cap) : 0, note: data.note, responded: true }).eq("invitation_id", data.id).eq("id", link.rsvp_id);
       return { ok: !error };
     }
     const { error } = await db.from("rsvps").insert({
@@ -88,7 +90,7 @@ export const listResponses = createServerFn({ method: "POST" })
     const { data: owner } = await db.from("invitation_owners").select("key_hash,title").eq("invitation_id", data.id).maybeSingle();
     if (!owner || owner.key_hash !== (await sha256(data.key))) return { ok: false as const };
     const [r, g] = await Promise.all([
-      db.from("rsvps").select("id,name,attending,guests,note,created_at").eq("invitation_id", data.id).order("created_at", { ascending: false }),
+      db.from("rsvps").select("id,name,attending,guests,note,created_at,phone,max_guests,responded").eq("invitation_id", data.id).order("created_at", { ascending: false }),
       db.from("guestbook").select("id,name,message,created_at").eq("invitation_id", data.id).order("created_at", { ascending: false }),
     ]);
     return { ok: true as const, title: owner.title, rsvps: r.data ?? [], guestbook: g.data ?? [] };
@@ -146,8 +148,38 @@ export const getGuestResponse = createServerFn({ method: "POST" })
     const db = await admin();
     const { data: link } = await db.from("guest_response_links").select("rsvp_id,expires_at").eq("invitation_id", data.id).eq("token_hash", await sha256(data.token)).maybeSingle();
     if (!link || !guestLinkValid(link.expires_at)) return null;
-    const { data: response } = await db.from("rsvps").select("name,attending,guests,note").eq("id", link.rsvp_id).eq("invitation_id", data.id).maybeSingle();
+    const { data: response } = await db.from("rsvps").select("name,attending,guests,note,max_guests,responded").eq("id", link.rsvp_id).eq("invitation_id", data.id).maybeSingle();
     return response;
+  });
+
+async function ownerOk(db: Awaited<ReturnType<typeof admin>>, id: string, key: string) {
+  const { data: owner } = await db.from("invitation_owners").select("key_hash").eq("invitation_id", id).maybeSingle();
+  return Boolean(owner && owner.key_hash === (await sha256(key)));
+}
+
+/** Carnet d'invités : ajoute un invité avant l'envoi (en attente de réponse). */
+export const addPlannedGuest = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({
+    id: idSchema, key: keySchema,
+    name: z.string().trim().min(1).max(100),
+    phone: z.string().trim().max(20).regex(/^[0-9+ ]*$/),
+    maxGuests: z.number().int().min(0).max(4),
+  }).parse(d))
+  .handler(async ({ data }) => {
+    const db = await admin();
+    if (!(await ownerOk(db, data.id, data.key))) return { ok: false as const };
+    const { error } = await db.from("rsvps").insert({ invitation_id: data.id, name: data.name, phone: data.phone, max_guests: data.maxGuests, attending: false, guests: 0, responded: false });
+    return { ok: !error };
+  });
+
+export const removePlannedGuest = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ id: idSchema, key: keySchema, rsvpId: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    const db = await admin();
+    if (!(await ownerOk(db, data.id, data.key))) return { ok: false };
+    await db.from("guest_response_links").delete().eq("rsvp_id", data.rsvpId).eq("invitation_id", data.id);
+    const { error } = await db.from("rsvps").delete().eq("id", data.rsvpId).eq("invitation_id", data.id);
+    return { ok: !error };
   });
 
 /** Couverture IA : décor seul (sans texte ni personne), stocké avec les photos de l'invitation. */

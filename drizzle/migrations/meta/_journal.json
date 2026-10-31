@@ -29,6 +29,13 @@
       "when": 1793327476539,
       "tag": "0003_private_guest_response_links",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793482387737,
+      "tag": "0004_guest_planning",
+      "breakpoints": true
     }
   ]
 }

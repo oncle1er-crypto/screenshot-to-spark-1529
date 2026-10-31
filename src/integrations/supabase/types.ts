@@ -122,8 +122,11 @@ export type Database = {
           guests: number
           id: string
           invitation_id: string
+          max_guests: number
           name: string
           note: string
+          phone: string
+          responded: boolean
         }
         Insert: {
           attending: boolean
@@ -131,8 +134,11 @@ export type Database = {
           guests?: number
           id?: string
           invitation_id: string
+          max_guests?: number
           name: string
           note?: string
+          phone?: string
+          responded?: boolean
         }
         Update: {
           attending?: boolean
@@ -140,8 +146,11 @@ export type Database = {
           guests?: number
           id?: string
           invitation_id?: string
+          max_guests?: number
           name?: string
           note?: string
+          phone?: string
+          responded?: boolean
         }
         Relationships: []
       }

@@ -248,8 +248,10 @@ export function RsvpBlock({ inv }: { inv: Invitation }) {
   const { response, token, name: guestName } = useGuestResponse();
   const send = useServerFn(submitRsvp);
   const [name, setName] = useState(response?.name ?? guestName ?? "");
-  const [attending, setAttending] = useState<"yes" | "no">(response?.attending === false ? "no" : "yes");
-  const [guests, setGuests] = useState(response?.guests ?? 0);
+  const answered = response ? (response as { responded?: boolean }).responded !== false : false;
+  const maxGuests = Math.max(0, Math.min(4, (response as { max_guests?: number } | null)?.max_guests ?? 4));
+  const [attending, setAttending] = useState<"yes" | "no">(answered && response?.attending === false ? "no" : "yes");
+  const [guests, setGuests] = useState(Math.min(response?.guests ?? 0, maxGuests));
   const [note, setNote] = useState(response?.note ?? "");
   const [error, setError] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
@@ -309,11 +311,11 @@ export function RsvpBlock({ inv }: { inv: Invitation }) {
             ))}
           </div>
         </fieldset>
-        {inv.allowGuests && attending === "yes" && (
+        {inv.allowGuests && attending === "yes" && maxGuests > 0 && (
           <label className="block text-sm">
-            Accompagnants
+            Accompagnants{response ? ` (jusqu’à ${maxGuests} pour vous)` : ""}
             <select className={input} value={guests} onChange={(e) => setGuests(Number(e.target.value))}>
-              {[0, 1, 2, 3, 4].map((g) => <option key={g} value={g}>{g === 0 ? "Je viens seul(e)" : `+${g} accompagnant${g > 1 ? "s" : ""}`}</option>)}
+              {Array.from({ length: maxGuests + 1 }, (_, g) => g).map((g) => <option key={g} value={g}>{g === 0 ? "Je viens seul(e)" : `+${g} accompagnant${g > 1 ? "s" : ""}`}</option>)}
             </select>
           </label>
         )}
