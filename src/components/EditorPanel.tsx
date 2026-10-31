@@ -5,8 +5,9 @@ import { useState } from "react";
  * Le <h2> reste enfant direct de <section> pour le menu « Modifier… ».
  */
 export function EditorPanel({
-  icon, title, hint, shown, onShown, className = "space-y-3", children,
+  icon, title, hint, shown, onShown, className = "space-y-3", children, defaultOpen = true,
 }: {
+  defaultOpen?: boolean;
   icon: string;
   title: string;
   hint?: string;
@@ -15,7 +16,7 @@ export function EditorPanel({
   className?: string;
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(defaultOpen);
   const visible = shown ?? true;
   return (
     <section className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-2xl border bg-card px-4 py-3 shadow-sm sm:px-5">

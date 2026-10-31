@@ -176,7 +176,27 @@ function Creer() {
             <Link to="/modeles" className="min-h-11 inline-flex items-center rounded-full border px-4 text-sm font-medium text-primary hover:border-primary">Changer de modèle</Link>
           </div>
 
-          <EditorPanel icon="✦" title="Modèle Élite (cinématique)" className="space-y-3">
+          <h2 className="pt-4 text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground" data-testid="editor-group">1 · Informations</h2>
+          <EditorPanel icon="💍" title="Informations principales" className="grid gap-4 sm:grid-cols-2">
+            <label className="sm:col-span-2 text-sm">Titre / noms<input className={field} value={inv.title} onChange={set("title")} /></label>
+            <label className="sm:col-span-2 text-sm">Organisateurs<input className={field} value={inv.hosts} onChange={set("hosts")} /></label>
+            <label className="text-sm">Date<input type="date" className={field} value={inv.date} onChange={set("date")} /></label>
+            <label className="text-sm">Heure<input type="time" className={field} value={inv.time} onChange={set("time")} /></label>
+            <label className="text-sm">Fuseau horaire
+              <select className={field} value={inv.tz ?? ""} onChange={set("tz")}>
+                <option value="">Celui du visiteur</option>
+                {TIMEZONES.map((z) => <option key={z} value={z}>{z.replace("_", " ")}</option>)}
+              </select>
+            </label>
+            <label className="text-sm">Lieu de la cérémonie<input className={field} value={inv.place} onChange={set("place")} /></label>
+            <label className="sm:col-span-2 text-sm">Adresse<input className={field} value={inv.address} onChange={set("address")} /></label>
+            <label className="sm:col-span-2 text-sm">Phrase d'accueil (écran d'entrée)<input className={field} value={inv.welcome ?? ""} onChange={set("welcome")} placeholder="Cordialement invité(e)" /></label>
+            <label className="sm:col-span-2 text-sm">Présentation des familles (facultatif)<input className={field} value={inv.families ?? ""} onChange={set("families")} placeholder="Les familles Koné et N'Guessan, unies par leurs enfants" /></label>
+            <label className="sm:col-span-2 text-sm">Message<textarea rows={3} className={field} value={inv.message} onChange={set("message")} /></label>
+            <label className="sm:col-span-2 text-sm">Dress code<input className={field} value={inv.dress} onChange={set("dress")} /></label>
+          </EditorPanel>
+          <h2 className="pt-4 text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground" data-testid="editor-group">2 · Apparence</h2>
+          <EditorPanel icon="✦" title="Modèle Élite (cinématique)" className="space-y-3" defaultOpen={false}>
             <p className="text-xs text-muted-foreground">Vos invités verront l'enveloppe animée, puis vos prénoms, date, lieu et programme réels, avec le formulaire de réponse.</p>
             <div className="flex flex-wrap gap-2">
               <button onClick={() => setInv({ ...inv, elite: undefined })} className={`rounded-full border px-4 py-1.5 text-sm ${!inv.elite ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>Aucun</button>
@@ -198,25 +218,7 @@ function Creer() {
               onFabric={(f) => setInv((v) => ({ ...v, fabric: f }))} />
           )}
           {inv.id && ownerKey && <CoverGenerator inv={inv} ownerKey={ownerKey} onChange={(c) => setInv((v) => ({ ...v, cover: c }))} />}
-
-          <EditorPanel icon="💍" title="Informations principales" className="grid gap-4 sm:grid-cols-2">
-            <label className="sm:col-span-2 text-sm">Titre / noms<input className={field} value={inv.title} onChange={set("title")} /></label>
-            <label className="sm:col-span-2 text-sm">Organisateurs<input className={field} value={inv.hosts} onChange={set("hosts")} /></label>
-            <label className="text-sm">Date<input type="date" className={field} value={inv.date} onChange={set("date")} /></label>
-            <label className="text-sm">Heure<input type="time" className={field} value={inv.time} onChange={set("time")} /></label>
-            <label className="text-sm">Fuseau horaire
-              <select className={field} value={inv.tz ?? ""} onChange={set("tz")}>
-                <option value="">Celui du visiteur</option>
-                {TIMEZONES.map((z) => <option key={z} value={z}>{z.replace("_", " ")}</option>)}
-              </select>
-            </label>
-            <label className="text-sm">Lieu de la cérémonie<input className={field} value={inv.place} onChange={set("place")} /></label>
-            <label className="sm:col-span-2 text-sm">Adresse<input className={field} value={inv.address} onChange={set("address")} /></label>
-            <label className="sm:col-span-2 text-sm">Phrase d'accueil (écran d'entrée)<input className={field} value={inv.welcome ?? ""} onChange={set("welcome")} placeholder="Cordialement invité(e)" /></label>
-            <label className="sm:col-span-2 text-sm">Présentation des familles (facultatif)<input className={field} value={inv.families ?? ""} onChange={set("families")} placeholder="Les familles Koné et N'Guessan, unies par leurs enfants" /></label>
-            <label className="sm:col-span-2 text-sm">Message<textarea rows={3} className={field} value={inv.message} onChange={set("message")} /></label>
-            <label className="sm:col-span-2 text-sm">Dress code<input className={field} value={inv.dress} onChange={set("dress")} /></label>
-          </EditorPanel>
+          <h2 className="pt-4 text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground" data-testid="editor-group">3 · Contenu</h2>
 
           <EditorPanel icon="🥂" title="Réception" className="grid gap-4 sm:grid-cols-2" shown={!isHidden(inv, "reception")} onShown={(v) => toggle("reception", v)}>
             <label className="text-sm">Lieu de la réception<input className={field} value={inv.receptionPlace ?? ""} onChange={set("receptionPlace")} placeholder="Salle des fêtes…" /></label>
@@ -258,7 +260,7 @@ function Creer() {
               onClick={() => setInv({ ...inv, program: [...inv.program, { time: "", label: "" }] })}>+ Ajouter une étape</button>
           </EditorPanel>
 
-          <EditorPanel icon="🎵" title="Musique de fond" className="space-y-3">
+          <EditorPanel icon="🎵" title="Musique de fond" className="space-y-3" defaultOpen={false}>
             <p className="text-xs text-muted-foreground">
               Fournissez un fichier audio instrumental (MP3 ou OGG, piano doux ou cordes, 2–4 min)
               dont la licence permet cet usage, hébergé en ligne. Sans adresse de piste, aucun lecteur
@@ -349,6 +351,7 @@ function Creer() {
               onClick={() => setInv({ ...inv, payments: [...inv.payments, { provider: "Wave", number: "", holder: "" }] })}>+ Ajouter un moyen</button>
           </EditorPanel>
 
+          <h2 className="pt-4 text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground" data-testid="editor-group">4 · Partage</h2>
           <EditorPanel icon="💌" title="Partager" className="space-y-3">
             <label className="text-sm">Nom de l'invité (facultatif, affiché sur l'enveloppe)
               <input className={field} value={guest} onChange={(e) => setGuest(e.target.value)} placeholder="M. et Mme Traoré" />
@@ -374,10 +377,10 @@ function Creer() {
               <p className="mt-1 text-sm text-muted-foreground">Gardez ce lien secret : il affiche les confirmations et le livre d'or de vos invités.</p>
               <div className="mt-3 flex flex-wrap gap-3">
                 <Link to="/reponses" search={{ i: inv.id, k: ownerKey, q: "", status: "all" }} onClick={() => void save()} className="rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground">Liste des invités</Link>
-                <Link to="/imprimer" search={{ d: code, pdf: "1" }} onClick={() => void save()} className="rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground">📄 Télécharger la carte PDF (A4)</Link>
+                <Link to="/imprimer" search={{ d: code, pdf: "1" }} onClick={() => void save()} className="rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground">📄 Imprimer la carte A4 (ou l'enregistrer en PDF)</Link>
                 <Link to="/imprimer" search={{ d: code }} onClick={() => void save()} className="rounded-full border px-5 py-2.5 text-sm">Invitation complète à imprimer (A4)</Link>
                 <Link to="/gabarits" search={{ d: code, theme: inv.theme }} className="rounded-full border px-5 py-2.5 text-sm">Gabarit papier épais</Link>
-                <Link to="/video" search={{ d: code }} className="rounded-full border px-5 py-2.5 text-sm">Vidéo Stories &amp; Reels</Link>
+                <Link to="/video" search={{ d: code }} className="rounded-full border px-5 py-2.5 text-sm">Créer la vidéo diaporama (Stories)</Link>
               </div>
             </section>
           )}
