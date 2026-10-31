@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import QRCode from "qrcode";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { DEMO, encodeInvitation, THEMES, type ThemeId } from "@/lib/invitation";
-import { THEME_ART } from "@/lib/theme-assets";
+import { InvitationCard } from "@/components/InvitationCard";
 
 /** Caractéristiques affichées dans la fiche de chaque modèle. */
 export const MODEL_DETAILS: Record<ThemeId, { finish: string[]; fonts: string; music: string }> = {
@@ -35,7 +35,6 @@ export function ModelSheet({ theme, onClose }: { theme: ThemeId | null; onClose:
   }, [theme, code]);
 
   if (!t || !theme) return null;
-  const art = THEME_ART[theme];
   const d = MODEL_DETAILS[theme];
   const premium = t.tier === "premium";
 
@@ -43,13 +42,8 @@ export function ModelSheet({ theme, onClose }: { theme: ThemeId | null; onClose:
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[92svh] max-w-3xl overflow-y-auto p-0 sm:rounded-2xl">
         <div className="grid md:grid-cols-[1fr_1.1fr]">
-          <div className={`theme-${theme} relative aspect-[3/4.1] overflow-hidden md:rounded-l-2xl`}>
-            {art ? <img src={art} alt="" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" /> : <div className="inv inv-pattern absolute inset-0" />}
-            <div className="inv-accent absolute inset-0 flex flex-col items-center justify-center p-10 text-center" style={{ color: "var(--inv-fg)" }}>
-              <p className="inv-accent text-[0.6rem] uppercase tracking-[0.45em]">Mariage</p>
-              <p className={theme === "jardin" ? "mt-2 font-lora text-4xl" : premium ? "mt-2 font-script text-5xl" : "mt-2 font-display text-3xl italic"}>Awa &amp; Kouadio</p>
-              <p className="mt-2 font-display text-xs tracking-[0.2em]">14 · 02 · 2027</p>
-            </div>
+          <div className="model-preview overflow-hidden md:rounded-l-2xl">
+            <InvitationCard inv={{ ...DEMO, theme }} />
           </div>
           <div className="space-y-5 p-6">
             <div>
