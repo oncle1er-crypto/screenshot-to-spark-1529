@@ -8,11 +8,9 @@ export function SiteHeader() {
   const { user } = useAccount();
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5">
         <Link to="/" aria-label="ECF Invitations — accueil" className="flex items-center">
-          <span className="rounded-lg bg-white px-2.5 py-1.5 shadow-sm ring-1 ring-border/60">
-            <img src={logoEcf.url} alt="ECF Invitations" width={1701} height={324} className="h-7 w-auto sm:h-8" />
-          </span>
+          <img src={logoEcf.url} alt="ECF Invitations" width={1701} height={324} className="h-11 w-auto sm:h-14" />
         </Link>
         <nav className="hidden gap-8 text-sm md:flex">
           <a href="/#modeles" className="hover:text-accent">Modèles</a>
