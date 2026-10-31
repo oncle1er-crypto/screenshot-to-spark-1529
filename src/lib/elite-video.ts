@@ -86,8 +86,14 @@ export async function exportEliteVideo(inv: Invitation, canvas: HTMLCanvasElemen
   const ctx = canvas.getContext("2d"); if (!ctx) throw new Error("La création vidéo est indisponible.");
   let motion: HTMLVideoElement | null = null;
   if (model.video) {
-    motion = document.createElement("video"); motion.crossOrigin = "anonymous"; motion.muted = true; motion.preload = "auto"; motion.src = model.video;
-    await new Promise<void>((resolve, reject) => { const timer = setTimeout(() => reject(new Error("La vidéo du décor ne répond pas.")), 15000); motion?.addEventListener("loadeddata", () => { clearTimeout(timer); resolve(); }, { once: true }); motion?.addEventListener("error", () => { clearTimeout(timer); reject(new Error("La vidéo du décor n’a pas pu être chargée.")); }, { once: true }); });
+    const urls = [model.webm, model.video].filter((url): url is string => Boolean(url));
+    let loaded = false;
+    for (const url of urls) {
+      motion = document.createElement("video"); motion.crossOrigin = "anonymous"; motion.muted = true; motion.preload = "auto";
+      loaded = await new Promise<boolean>((resolve) => { const timer = setTimeout(() => resolve(false), 15000); motion?.addEventListener("loadeddata", () => { clearTimeout(timer); resolve(true); }, { once: true }); motion?.addEventListener("error", () => { clearTimeout(timer); resolve(false); }, { once: true }); if (motion) { motion.src = url; motion.load(); } });
+      if (loaded) break;
+    }
+    if (!loaded) throw new Error("La vidéo du décor n’a pas pu être chargée.");
   }
   const target = new BufferTarget(), output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target });
   const source = new CanvasSource(canvas, { codec: "avc", bitrate: 3_000_000 }); output.addVideoTrack(source, { frameRate: ELITE_VIDEO_FPS });
