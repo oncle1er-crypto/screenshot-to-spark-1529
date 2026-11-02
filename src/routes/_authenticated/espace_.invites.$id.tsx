@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 const guestQuery = (id: string) => queryOptions({ queryKey: ["account-guests", id], queryFn: () => getAccountResponses({ data: { id } }), refetchInterval: 30_000 });
 export const Route = createFileRoute("/_authenticated/espace_/invites/$id")({
+  staticData: { sitemap: false },
   loader: async ({ context, params }) => { await context.queryClient.ensureQueryData(guestQuery(params.id)); },
   head: () => ({ meta: [{ title: "Carnet d’invités — ECF Invitations IA" }, { name: "description", content: "Les confirmations et messages privés de votre invitation." }, { property: "og:title", content: "Mes invités — ECF" }, { property: "og:description", content: "Suivi privé des invités de votre création." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   errorComponent: () => <GuestError />,

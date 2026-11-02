@@ -30,6 +30,7 @@ const CATS: Cat[] = [
 ];
 
 export const Route = createFileRoute("/modeles")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Modèles d'invitations par événement — ECF Invitations IA" },

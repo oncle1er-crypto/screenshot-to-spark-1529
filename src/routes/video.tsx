@@ -5,6 +5,7 @@ import { VIDEO_FPS, VIDEO_H, VIDEO_W, buildScenes, fileName, pickMimeType, total
 import { drawFrame, loadAssets, type Assets } from "@/lib/video-render";
 
 export const Route = createFileRoute("/video")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { d?: string | undefined } => ({
     d: typeof s["d"] === "string" ? s["d"] : undefined,
   }),

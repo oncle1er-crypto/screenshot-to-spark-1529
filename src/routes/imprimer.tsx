@@ -18,6 +18,7 @@ const guestbookQuery = (d?: string) => {
 };
 
 export const Route = createFileRoute("/imprimer")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { d?: string; pdf?: string } => ({
     ...(typeof s["d"] === "string" ? { d: s["d"] } : {}),
     ...(s["pdf"] === "1" || s["pdf"] === 1 ? { pdf: "1" } : {}),

@@ -13,6 +13,7 @@ import { useAccount } from "@/components/AccountProvider";
 
 const accountQuery = queryOptions({ queryKey: ["account"], queryFn: () => getAccount() });
 export const Route = createFileRoute("/_authenticated/espace")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => { await context.queryClient.ensureQueryData(accountQuery); },
   head: () => ({ meta: [{ title: "Mes créations — ECF Invitations IA" }, { name: "description", content: "Votre espace personnel : profil, invitations et suivi des invités." }, { property: "og:title", content: "Mes créations — ECF" }, { property: "og:description", content: "Retrouvez vos invitations et leurs confirmations." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   errorComponent: () => <AccountError />,

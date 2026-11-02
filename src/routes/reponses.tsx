@@ -14,6 +14,7 @@ const responsesQuery = (i?: string, k?: string) => queryOptions({
 });
 
 export const Route = createFileRoute("/reponses")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>) => ({
     i: typeof s["i"] === "string" ? s["i"] : undefined,
     k: typeof s["k"] === "string" ? s["k"] : undefined,

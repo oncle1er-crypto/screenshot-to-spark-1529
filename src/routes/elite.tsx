@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { ELITE, ELITE_DEFAULT } from "@/lib/elite";
 
 export const Route = createFileRoute("/elite")({
+  staticData: { sitemap: true },
   head: () => ({ meta: [
     { title: "Espace Élite — Invitations cinématographiques | ECF" },
     { name: "description", content: "Invitations Premium animées : enveloppe à cachet de cire, décors cinéma, calligraphie tracée et confirmation de présence." },
