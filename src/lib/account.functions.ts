@@ -121,7 +121,7 @@ export const removeAccountGuest = createServerFn({ method: "POST" }).middleware(
 
 /** Statut WhatsApp manuel (compte) : l'organisateur note un envoi. */
 export const markAccountGuestSent = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().regex(/^[a-z0-9]{4,32}$/), rsvpId: z.string().uuid(), channel: z.enum(["whatsapp", "copie", "manuel", "story"]) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ id: z.string().regex(/^[a-z0-9]{4,32}$/), rsvpId: z.string().uuid(), channel: z.enum(["whatsapp", "copie", "manuel", "story", "email"]) }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: owner } = await context.supabase.from("invitation_owners").select("invitation_id").eq("invitation_id", data.id).eq("user_id", context.userId).maybeSingle();
     if (!owner) return { ok: false };

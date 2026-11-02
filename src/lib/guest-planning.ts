@@ -51,7 +51,7 @@ export function whatsappStage(events: GuestEvent[], responded = false): Whatsapp
   return "not_sent";
 }
 
-const CHANNEL: Record<string, string> = { whatsapp: "sur WhatsApp", copie: "(lien copié)", manuel: "(noté manuellement)", story: "en story" };
+const CHANNEL: Record<string, string> = { whatsapp: "sur WhatsApp", copie: "(lien copié)", manuel: "(noté manuellement)", story: "en story", email: "par e-mail" };
 export function eventLabel(e: Pick<GuestEvent, "kind" | "detail">): string {
   if (e.kind === "sent") return `Invitation envoyée ${CHANNEL[e.detail] ?? ""}`.trim();
   if (e.kind === "opened") return "A ouvert l’invitation";
@@ -63,4 +63,9 @@ export function eventLabel(e: Pick<GuestEvent, "kind" | "detail">): string {
 /** Notifications : évènements venant des invités, plus récents que la dernière consultation. */
 export function newGuestActivity(events: GuestEvent[], lastSeen: string | null): GuestEvent[] {
   return events.filter((e) => e.kind !== "sent" && (!lastSeen || e.created_at > lastSeen));
+}
+
+/** Brouillon e-mail (mailto) avec le même message personnel que WhatsApp. */
+export function emailInviteUrl(email: string, name: string, title: string, url: string, welcome = ""): string {
+  return `mailto:${encodeURIComponent(email.trim())}?subject=${encodeURIComponent(`Votre invitation — ${title || "notre événement"}`)}&body=${encodeURIComponent(personalInviteText(name, title, url, welcome))}`;
 }

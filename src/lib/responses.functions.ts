@@ -213,7 +213,7 @@ export const removePlannedGuest = createServerFn({ method: "POST" })
 
 /** Statut WhatsApp manuel : l'organisateur note qu'il a envoyé l'invitation. */
 export const markOwnerGuestSent = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ id: idSchema, key: keySchema, rsvpId: z.string().uuid(), channel: z.enum(["whatsapp", "copie", "manuel", "story"]) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ id: idSchema, key: keySchema, rsvpId: z.string().uuid(), channel: z.enum(["whatsapp", "copie", "manuel", "story", "email"]) }).parse(d))
   .handler(async ({ data }) => {
     const db = await admin();
     if (!(await ownerOk(db, data.id, data.key))) return { ok: false };
