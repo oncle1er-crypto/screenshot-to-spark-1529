@@ -16,6 +16,7 @@ import { getGuestResponse } from "@/lib/responses.functions";
 import { GuestResponseContext, useGuestResponse } from "@/components/GuestResponseProvider";
 
 export const Route = createFileRoute("/invitation")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { d?: string | undefined; n?: string | undefined; g?: string | undefined } => ({
     d: typeof s["d"] === "string" ? s["d"] : undefined,
     n: typeof s["n"] === "string" ? s["n"] : undefined,

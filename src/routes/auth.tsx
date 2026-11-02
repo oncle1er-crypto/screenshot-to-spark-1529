@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { next?: "/creer" } => (s["next"] === "/creer" ? { next: "/creer" } : {}),
   head: () => ({ meta: [{ title: "Connexion — ECF Invitations IA" }, { name: "description", content: "Connectez-vous pour retrouver vos invitations et les réponses privées de vos invités." }, { property: "og:title", content: "Votre compte ECF Invitations IA" }, { property: "og:description", content: "Vos créations et vos invités dans votre espace personnel." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Auth,

@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { publishInvitationLink, selectInvitationModel } from "@/lib/editor-publication";
 
 export const Route = createFileRoute("/creer")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { theme?: ThemeId; type?: string; tpl?: string; elite?: string } => ({ ...(typeof s["elite"] === "string" && ELITE_BY_ID[s["elite"]] ? { elite: s["elite"] } : {}), ...(typeof s["tpl"] === "string" ? { tpl: s["tpl"] } : {}), ...(typeof s["theme"] === "string" ? { theme: s["theme"] as ThemeId } : {}), ...(typeof s["type"] === "string" ? { type: s["type"] } : {}) }),
   head: () => ({
     meta: [

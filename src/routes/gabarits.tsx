@@ -5,6 +5,7 @@ import { MODEL_DETAILS } from "@/components/ModelSheet";
 import { DEMO, THEMES, decodeInvitation, type ThemeId } from "@/lib/invitation";
 
 export const Route = createFileRoute("/gabarits")({
+  staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): { d?: string | undefined; theme?: string | undefined } => ({
     ...(typeof s["d"] === "string" ? { d: s["d"] } : {}),
     ...(typeof s["theme"] === "string" ? { theme: s["theme"] } : {}),

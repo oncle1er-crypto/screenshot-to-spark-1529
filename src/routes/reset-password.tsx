@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useAccount } from "@/components/AccountProvider";
 
 export const Route = createFileRoute("/reset-password")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Nouveau mot de passe — ECF Invitations IA" }, { name: "description", content: "Choisissez un nouveau mot de passe pour retrouver votre compte et vos invitations ECF." }, { property: "og:title", content: "Récupérer votre compte — ECF" }, { property: "og:description", content: "Réinitialisation sécurisée du mot de passe de votre compte ECF." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: ResetPassword,
 });

@@ -10,6 +10,7 @@ import logoEcfDark from "@/assets/logo-ecf-dark-clean.png.asset.json";
 import type { ThemeId } from "@/lib/invitation";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "ECF Invitations IA — Invitations numériques premium" },
