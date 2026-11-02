@@ -21,6 +21,7 @@ import { Route as InvitationRouteImport } from './routes/invitation'
 import { Route as ModelesRouteImport } from './routes/modeles'
 import { Route as ReponsesRouteImport } from './routes/reponses'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as VideoRouteImport } from './routes/video'
 import { Route as AuthenticatedEspaceRouteImport } from './routes/_authenticated/espace'
 import { Route as EliteIdRouteImport } from './routes/elite_.$id'
@@ -86,6 +87,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VideoRoute = VideoRouteImport.update({
   id: '/video',
   path: '/video',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/modeles': typeof ModelesRoute
   '/reponses': typeof ReponsesRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/video': typeof VideoRoute
   '/espace': typeof AuthenticatedEspaceRoute
   '/elite/$id': typeof EliteIdRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/modeles': typeof ModelesRoute
   '/reponses': typeof ReponsesRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/video': typeof VideoRoute
   '/espace': typeof AuthenticatedEspaceRoute
   '/elite/$id': typeof EliteIdRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/modeles': typeof ModelesRoute
   '/reponses': typeof ReponsesRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/video': typeof VideoRoute
   '/_authenticated/espace': typeof AuthenticatedEspaceRoute
   '/elite_/$id': typeof EliteIdRoute
@@ -183,6 +192,7 @@ export interface FileRouteTypes {
     | '/modeles'
     | '/reponses'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/video'
     | '/espace'
     | '/elite/$id'
@@ -201,6 +211,7 @@ export interface FileRouteTypes {
     | '/modeles'
     | '/reponses'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/video'
     | '/espace'
     | '/elite/$id'
@@ -220,6 +231,7 @@ export interface FileRouteTypes {
     | '/modeles'
     | '/reponses'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/video'
     | '/_authenticated/espace'
     | '/elite_/$id'
@@ -240,6 +252,7 @@ export interface RootRouteChildren {
   ModelesRoute: typeof ModelesRoute
   ReponsesRoute: typeof ReponsesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VideoRoute: typeof VideoRoute
   EliteIdRoute: typeof EliteIdRoute
   IIdRoute: typeof IIdRoute
@@ -331,6 +344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/video': {
       id: '/video'
       path: '/video'
@@ -395,6 +415,7 @@ const rootRouteChildren: RootRouteChildren = {
   ModelesRoute: ModelesRoute,
   ReponsesRoute: ReponsesRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   VideoRoute: VideoRoute,
   EliteIdRoute: EliteIdRoute,
   IIdRoute: IIdRoute,
