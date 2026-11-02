@@ -19,7 +19,7 @@ function useGuestFns(ownerKey?: string | undefined) {
   const ownerLink = useServerFn(createOwnerGuestLink), accLink = useServerFn(createAccountGuestLink);
   const ownerSent = useServerFn(markOwnerGuestSent), accSent = useServerFn(markAccountGuestSent);
   return {
-    sent: (id: string, rsvpId: string, channel: "whatsapp" | "copie" | "manuel") => ownerKey ? ownerSent({ data: { id, key: ownerKey, rsvpId, channel } }) : accSent({ data: { id, rsvpId, channel } }),
+    sent: (id: string, rsvpId: string, channel: "whatsapp" | "copie" | "manuel" | "email") => ownerKey ? ownerSent({ data: { id, key: ownerKey, rsvpId, channel } }) : accSent({ data: { id, rsvpId, channel } }),
     add: (d: { id: string; name: string; phone: string; maxGuests: number; group: string; welcome: string }) => ownerKey ? ownerAdd({ data: { ...d, key: ownerKey } }) : accAdd({ data: d }),
     remove: (id: string, rsvpId: string) => ownerKey ? ownerDel({ data: { id, key: ownerKey, rsvpId } }) : accDel({ data: { id, rsvpId } }),
     link: (id: string, rsvpId: string) => ownerKey ? ownerLink({ data: { id, key: ownerKey, rsvpId } }) : accLink({ data: { id, rsvpId } }),

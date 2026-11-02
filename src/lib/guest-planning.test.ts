@@ -45,3 +45,13 @@ describe("statuts WhatsApp et notifications", () => {
     expect(newGuestActivity(list, "2026-10-31T09:00:00Z").map((e) => e.kind)).toEqual(["opened"]);
   });
 });
+
+import { emailInviteUrl } from "./guest-planning";
+describe("emailInviteUrl", () => {
+  it("contient le destinataire et le lien personnel", () => {
+    const u = emailInviteUrl("awa@x.ci", "Awa", "Mariage", "https://x/i/ab?g=1", "Chère Awa");
+    expect(u.startsWith("mailto:awa%40x.ci?subject=")).toBe(true);
+    expect(u).toContain(encodeURIComponent("https://x/i/ab?g=1"));
+    expect(u).toContain(encodeURIComponent("Chère Awa"));
+  });
+});
