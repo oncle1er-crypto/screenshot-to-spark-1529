@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Marque publique ECF Invitations : bouton de connexion Lovable retiré, logo et favicon ECF conservés, badge publié masqué ; vérification navigateur effectuée.
 - [x] Galerie de décors par modèle dans /modeles : regroupement par univers et événement, décor original inclus ; filtrage, sélection Émeraude dans l’éditeur et affichage téléphone vérifiés.
 - [x] Option A : cinq modèles représentatifs du catalogue, décors et palettes conservés dans la fiche et l’éditeur ; survol, sélection Sauge et affichage téléphone vérifiés.
 - [x] Export MP4 animé de l’ouverture Élite dans l’éditeur : H.264/AAC 720×1280, 16 s, noms/lieu modifiés et musique vérifiés dans le fichier téléchargé ; reproduction canvas, pas captation pixel-identique du lecteur ; validation WhatsApp sur appareil réel restante
