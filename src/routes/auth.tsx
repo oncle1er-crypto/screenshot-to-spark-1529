@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
-import "@lovable.dev/cloud-auth-js/styles.css";
 import { useAccount } from "@/components/AccountProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
@@ -33,7 +32,7 @@ function Auth() {
     sessionStorage.removeItem("ecf-auth-next");
     void navigate({ to: back ? "/creer" : "/espace", replace: true });
   }, [user, navigate]);
-  const oauth = async (provider: "google" | "lovable") => {
+  const oauth = async (provider: "google") => {
     setError(""); setBusy(true);
     try { const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/auth` }); if (result.error) setError("La connexion n’a pas abouti. Réessayez."); } catch { setError("La connexion n’a pas abouti. Réessayez."); } finally { setBusy(false); }
   };
@@ -63,7 +62,6 @@ function Auth() {
     {!signup && <Button variant="link" className="mt-3 px-0" disabled={busy} onClick={() => { setForgot(!forgot); setError(""); setNotice(""); }}>{forgot ? "Retour à la connexion" : "Mot de passe oublié ?"}</Button>}
     <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />ou<span className="h-px flex-1 bg-border" /></div>
     <Button variant="outline" className="mb-3 h-11 w-full" disabled={busy} onClick={() => void oauth("google")}>Continuer avec Google</Button>
-    <button className="lovable-auth-button w-full" type="button" disabled={busy} onClick={() => void oauth("lovable")}>Continue with Lovable</button>
     <Button variant="link" asChild className="mt-6"><Link to="/">Retour à l’accueil</Link></Button>
   </main></div>;
 }
