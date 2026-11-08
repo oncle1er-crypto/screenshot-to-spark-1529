@@ -62,7 +62,7 @@ function Index() {
 
       <section className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-16 pt-6 md:grid-cols-2 md:gap-14 md:py-24">
         <div className="animate-rise">
-          <p className="mb-4 text-xs uppercase md:mb-6 tracking-[0.35em] text-muted-foreground">Invitations numériques · Abidjan</p>
+          <p className="mb-4 text-xs uppercase md:mb-6 tracking-[0.35em] text-muted-foreground">INVITATIONS NUMÉRIQUES · BONOUA</p>
           <h1 className="text-4xl leading-[1.05] md:text-7xl">
             Une invitation <em className="font-lobster text-[1.15em] font-normal not-italic tracking-normal text-gold-gradient">extraordinaire</em> pour chaque événement.
           </h1>
