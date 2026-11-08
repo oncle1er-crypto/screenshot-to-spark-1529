@@ -217,7 +217,7 @@ function Index() {
             <img src={logoEcf.url} alt="ECF Invitations" width={1708} height={400} className="h-12 w-auto sm:h-14 dark:hidden" loading="lazy" /><img src={logoEcfDark.url} alt="ECF Invitations" width={1708} height={400} className="hidden h-12 w-auto sm:h-14 dark:block" loading="lazy" />
           </span>
         </p>
-        <p className="mt-3">© {new Date().getFullYear()} — Abidjan, Côte d'Ivoire</p>
+        <p className="mt-3">© {new Date().getFullYear()} — Bonoua, Côte d'Ivoire</p>
       </footer>
     </div>
   );
