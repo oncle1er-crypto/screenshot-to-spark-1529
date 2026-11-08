@@ -194,6 +194,9 @@ function Index() {
               </div>
             ))}
           </div>
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            Aucun paiement en ligne pour l'instant : les formules décrivent le service compris, et toutes les fonctions restent accessibles.
+          </p>
         </div>
       </section>
 

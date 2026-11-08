@@ -47,7 +47,7 @@
 - [x] 3. Carrousel limité à 5 cartes avec compositions distinctes (photo, artisanal, pagne, kraft, moderne)
 - [x] 4. Éditeur en 4 étapes, Élite et musique repliés
 - [x] 5. Boutons impression et vidéo décrivent le résultat réel
-- [ ] 6. Paiement Mobile Money, témoignages, exemples, contact d'assistance — attend les infos de l'utilisateur
+- [ ] 6. Paiement Mobile Money, témoignages, exemples, contact d'assistance — décision 08/11/2026 : encaissement différé, aucune fonction verrouillée ; reste à trouver un canal de contact (WhatsApp ou e-mail) à afficher
 - [ ] Tests avec un vrai compte (liens personnels, accès entre comptes) — aucun compte inscrit
 - [x] Parcours connecté vérifié : connexion, sauvegarde, modification, réinitialisation, retour à l’espace
 - [x] Groupes d’invités (Famille, Amis, Collègues) avec statut global et réponse groupée au livre d’or
