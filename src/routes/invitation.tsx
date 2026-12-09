@@ -7,7 +7,7 @@ import {
   MonthCalendarBlock, ProgramBlock, ReceptionBlock, RsvpBlock, GuestbookBlock,
 } from "@/components/InvitationExtras";
 import { MusicPlayer } from "@/components/MusicPlayer";
-import { DEMO, decodeInvitation, formatDate, isHidden, isPremiumTheme, visibleInvitation, type Invitation } from "@/lib/invitation";
+import { decodeInvitation, formatDate, isHidden, isPremiumTheme, visibleInvitation, type Invitation } from "@/lib/invitation";
 import { CINEMATIC_COVER, JARDIN_PETALS, THEME_ART } from "@/lib/theme-assets";
 import { templateArt } from "@/lib/templates";
 import { ElitePlayer, eliteDataFrom } from "@/components/ElitePlayer";
@@ -360,10 +360,25 @@ function JardinPage({
   );
 }
 
+function InvitationNotFound() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-6 text-center text-foreground">
+      <h1 className="text-3xl">Invitation introuvable</h1>
+      <p className="text-sm text-muted-foreground">Ce lien est incomplet ou n'est plus valide. Demandez aux hôtes de vous renvoyer l'invitation.</p>
+      <Link to="/" className="rounded-full bg-primary px-6 py-2.5 text-sm text-primary-foreground">Accueil</Link>
+    </div>
+  );
+}
+
 function InvitationPage() {
   const { d } = Route.useSearch();
+  const decoded = d ? decodeInvitation(d) : null;
+  if (!decoded) return <InvitationNotFound />;
+  return <InvitationView inv={visibleInvitation(decoded)} />;
+}
+
+function InvitationView({ inv }: { inv: Invitation }) {
   const { name: n } = useGuestResponse();
-  const inv = visibleInvitation((d && decodeInvitation(d)) || DEMO);
   const premium = isPremiumTheme(inv.theme);
   const jardin = inv.theme === "jardin";
   const [stage, setStage] = useState<"closed" | "opening" | "open">("closed");
@@ -388,7 +403,7 @@ function InvitationPage() {
   // « ← Modifier » n'apparaît que pour l'auteur (brouillon local de la même invitation), jamais chez les invités.
   const [isOwner, setIsOwner] = useState(false);
   useEffect(() => {
-    try { const d = JSON.parse(localStorage.getItem("ecf-draft") ?? "null"); setIsOwner(!!d?.inv?.id && d.inv.id === inv.id); } catch { setIsOwner(false); }
+    try { const d = JSON.parse(localStorage.getItem("ecf-draft") ?? "null"); setIsOwner(!!inv.id && !!d?.inv?.id && d.inv.id === inv.id); } catch { setIsOwner(false); }
   }, [inv.id]);
 
   const backButton = stage === "closed" ? (isOwner && (

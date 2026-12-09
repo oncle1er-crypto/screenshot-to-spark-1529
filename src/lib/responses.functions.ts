@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { guestLinkValid } from "@/lib/guest-link";
+import { DEMO_INVITATION_ID, invitationDeadlineFromCode, isRsvpClosed, normalizeGuestName } from "@/lib/rsvp";
 
 const idSchema = z.string().trim().regex(/^[a-z0-9]{4,32}$/);
 const keySchema = z.string().trim().min(16).max(64);
@@ -51,23 +52,42 @@ export const submitRsvp = createServerFn({ method: "POST" })
     }).parse(d),
   )
   .handler(async ({ data }) => {
+    if (data.id === DEMO_INVITATION_ID) return { ok: false as const, reason: "demo" as const };
     const db = await admin();
+    const { data: owner } = await db.from("invitation_owners").select("code").eq("invitation_id", data.id).maybeSingle();
+    if (isRsvpClosed(invitationDeadlineFromCode(owner?.code))) return { ok: false as const, reason: "closed" as const };
     if (data.token) {
       const { data: link } = await db.from("guest_response_links").select("rsvp_id,expires_at").eq("invitation_id", data.id).eq("token_hash", await sha256(data.token)).maybeSingle();
-      if (!link || !guestLinkValid(link.expires_at)) return { ok: false };
+      if (!link || !guestLinkValid(link.expires_at)) return { ok: false as const, reason: "expired" as const };
       const { data: cur } = await db.from("rsvps").select("max_guests").eq("invitation_id", data.id).eq("id", link.rsvp_id).maybeSingle();
       const cap = cur?.max_guests ?? 4;
       const { error } = await db.from("rsvps").update({ name: data.name, attending: data.attending, guests: data.attending ? Math.min(data.guests, cap) : 0, note: data.note, responded: true }).eq("invitation_id", data.id).eq("id", link.rsvp_id);
-      if (!error) await logGuestEvent(db, data.id, link.rsvp_id, "responded", data.attending ? "yes" : "no");
-      return { ok: !error };
+      if (error) { console.error(error); return { ok: false as const, reason: "error" as const }; }
+      await logGuestEvent(db, data.id, link.rsvp_id, "responded", data.attending ? "yes" : "no");
+      return { ok: true as const };
+    }
+    // Sans lien personnel, une même personne met à jour sa réponse au lieu de créer un doublon.
+    const { data: rows, error: readError } = await db.from("rsvps").select("id,name,max_guests").eq("invitation_id", data.id);
+    if (readError) { console.error(readError); return { ok: false as const, reason: "error" as const }; }
+    const existing = (rows ?? []).find((r) => normalizeGuestName(r.name) === normalizeGuestName(data.name));
+    if (existing) {
+      const cap = Math.max(0, Math.min(4, existing.max_guests ?? 4));
+      const { error } = await db.from("rsvps").update({
+        name: data.name, attending: data.attending,
+        guests: data.attending ? Math.min(data.guests, cap) : 0,
+        note: data.note, responded: true,
+      }).eq("invitation_id", data.id).eq("id", existing.id);
+      if (error) { console.error(error); return { ok: false as const, reason: "error" as const }; }
+      await logGuestEvent(db, data.id, existing.id, "responded", data.attending ? "yes" : "no");
+      return { ok: true as const, repeat: true as const };
     }
     const { data: row, error } = await db.from("rsvps").insert({
       invitation_id: data.id, name: data.name, attending: data.attending,
-      guests: data.attending ? data.guests : 0, note: data.note,
+      guests: data.attending ? data.guests : 0, note: data.note, responded: true,
     }).select("id").single();
-    if (error) { console.error(error); return { ok: false }; }
+    if (error) { console.error(error); return { ok: false as const, reason: "error" as const }; }
     await logGuestEvent(db, data.id, row.id, "responded", data.attending ? "yes" : "no");
-    return { ok: true };
+    return { ok: true as const };
   });
 
 export const signGuestbook = createServerFn({ method: "POST" })
@@ -75,6 +95,7 @@ export const signGuestbook = createServerFn({ method: "POST" })
     z.object({ id: idSchema, name: z.string().trim().min(1).max(100), message: z.string().trim().min(1).max(500), token: z.string().regex(/^[a-f0-9]{64}$/).optional(), asGroup: z.boolean().optional() }).parse(d),
   )
   .handler(async ({ data }) => {
+    if (data.id === DEMO_INVITATION_ID) return { ok: false as const, reason: "demo" as const };
     const db = await admin();
     let group = ""; let rsvpId: string | null = null;
     if (data.token) {
@@ -88,15 +109,16 @@ export const signGuestbook = createServerFn({ method: "POST" })
       }
     }
     const { error } = await db.from("guestbook").insert({ invitation_id: data.id, name: data.name, message: data.message, group_name: group });
-    if (error) { console.error(error); return { ok: false }; }
+    if (error) { console.error(error); return { ok: false as const, reason: "error" as const }; }
     await logGuestEvent(db, data.id, rsvpId, "guestbook", data.name);
-    return { ok: true };
+    return { ok: true as const };
   });
 
 /** Messages du livre d'or : publics pour les invités de cette invitation. */
 export const listGuestbook = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ id: idSchema }).parse(d))
   .handler(async ({ data }) => {
+    if (data.id === DEMO_INVITATION_ID) return [];
     const db = await admin();
     const { data: rows } = await db.from("guestbook").select("id,name,message,created_at,group_name")
       .eq("invitation_id", data.id).order("created_at", { ascending: false }).limit(100);

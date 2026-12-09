@@ -4,6 +4,7 @@ import { formatDate, type Invitation } from "@/lib/invitation";
 import { useServerFn } from "@tanstack/react-start";
 import { listGuestbook, signGuestbook, submitRsvp } from "@/lib/responses.functions";
 import { countdown, eventStart, googleCalendarUrl, icsContent, whatsappUrl } from "@/lib/invitation-extras";
+import { DEMO_INVITATION_ID, isRsvpClosed, type RsvpFailure } from "@/lib/rsvp";
 import { useGuestResponse } from "@/components/GuestResponseProvider";
 
 const btn = "inv-border inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm transition hover:opacity-80";
@@ -243,48 +244,127 @@ export function MonthCalendarBlock({ inv }: { inv: Invitation }) {
   );
 }
 
+type SavedReply = { name: string; attending: boolean; guests: number; note: string };
+
+const replyKey = (id: string) => `ecf-rsvp-${id}`;
+
+function readSavedReply(id: string | undefined): SavedReply | null {
+  if (!id) return null;
+  try {
+    const raw = JSON.parse(localStorage.getItem(replyKey(id)) ?? "null") as Partial<SavedReply> | null;
+    return raw && typeof raw.name === "string"
+      ? { name: raw.name, attending: Boolean(raw.attending), guests: Number(raw.guests) || 0, note: typeof raw.note === "string" ? raw.note : "" }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveReply(id: string | undefined, reply: SavedReply) {
+  if (!id) return;
+  try { localStorage.setItem(replyKey(id), JSON.stringify(reply)); } catch { /* stockage local indisponible */ }
+}
+
+function rsvpErrorMessage(reason?: RsvpFailure): string {
+  switch (reason) {
+    case "closed": return "Les réponses en ligne sont closes.";
+    case "expired": return "Ce lien personnel a expiré. Demandez un nouveau lien aux hôtes.";
+    case "demo": return "Aperçu de démonstration : rien n'est enregistré.";
+    default: return "L'envoi a échoué. Vérifiez votre connexion et réessayez.";
+  }
+}
+
 /** Confirmation de présence, enregistrée et visible par les mariés. */
 export function RsvpBlock({ inv }: { inv: Invitation }) {
   const { response, token, name: guestName } = useGuestResponse();
   const send = useServerFn(submitRsvp);
-  const [name, setName] = useState(response?.name ?? guestName ?? "");
-  const answered = response ? (response as { responded?: boolean }).responded !== false : false;
-  const maxGuests = Math.max(0, Math.min(4, (response as { max_guests?: number } | null)?.max_guests ?? 4));
-  const [attending, setAttending] = useState<"yes" | "no">(answered && response?.attending === false ? "no" : "yes");
-  const [guests, setGuests] = useState(Math.min(response?.guests ?? 0, maxGuests));
-  const [note, setNote] = useState(response?.note ?? "");
-  const [error, setError] = useState("");
+  const preview = !inv.id || inv.id === DEMO_INVITATION_ID;
+  const closed = isRsvpClosed(inv.rsvpDeadline);
+  const [saved, setSaved] = useState<SavedReply | null>(() => readSavedReply(inv.id));
+  const responded = response ? (response as { responded?: boolean }).responded !== false : false;
+  const serverReply: SavedReply | null = response && responded
+    ? { name: response.name, attending: response.attending, guests: response.guests, note: response.note }
+    : null;
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
+  const known: SavedReply | null = state === "done" && saved ? saved : serverReply ?? saved;
+  const maxGuests = Math.max(0, Math.min(4, (response as { max_guests?: number } | null)?.max_guests ?? 4));
+  const [name, setName] = useState(known?.name ?? guestName ?? "");
+  const [attending, setAttending] = useState<"yes" | "no">(known?.attending === false ? "no" : "yes");
+  const [guests, setGuests] = useState(Math.min(known?.guests ?? 0, maxGuests));
+  const [note, setNote] = useState(known?.note ?? "");
+  const [error, setError] = useState("");
+  const [editing, setEditing] = useState(false);
+  const welcome = (response as { welcome?: string } | null)?.welcome;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) { setError("Indiquez votre nom pour confirmer."); return; }
-    if (!inv.id) { setError("Cette invitation n'accepte pas encore les réponses en ligne."); return; }
+    if (!inv.id) { setError(rsvpErrorMessage("demo")); return; }
     setError(""); setState("sending");
     try {
       const r = await send({ data: { id: inv.id, name: name.trim(), attending: attending === "yes", guests, note: note.trim(), ...(response && token ? { token } : {}) } });
-      if (!r.ok) throw new Error();
+      if (!r.ok) {
+        setState("idle");
+        setError(rsvpErrorMessage("reason" in r ? r.reason : undefined));
+        return;
+      }
+      const reply: SavedReply = { name: name.trim(), attending: attending === "yes", guests: attending === "yes" ? guests : 0, note: note.trim() };
+      saveReply(inv.id, reply);
+      setSaved(reply);
+      setEditing(false);
       setState("done");
     } catch {
-      setState("idle"); setError("L'envoi a échoué. Vérifiez votre connexion et réessayez.");
+      setState("idle");
+      setError(rsvpErrorMessage());
     }
   };
 
-  const input = "inv-border w-full rounded-lg border bg-white/60 px-3 py-2.5 text-sm text-black outline-none focus:border-current";
+  const input = "inv-border w-full rounded-lg border bg-[color-mix(in_oklab,var(--inv-bg)_88%,white)] px-3 py-2.5 text-sm text-[var(--inv-fg)] placeholder:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--inv-accent)]";
 
-  if (state === "done") {
+  if (preview) {
     return (
       <Section title="Confirmer sa présence">
-        <p role="status" className="font-display text-xl italic">
-          Merci {name.trim()} ! {attending === "yes" ? "Votre présence est bien notée." : "Votre réponse est bien notée."}
+        <p className="mx-auto max-w-sm text-sm opacity-80">Aperçu de démonstration : les réponses ne sont pas enregistrées.</p>
+      </Section>
+    );
+  }
+
+  if (closed && !known) {
+    return (
+      <Section title="Confirmer sa présence">
+        <p className="mx-auto max-w-sm text-sm opacity-85">
+          Les réponses en ligne sont closes{inv.rsvpDeadline ? <> depuis le <b>{formatDate(inv.rsvpDeadline)}</b></> : null}.
+          Contactez directement les hôtes pour toute précision.
         </p>
+      </Section>
+    );
+  }
+
+  if (known && !editing) {
+    const attendLabel = known.attending ? "Joyeusement présent(e)" : "À regret, absent(e)";
+    const guestsLabel = known.attending && known.guests > 0 ? ` · ${known.guests} accompagnant${known.guests > 1 ? "s" : ""}` : "";
+    return (
+      <Section title="Confirmer sa présence">
+        {welcome && <p className="mx-auto max-w-sm break-words font-display text-lg italic">{welcome}</p>}
+        <div role="status" className="mx-auto max-w-sm space-y-2">
+          <p className="font-display text-xl italic">
+            {state === "done" ? `Merci ${known.name} ! Votre réponse est bien notée.` : "Votre réponse est bien enregistrée."}
+          </p>
+          <p className="text-sm opacity-85">{attendLabel}{guestsLabel}</p>
+          {known.note && <p className="text-sm italic opacity-75">« {known.note} »</p>}
+        </div>
+        {!closed && (
+          <button type="button" onClick={() => { setEditing(true); setState("idle"); }} className={btn}>
+            Modifier ma réponse
+          </button>
+        )}
       </Section>
     );
   }
 
   return (
     <Section title="Confirmer sa présence">
-      {(response as { welcome?: string } | null)?.welcome && <p className="mx-auto mb-4 max-w-sm break-words font-display text-lg italic">{(response as { welcome?: string }).welcome}</p>}
+      {welcome && <p className="mx-auto max-w-sm break-words font-display text-lg italic">{welcome}</p>}
       <p className="rsvp-hint flex items-center justify-center gap-2 text-center">
         <span className="rsvp-hand inline-flex" aria-hidden="true">
           <Pointer className="h-5 w-5 rotate-180" strokeWidth={1.8} />
@@ -299,13 +379,14 @@ export function RsvpBlock({ inv }: { inv: Invitation }) {
       <form onSubmit={submit} className="mx-auto max-w-sm space-y-3 text-left">
         <label className="block text-sm">
           Votre nom
-          <input className={input} value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="M. et Mme Traoré" required />
+          <input className={input} value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="M. et Mme Traoré" required
+            aria-invalid={Boolean(error && !name.trim()) || undefined} aria-describedby={error ? "rsvp-error" : undefined} />
         </label>
         <fieldset className="text-sm">
           <legend className="sr-only">Serez-vous présent(e) ?</legend>
           <div className="flex gap-2">
             {([["yes", "Joyeusement présent(e)"], ["no", "À regret, absent(e)"]] as const).map(([v, l]) => (
-              <label key={v} className={`inv-border flex-1 cursor-pointer rounded-full border px-3 py-2 text-center text-xs transition ${attending === v ? "inv-accent border-current font-semibold" : "opacity-70"}`}>
+              <label key={v} className={`inv-border flex-1 cursor-pointer rounded-full border px-3 py-2 text-center text-xs transition focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-current ${attending === v ? "inv-accent border-current font-semibold" : "opacity-70"}`}>
                 <input type="radio" name="rsvp" value={v} checked={attending === v} onChange={() => setAttending(v)} className="sr-only" />
                 {l}
               </label>
@@ -324,7 +405,7 @@ export function RsvpBlock({ inv }: { inv: Invitation }) {
           Un mot pour les mariés (facultatif)
           <textarea rows={2} maxLength={500} className={input} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
-        {error && <p role="alert" className="text-xs font-semibold text-destructive">{error}</p>}
+        {error && <p id="rsvp-error" role="alert" className="text-xs font-semibold text-destructive">{error}</p>}
         <button type="submit" disabled={state === "sending"} className={`${btn} w-full disabled:opacity-50`}>
           {state === "sending" ? "Envoi…" : "Envoyer ma réponse"}
         </button>
@@ -343,6 +424,10 @@ export function GuestbookBlock({ inv }: { inv: Invitation }) {
   const [asGroup, setAsGroup] = useState(false);
   const list = useServerFn(listGuestbook);
   const [entries, setEntries] = useState<GuestEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [sent, setSent] = useState(false);
   const [name, setName] = useState(gName ?? "");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -350,45 +435,70 @@ export function GuestbookBlock({ inv }: { inv: Invitation }) {
   const id = inv.id;
 
   useEffect(() => {
-    if (!id) return;
-    list({ data: { id } }).then(setEntries).catch(() => {});
+    if (!id || id === DEMO_INVITATION_ID) { setLoading(false); return; }
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(false);
+    list({ data: { id } })
+      .then((rows) => { if (!cancelled) setEntries(rows); })
+      .catch(() => { if (!cancelled) setLoadError(true); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, [id, list]);
 
-  if (!id) return null;
+  if (!id || id === DEMO_INVITATION_ID) return null;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !message.trim()) { setError("Indiquez votre nom et un message."); return; }
-    setError(""); setSending(true);
+    setError(""); setSending(true); setSent(false);
     try {
       const r = await sign({ data: { id, name: name.trim(), message: message.trim(), ...(guestToken && asGroup ? { token: guestToken, asGroup: true } : {}) } });
       if (!r.ok) throw new Error();
       setMessage("");
+      setSent(true);
       setEntries(await list({ data: { id } }));
     } catch {
-      setError("L'envoi a échoué. Réessayez.");
+      setError("L'envoi a échoué. Vérifiez votre connexion et réessayez.");
     } finally { setSending(false); }
   };
 
-  const input = "inv-border w-full rounded-lg border bg-white/60 px-3 py-2.5 text-sm text-black outline-none focus:border-current";
+  const input = "inv-border w-full rounded-lg border bg-[color-mix(in_oklab,var(--inv-bg)_88%,white)] px-3 py-2.5 text-sm text-[var(--inv-fg)] placeholder:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--inv-accent)]";
+  const visible = showAll ? entries : entries.slice(0, 20);
   return (
     <Section title="Livre d'or">
       <form onSubmit={submit} className="mx-auto max-w-sm space-y-3 text-left">
-        <input aria-label="Votre nom" className={input} value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="Votre nom" />
-        <textarea aria-label="Votre message" rows={3} maxLength={500} className={input} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Un mot doux pour les mariés…" />
+        <input aria-label="Votre nom" className={input} value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="Votre nom"
+          aria-invalid={Boolean(error && !name.trim()) || undefined} aria-describedby={error ? "guestbook-error" : undefined} />
+        <textarea aria-label="Votre message" rows={3} maxLength={500} className={input} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Un mot doux pour les mariés…"
+          aria-invalid={Boolean(error && !message.trim()) || undefined} aria-describedby={error ? "guestbook-error" : undefined} />
         {guestToken && guestGroup && <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={asGroup} onChange={(e) => setAsGroup(e.target.checked)} /> Répondre au nom de mon groupe ({guestGroup})</label>}
-        {error && <p role="alert" className="text-xs font-semibold text-destructive">{error}</p>}
+        {error && <p id="guestbook-error" role="alert" className="text-xs font-semibold text-destructive">{error}</p>}
+        {sent && <p role="status" className="text-xs font-semibold">Merci, votre message est publié.</p>}
         <button type="submit" disabled={sending} className={`${btn} w-full disabled:opacity-50`}>{sending ? "Envoi…" : "Signer le livre d'or"}</button>
       </form>
-      {entries.length > 0 && (
-        <ul className="mx-auto max-w-sm space-y-3 text-left">
-          {entries.slice(0, 20).map((g) => (
-            <li key={g.id} className="inv-border rounded-lg border p-3">
-              <p className="font-display text-base italic">« {g.message} »</p>
-              <p className="mt-1 text-xs opacity-70">— {g.name}</p>
-            </li>
-          ))}
-        </ul>
+      {loading ? (
+        <p className="text-xs opacity-75">Chargement des messages…</p>
+      ) : loadError ? (
+        <p role="status" className="text-xs opacity-75">Impossible de charger les messages pour le moment.</p>
+      ) : entries.length === 0 ? (
+        <p className="text-xs opacity-75">Soyez les premiers à laisser un mot aux mariés.</p>
+      ) : (
+        <>
+          <ul className="mx-auto max-w-sm space-y-3 text-left">
+            {visible.map((g) => (
+              <li key={g.id} className="inv-border rounded-lg border p-3">
+                <p className="font-display text-base italic">« {g.message} »</p>
+                <p className="mt-1 text-xs opacity-70">— {g.name}</p>
+              </li>
+            ))}
+          </ul>
+          {!showAll && entries.length > 20 && (
+            <button type="button" onClick={() => setShowAll(true)} className={btn}>
+              Afficher tous les messages ({entries.length})
+            </button>
+          )}
+        </>
       )}
     </Section>
   );

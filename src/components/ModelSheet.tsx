@@ -22,7 +22,8 @@ export const MODEL_DETAILS: Record<ThemeId, { finish: string[]; fonts: string; m
 };
 
 export function demoCodeFor(theme: ThemeId) {
-  return encodeInvitation({ ...DEMO, theme });
+  const { id: _demoId, ...preview } = DEMO;
+  return encodeInvitation({ ...preview, theme });
 }
 
 export function ModelSheet({ theme, tpl, onClose }: { theme: ThemeId | null; tpl?: string | undefined; onClose: () => void }) {
