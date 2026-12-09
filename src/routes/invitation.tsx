@@ -7,9 +7,11 @@ import {
   MonthCalendarBlock, ProgramBlock, ReceptionBlock, RsvpBlock, GuestbookBlock,
 } from "@/components/InvitationExtras";
 import { MusicPlayer } from "@/components/MusicPlayer";
+import { VideoBackdrop } from "@/components/VideoBackdrop";
 import { decodeInvitation, formatDate, isHidden, isPremiumTheme, visibleInvitation, type Invitation } from "@/lib/invitation";
 import { CINEMATIC_COVER, JARDIN_PETALS, THEME_ART } from "@/lib/theme-assets";
-import { templateArt } from "@/lib/templates";
+import { templateArt, TEMPLATE_BY_ID } from "@/lib/templates";
+import { BaptismAura } from "@/components/BaptismAura";
 import { ElitePlayer, eliteDataFrom } from "@/components/ElitePlayer";
 import { ELITE_BY_ID } from "@/lib/elite";
 import { getGuestResponse } from "@/lib/responses.functions";
@@ -173,7 +175,7 @@ function JardinEntry({
   const [withMusic, setWithMusic] = useState(hasMusic);
   return (
     <div className="relative flex min-h-[100svh] w-full items-center justify-center overflow-hidden px-5 py-10 font-dm">
-      <img src={JARDIN_PETALS} alt="" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />
+      {!inv.video && <img src={JARDIN_PETALS} alt="" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />}
       <div
         className={`glass-panel relative w-full max-w-sm px-8 py-12 text-center ${
           stage === "opening" ? "animate-entry-out" : "animate-rise"
@@ -230,10 +232,10 @@ function JardinPanel({ children }: { children: React.ReactNode }) {
 
 function JardinOpen({ inv, n }: { inv: Invitation; n: string | undefined }) {
   const [a, b] = splitNames(inv.title);
-  const art = THEME_ART.jardin;
+  const art = templateArt(inv) ?? THEME_ART.jardin;
   return (
     <div className="relative w-full font-dm">
-      <img src={JARDIN_PETALS} alt="" loading="lazy" width={1024} height={1536} className="fixed inset-0 h-full w-full object-cover" />
+      {!inv.video && <img src={JARDIN_PETALS} alt="" loading="lazy" width={1024} height={1536} className="fixed inset-0 h-full w-full object-cover" />}
       <div className="relative mx-auto max-w-lg space-y-6 px-5 py-12 text-center">
         {/* 1. Couverture */}
         <Reveal>
@@ -348,7 +350,8 @@ function JardinPage({
 }) {
   const auto = useAutoScroll(stage === "open");
   return (
-    <div className={`theme-jardin inv min-h-screen ${ambianceProps(inv.ambiance).className}`} style={ambianceProps(inv.ambiance).style}>
+    <div className={`theme-jardin inv min-h-screen ${inv.video ? "has-video" : ""} ${ambianceProps(inv.ambiance).className}`} style={ambianceProps(inv.ambiance).style}>
+      {inv.video && <VideoBackdrop video={inv.video} />}
       {stage !== "open" ? (
         <JardinEntry inv={inv} n={n} stage={stage === "opening" ? "opening" : "closed"} onOpen={onOpen} />
       ) : (
@@ -431,22 +434,25 @@ function InvitationView({ inv }: { inv: Invitation }) {
   };
 
   const elite = inv.elite ? ELITE_BY_ID[inv.elite] : undefined;
+  const motion = inv.tpl ? TEMPLATE_BY_ID[inv.tpl]?.motion : undefined;
   if (elite) {
     return <ElitePlayer model={elite} data={eliteDataFrom(inv)} inv={inv} topLeft={isOwner ? <Link to="/creer" className="elite-btn">← Modifier</Link> : <span />} />;
   }
 
   if (jardin) {
-    return <>{backButton}<JardinPage inv={inv} n={n} stage={stage} onOpen={openJardin} autoMusic={autoMusic} /></>;
+    return <>{motion && <BaptismAura motion={motion} />}{backButton}<JardinPage inv={inv} n={n} stage={stage} onOpen={openJardin} autoMusic={autoMusic} /></>;
   }
 
   return (
-    <div className={`theme-${inv.theme} min-h-screen ${ambianceProps(inv.ambiance).className}`} style={ambianceProps(inv.ambiance).style}>
+    <div className={`theme-${inv.theme} min-h-screen ${inv.video ? "has-video" : ""} ${ambianceProps(inv.ambiance).className}`} style={ambianceProps(inv.ambiance).style}>
+      {inv.video && <VideoBackdrop video={inv.video} />}
+      {motion && <BaptismAura motion={motion} />}
       {backButton}
       {stage === "open" && <AutoScrollChip auto={auto} className="inv inv-border border shadow-luxe" />}
       {stage !== "closed" && <MusicPlayer music={inv.music} autoStart={autoMusic} />}
       <div className={premium && stage === "open"
-        ? "inv flex min-h-screen flex-col items-center"
-        : "inv flex min-h-screen flex-col items-center justify-center px-5 py-10"}>
+        ? `inv${inv.video ? " has-video" : ""} flex min-h-screen flex-col items-center`
+        : `inv${inv.video ? " has-video" : ""} flex min-h-screen flex-col items-center justify-center px-5 py-10`}>
         {stage !== "open" && inv.theme === "polaroid" ? (
           <div className="flex w-full max-w-[340px] flex-col items-center gap-8 text-center">
             <p className="text-[0.65rem] uppercase tracking-[0.4em] opacity-70">{n ? `Pour ${n}` : "Un instant pour vous"}</p>

@@ -10,11 +10,12 @@ import { DEMO, PROVIDERS, THEMES, TIMEZONES, encodeInvitation, type Invitation, 
 import { parseYouTubeId } from "@/lib/invitation-extras";
 import { MusicAdvisor } from "@/components/MusicAdvisor";
 import { MusicUpload } from "@/components/MusicUpload";
+import { VideoUpload } from "@/components/VideoUpload";
 import { AmbianceGenerator } from "@/components/AmbianceGenerator";
 import { MyColors } from "@/components/MyColors";
 import { FabricScanner } from "@/components/FabricScanner";
 import { CoverGenerator } from "@/components/CoverGenerator";
-import { TEMPLATE_BY_ID } from "@/lib/templates";
+import { TEMPLATE_BY_ID, demoForTemplate } from "@/lib/templates";
 import { EditorPanel } from "@/components/EditorPanel";
 import { EliteVideoExport } from "@/components/EliteVideoExport";
 import { isHidden, type SectionKey } from "@/lib/invitation";
@@ -49,7 +50,7 @@ function Creer() {
   const accountSave = useServerFn(saveAccountInvitation);
   const ownerSave = useServerFn(registerOwner);
   const { theme, type, tpl, elite } = Route.useSearch();
-  const tplPatch = (): Partial<Invitation> => { const t = tpl ? TEMPLATE_BY_ID[tpl] : undefined; return elite ? { elite: elite as Invitation["elite"], tpl: undefined, ambiance: undefined } : { ...(t ? { tpl: t.id, theme: t.theme, ambiance: t.ambiance, elite: undefined } : {}), ...(theme && !t ? { theme: theme as ThemeId, elite: undefined, tpl: undefined, ambiance: undefined } : {}) }; };
+  const tplPatch = (withDemo = true): Partial<Invitation> => { const t = tpl ? TEMPLATE_BY_ID[tpl] : undefined; return elite ? { elite: elite as Invitation["elite"], tpl: undefined, ambiance: undefined } : { ...(t ? { tpl: t.id, theme: t.theme, ambiance: t.ambiance, elite: undefined, ...(withDemo ? demoForTemplate(t) : {}) } : {}), ...(theme && !t ? { theme: theme as ThemeId, elite: undefined, tpl: undefined, ambiance: undefined } : {}) }; };
   const [inv, setInv] = useState<Invitation>({ ...DEMO, ...(type ? { type } : {}), theme: theme && THEMES.some((t) => t.id === theme) ? theme : DEMO.theme, ...tplPatch() });
   const [guest, setGuest] = useState("");
   const [copied, setCopied] = useState(false);
@@ -96,7 +97,9 @@ function Creer() {
         const d = JSON.parse(raw) as { inv: Invitation; key: string };
         if (d.inv?.id && d.key) {
           const t = theme && THEMES.some((x) => x.id === theme) ? { theme } : {};
-          setInv({ ...DEMO, ...d.inv, ...t, ...(type ? { type } : {}), ...(theme && !tpl ? { tpl: undefined, ambiance: undefined } : {}), ...tplPatch() }); setOwnerKey(d.key); return;
+          // Un brouillon encore intact adopte le contenu de démonstration du modèle (ex. baptême).
+          const untouched = d.inv.title === DEMO.title && d.inv.hosts === DEMO.hosts && d.inv.message === DEMO.message;
+          setInv({ ...DEMO, ...d.inv, ...t, ...(type ? { type } : {}), ...(theme && !tpl ? { tpl: undefined, ambiance: undefined } : {}), ...tplPatch(untouched) }); setOwnerKey(d.key); return;
         }
       }
     } catch { /* brouillon illisible : on repart de zéro */ }
@@ -225,6 +228,13 @@ function Creer() {
                   className="rounded-full px-4">{m.name}</Button>
               ))}
             </div>
+          </EditorPanel>
+
+          <EditorPanel icon="🎬" title="Décor animé (vidéo)" className="space-y-3" defaultOpen={false}>
+            <p className="text-xs text-muted-foreground">Importez votre vidéo : elle boucle derrière toute l'invitation, y compris le RSVP et le livre d'or. Vos textes restent nets et modifiables.</p>
+            {inv.elite && <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">Le lecteur Élite garde son propre décor cinématique. Pour voir votre vidéo, choisissez « Aucun » dans « Modèle Élite ».</p>}
+            <VideoUpload id={inv.id} ownerKey={ownerKey} value={inv.video}
+              onChange={(video) => setInv((v) => ({ ...v, video: video ?? undefined }))} />
           </EditorPanel>
 
           <AmbianceGenerator eventType={inv.type} theme={inv.theme} value={inv.ambiance}

@@ -2,13 +2,14 @@ import envBordeaux from "@/assets/elite/env-bordeaux.jpg";
 import envIvory from "@/assets/elite/env-ivory.jpg";
 import envSage from "@/assets/elite/env-sage.jpg";
 import sceneDrapes from "@/assets/elite/scene-drapes.jpg";
+import sceneAnge from "@/assets/tpl/anges.jpg";
 import sceneVilla from "@/assets/elite/scene-villa.jpg";
 import videoDrapes from "@/assets/elite/scene-drapes.mp4.asset.json";
 import videoVilla from "@/assets/elite/scene-villa.mp4.asset.json";
 import webmDrapes from "@/assets/elite/scene-drapes.webm.asset.json";
 import webmVilla from "@/assets/elite/scene-villa.webm.asset.json";
 
-export type EliteId = "dentelle" | "lustres" | "domaine";
+export type EliteId = "dentelle" | "lustres" | "domaine" | "ange";
 
 export type EliteModel = {
   id: EliteId;
@@ -24,6 +25,10 @@ export type EliteModel = {
   /** palette used by the cinematic player */
   bg: string; paper: string; ink: string; paperInk: string; accent: string; seal: string; sealInk: string;
   opening: "gatefold" | "flap";
+  /** univers de l'événement : adapte les phrases du lecteur */
+  kind?: "mariage" | "bapteme";
+  /** phrase d'introduction révélée sur la scène et la première page */
+  kicker?: string;
 };
 
 export const ELITE: EliteModel[] = [
@@ -36,15 +41,22 @@ export const ELITE: EliteModel[] = [
   { id: "domaine", name: "Domaine des Jardins", tagline: "Villa dans la vallée, fleurs au premier plan, travelling de caméra.",
     envelope: envSage, envZoom: 1.9, scene: sceneVilla, video: videoVilla.url, webm: webmVilla.url,
     bg: "#e9e6db", paper: "#f7f3ea", ink: "#8a2346", paperInk: "#8a2346", accent: "#5f7a55", seal: "#b85c6c", sealInk: "#7a2e3c", opening: "flap" },
+  { id: "ange", name: "Petit Ange", tagline: "Enveloppe ivoire, plumes de colombe, halo d'or et lumière céleste.",
+    envelope: envIvory, envZoom: 1.9, scene: sceneAnge,
+    bg: "#3b3325", paper: "#f8f2e6", ink: "#5c4a2f", paperInk: "#6b5636", accent: "#b08a4a", seal: "#c9a24a", sealInk: "#7a5a1c", opening: "flap",
+    kind: "bapteme", kicker: "Baptême de notre enfant" },
 ];
 
 export const ELITE_BY_ID: Record<string, EliteModel> = Object.fromEntries(ELITE.map((m) => [m.id, m]));
 
 export type EliteData = { a: string; b: string; date: string; place: string };
 export const ELITE_DEFAULT: EliteData = { a: "Awa", b: "Kouadio", date: "Samedi 24 avril 2027 · 15h00", place: "Domaine de la Lagune, Assinie" };
+export const ELITE_BAPTEME_DEFAULT: EliteData = { a: "Grâce", b: "", date: "Samedi 12 juin 2027 · 11h00", place: "Cathédrale Saint-Paul, Abidjan" };
 
 export function monogram(d: EliteData) {
-  return `${(d.a.trim()[0] ?? "A").toUpperCase()}${(d.b.trim()[0] ?? "K").toUpperCase()}`;
+  const first = (d.a.trim()[0] ?? "A").toUpperCase();
+  const rest = d.b.trim() || d.a.trim().split(/\s+/)[1] || "";
+  return `${first}${(rest[0] ?? "").toUpperCase()}`;
 }
 
 /** Contenu visible d'une invitation dans le lecteur Élite (respecte les rubriques masquées). */

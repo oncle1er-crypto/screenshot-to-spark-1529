@@ -1,4 +1,6 @@
 import type { Ambiance } from "@/lib/ambiance";
+import type { EliteId } from "@/lib/elite";
+import { sanitizeVideo, type InvitationVideo } from "@/lib/video-upload";
 import musicAsset from "@/assets/gymnopedie-cc0.mp3.asset.json";
 
 export type ThemeId = "royal" | "romantique" | "nature" | "moderne" | "afrique" | "corporate" | "jardin" | "atelier" | "kraft" | "polaroid";
@@ -74,9 +76,11 @@ export type Invitation = {
   /** Modèle de la galerie (décor + palette) superposé à l'univers. */
   tpl?: string | undefined;
   /** Modèle cinématographique Élite (lecteur dédié). */
-  elite?: "dentelle" | "lustres" | "domaine" | undefined;
+  elite?: EliteId | undefined;
   /** Photo du pagne de l'événement : doublure intérieure de l'enveloppe. */
   fabric?: string | undefined;
+  /** Vidéo personnelle : décor animé continu derrière toute l'invitation. */
+  video?: InvitationVideo | undefined;
   /** Rubriques masquées par les hôtes sur l'invitation. */
   hidden?: SectionKey[] | undefined;
   /** Identifiant public servant à enregistrer les réponses et le livre d'or. */
@@ -157,7 +161,8 @@ export function decodeInvitation(code: string): Invitation | null {
   try {
     const b = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
     const bytes = Uint8Array.from(b, (c) => c.charCodeAt(0));
-    return { ...BASE, ...JSON.parse(new TextDecoder().decode(bytes)) };
+    const parsed = JSON.parse(new TextDecoder().decode(bytes)) as Partial<Invitation>;
+    return { ...BASE, ...parsed, video: sanitizeVideo(parsed.video) };
   } catch {
     return null;
   }

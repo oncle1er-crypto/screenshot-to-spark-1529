@@ -6,7 +6,7 @@ import { GuestbookBlock, RsvpBlock } from "@/components/InvitationExtras";
 
 /** Données réelles d'une invitation enregistrée pour le lecteur Élite. */
 export function eliteDataFrom(inv: Invitation): EliteData {
-  const [a, b] = inv.title.split(/\s*&\s*/);
+  const [a, b] = inv.title.split(/\s*(?:&|\bet\b)\s*/i);
   return { a: (a ?? inv.title).trim() || "—", b: (b ?? "").trim(), date: [formatDate(inv.date), inv.time && inv.time.replace(":", "h")].filter(Boolean).join(" · "), place: [inv.place, inv.address].filter(Boolean).join(" — ") };
 }
 
@@ -28,6 +28,7 @@ export function ElitePlayer({ model, data, inv, topLeft }: { model: EliteModel; 
   const [phase, setPhase] = useState<Phase>("closed");
   const [run, setRun] = useState(0);
   const mono = monogram(data);
+  const kicker = model.kicker ?? "Nous nous marions";
 
   useEffect(() => {
     if (phase === "opening") { const t = setTimeout(() => setPhase("scene"), 2200); return () => clearTimeout(t); }
@@ -70,9 +71,9 @@ export function ElitePlayer({ model, data, inv, topLeft }: { model: EliteModel; 
               {model.video && <video poster={model.scene} className="elite-scene-img elite-scene-video" autoPlay muted loop playsInline preload="auto" aria-hidden="true" >{model.webm && <source src={model.webm} type="video/webm" />}<source src={model.video} type="video/mp4" /></video>}
               <div className="elite-scene-veil" />
               <div className="elite-scene-text">
-                <div className="elite-mono-ring"><span>{mono[0]}</span><span>{mono[1]}</span></div>
-                <Letters text="Nous nous marions" delay={2.2} className="elite-kicker" />
-                <h1 className="elite-names"><Letters text={data.a} delay={2.8} /><span className="elite-amp">&amp;</span><Letters text={data.b} delay={3.4} /></h1>
+                <div className={`elite-mono-ring${mono[1] ? "" : " elite-mono-ring--single"}`}><span>{mono[0]}</span>{mono[1] && <span>{mono[1]}</span>}</div>
+                <Letters text={kicker} delay={2.2} className="elite-kicker" />
+                <h1 className="elite-names"><Letters text={data.a} delay={2.8} />{data.b && <><span className="elite-amp">&amp;</span><Letters text={data.b} delay={3.4} /></>}</h1>
               </div>
             </>
           ) : (
@@ -90,7 +91,7 @@ export function ElitePlayer({ model, data, inv, topLeft }: { model: EliteModel; 
           <div className="elite-env-half elite-env-l" style={{ "--el-img": `url(${model.envelope})` } as CSSProperties} />
           <div className="elite-env-half elite-env-r" style={{ "--el-img": `url(${model.envelope})` } as CSSProperties} />
           <button type="button" className="elite-seal" onClick={open} aria-label="Ouvrir l'invitation">
-            <span>{mono[0]}<em>&amp;</em>{mono[1]}</span>
+            <span>{mono[0]}{mono[1] && <><em>&amp;</em>{mono[1]}</>}</span>
           </button>
           {phase === "closed" && <p className="elite-hint">Touchez le cachet pour ouvrir</p>}
         </div>
@@ -99,8 +100,8 @@ export function ElitePlayer({ model, data, inv, topLeft }: { model: EliteModel; 
       {phase === "pages" && (
         <div className="elite-pages">
           <section className="elite-paper">
-            <p className="elite-kicker">Nous nous marions</p>
-            <h1 className="elite-names elite-names--ink"><span className="elite-write">{data.a}</span><span className="elite-amp">&amp;</span><span className="elite-write" style={{ animationDelay: "0.9s" }}>{data.b}</span></h1>
+            <p className="elite-kicker">{kicker}</p>
+            <h1 className="elite-names elite-names--ink"><span className="elite-write">{data.a}</span>{data.b && <><span className="elite-amp">&amp;</span><span className="elite-write" style={{ animationDelay: "0.9s" }}>{data.b}</span></>}</h1>
             <div className="elite-rule" />
             <p className="elite-date">{data.date}</p>
             <p className="elite-place">{data.place}</p>

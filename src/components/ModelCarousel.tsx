@@ -4,13 +4,14 @@ import { DEMO, THEMES } from "@/lib/invitation";
 import type { ThemeId } from "@/lib/invitation";
 import { Button } from "@/components/ui/button";
 import { ModelPreview } from "@/components/ModelPreview";
-import { TEMPLATE_BY_ID } from "@/lib/templates";
+import { TEMPLATE_BY_ID, demoForTemplate } from "@/lib/templates";
 
 const { id: _demoId, music: _demoMusic, ...previewInvitation } = DEMO;
 const CAROUSEL_MODELS: { theme: ThemeId; tpl?: string }[] = [
   { theme: "royal", tpl: "emeraude" },
   { theme: "romantique", tpl: "sauge" },
   { theme: "afrique", tpl: "wax" },
+  { theme: "romantique", tpl: "anges" },
   { theme: "atelier" },
   { theme: "polaroid" },
 ];
@@ -24,8 +25,7 @@ const CAROUSEL_THEMES = CAROUSEL_MODELS.flatMap((model) => {
 /** Compact 3D cover-flow of invitation universes. */
 export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId, tpl?: string) => void }) {
   const n = CAROUSEL_THEMES.length;
-  const [active, setActive] = useState(Math.min(1, n - 1));
-  const touch = useRef<number | null>(null);
+  const [active, setActive] = useState(Math.min(1, n - 1));  const touch = useRef<number | null>(null);
   const go = (i: number) => setActive(((i % n) + n) % n);
 
   return (
@@ -66,7 +66,7 @@ export function ModelCarousel({ onOpen }: { onOpen: (id: ThemeId, tpl?: string) 
               style={{ transform, zIndex: 50 - abs, opacity: hidden ? 0 : center ? 1 : abs === 1 ? 0.85 : 0.45, pointerEvents: hidden ? "none" : "auto" }}
             >
               <div className="model-carousel-scroll" aria-hidden="true">
-                <ModelPreview inv={{ ...previewInvitation, theme: t.id, tpl: t.template?.id, ambiance: t.template?.ambiance, cover: undefined, photos: [] }} />
+                <ModelPreview inv={{ ...previewInvitation, ...demoForTemplate(t.template), theme: t.id, tpl: t.template?.id, ambiance: t.template?.ambiance, cover: undefined, photos: [] }} />
               </div>
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-foreground/55 px-3 py-2 text-xs text-background backdrop-blur-sm">
                 {t.name} · {t.tier === "premium" ? "Premium" : "Standard"}

@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { DEMO, encodeInvitation, THEMES, type ThemeId } from "@/lib/invitation";
 import { InvitationCard } from "@/components/InvitationCard";
-import { TEMPLATE_BY_ID } from "@/lib/templates";
+import { MOTION_LABEL, TEMPLATE_BY_ID, demoForTemplate } from "@/lib/templates";
 import { ambianceProps } from "@/lib/ambiance";
 
 /** Caractéristiques affichées dans la fiche de chaque modèle. */
@@ -21,18 +21,13 @@ export const MODEL_DETAILS: Record<ThemeId, { finish: string[]; fonts: string; m
   corporate: { finish: ["Bleu nuit", "Accents métal"], fonts: "Serif italique", music: "Jazz feutré" },
 };
 
-export function demoCodeFor(theme: ThemeId) {
-  const { id: _demoId, ...preview } = DEMO;
-  return encodeInvitation({ ...preview, theme });
-}
-
 export function ModelSheet({ theme, tpl, onClose }: { theme: ThemeId | null; tpl?: string | undefined; onClose: () => void }) {
   const [qr, setQr] = useState<string>("");
   const base = THEMES.find((x) => x.id === theme);
   const template = tpl ? TEMPLATE_BY_ID[tpl] : undefined;
   const t = base && { ...base, name: template?.name ?? base.name, desc: template?.ambiance.musicStyle ?? base.desc };
   const { id: _demoId, music: _demoMusic, ...previewInvitation } = DEMO;
-  const inv = theme ? { ...previewInvitation, theme, tpl: template?.id, ambiance: template?.ambiance, cover: undefined, photos: [] } : undefined;
+  const inv = theme ? { ...previewInvitation, ...demoForTemplate(template), theme, tpl: template?.id, ambiance: template?.ambiance, cover: undefined, photos: [] } : undefined;
   const code = inv ? encodeInvitation(inv) : "";
   const amb = ambianceProps(template?.ambiance);
 
@@ -63,6 +58,7 @@ export function ModelSheet({ theme, tpl, onClose }: { theme: ThemeId | null; tpl
               <div><dt className="text-xs uppercase tracking-widest text-muted-foreground">Finitions</dt>
                 <dd className="mt-1 flex flex-wrap gap-1.5">{(template ? [template.name, "Décor original", "Palette assortie"] : d.finish).map((f) => <span key={f} className="rounded-full border px-2.5 py-1 text-xs">{f}</span>)}</dd></div>
               <div><dt className="text-xs uppercase tracking-widest text-muted-foreground">Typographie</dt><dd className="mt-1">{template ? `${template.ambiance.display} & ${template.ambiance.script}` : d.fonts}</dd></div>
+              {template?.motion && <div><dt className="text-xs uppercase tracking-widest text-muted-foreground">Animation</dt><dd className="mt-1">{MOTION_LABEL[template.motion]}</dd></div>}
               <div><dt className="text-xs uppercase tracking-widest text-muted-foreground">Ambiance musicale</dt><dd className="mt-1">{template?.ambiance.musicStyle ?? d.music}</dd></div>
             </dl>
             <div className="flex items-center gap-4 rounded-xl border p-3">

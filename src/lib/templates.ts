@@ -16,8 +16,19 @@ import fete from "@/assets/tpl/fete.jpg";
 import deco from "@/assets/tpl/deco.jpg";
 import tech from "@/assets/tpl/tech.jpg";
 import tournesol from "@/assets/tpl/tournesol.jpg";
+import anges from "@/assets/tpl/anges.jpg";
+import aube from "@/assets/tpl/aube.jpg";
+import rose from "@/assets/tpl/rose.jpg";
 
 export type CategoryId = "mariage" | "dot" | "bapteme" | "anniversaire" | "pro" | "gala";
+
+/** Animation d'ambiance propre aux décors de baptême. */
+export type MotionId = "plumes" | "lumiere" | "petales";
+export const MOTION_LABEL: Record<MotionId, string> = {
+  plumes: "Plumes de colombe et halo doré",
+  lumiere: "Rayons célestes et perles de lumière",
+  petales: "Pétales suspendus et lueurs rosées",
+};
 
 export type Template = {
   id: string;
@@ -26,6 +37,7 @@ export type Template = {
   art: string;
   cats: CategoryId[];
   ambiance: Ambiance;
+  motion?: MotionId;
 };
 
 const amb = (name: string, bg: string, fg: string, accent: string, env: string, display: Ambiance["display"], script: Ambiance["script"], musicStyle: string): Ambiance =>
@@ -41,7 +53,10 @@ export const TEMPLATES: Template[] = [
   { id: "minuit", name: "Baroque Minuit", theme: "royal", art: minuit, cats: ["mariage", "gala", "pro"], ambiance: amb("Baroque Minuit", "#0b1638", "#f3ecd9", "#d6b25e", "#14224f", "cormorant", "greatvibes", "Orchestre solennel") },
   { id: "bassam", name: "Aquarelle Grand-Bassam", theme: "nature", art: bassam, cats: ["mariage", "anniversaire", "bapteme"], ambiance: amb("Grand-Bassam", "#f3f7fa", "#20415a", "#c0613b", "#dbe9f1", "lora", "caveat", "Highlife acoustique") },
   { id: "wax", name: "Wax & Cauris", theme: "afrique", art: wax, cats: ["dot", "mariage", "anniversaire"], ambiance: amb("Wax & Cauris", "#e9c27a", "#2b1a0e", "#8a2f12", "#d9a95c", "montserrat", "pattaya", "Coupé-décalé / Zouglou festif") },
-  { id: "nuage", name: "Petit Nuage", theme: "nature", art: nuage, cats: ["bapteme", "anniversaire"], ambiance: amb("Petit Nuage", "#f4f8fc", "#2c4560", "#7a9cc2", "#e2ecf6", "lora", "parisienne", "Berceuse au piano") },
+  { id: "nuage", name: "Petit Nuage", theme: "nature", art: nuage, cats: ["bapteme", "anniversaire"], ambiance: amb("Petit Nuage", "#f4f8fc", "#2c4560", "#4f7196", "#e2ecf6", "lora", "parisienne", "Berceuse au piano") },
+  { id: "anges", name: "Béni des Anges", theme: "romantique", art: anges, cats: ["bapteme", "anniversaire"], motion: "plumes", ambiance: amb("Béni des Anges", "#f7f2e7", "#4a4030", "#8a6a2f", "#ece0c9", "cormorant", "greatvibes", "Harpe, berceuse et chœur d'enfants") },
+  { id: "aube", name: "Aube Céleste", theme: "jardin", art: aube, cats: ["bapteme"], motion: "lumiere", ambiance: amb("Aube Céleste", "#eef4fb", "#2e4a63", "#4f7196", "#dce9f7", "lora", "parisienne", "Piano aérien et nappes célestes") },
+  { id: "rose", name: "Rose & Lumière", theme: "romantique", art: rose, cats: ["bapteme", "anniversaire"], motion: "petales", ambiance: amb("Rose & Lumière", "#fbf2f0", "#5a3436", "#9a4f5b", "#f2dcd9", "cormorant", "parisienne", "Piano tendre et violoncelle") },
   { id: "fete", name: "Ballons & Confettis", theme: "moderne", art: fete, cats: ["anniversaire", "gala"], ambiance: amb("Ballons", "#fbe3da", "#4a1430", "#c2185b", "#f6cfc2", "montserrat", "pattaya", "Afrobeats festif") },
   { id: "deco", name: "Art déco Champagne", theme: "royal", art: deco, cats: ["gala", "anniversaire", "pro"], ambiance: amb("Art déco", "#0b0b0b", "#f5ecd7", "#d4af61", "#1c1a16", "montserrat", "greatvibes", "Jazz swing") },
   { id: "tech", name: "Vague Tech", theme: "corporate", art: tech, cats: ["pro"], ambiance: amb("Vague Tech", "#f6fafd", "#0c2a43", "#0b74c4", "#dceaf5", "manrope", "caveat", "Électro ambient") },
@@ -49,6 +64,18 @@ export const TEMPLATES: Template[] = [
 ];
 
 export const TEMPLATE_BY_ID: Record<string, Template> = Object.fromEntries(TEMPLATES.map((t) => [t.id, t]));
+
+/** Aperçu de la galerie : les décors de baptême montrent un prénom d'enfant, jamais des mariés. */
+export const BAPTEME_DEMO: Pick<Invitation, "type" | "title" | "hosts" | "message"> = {
+  type: "Baptême",
+  title: "Petite Grâce",
+  hosts: "Ses parents, Marc et Inès",
+  message: "Sont heureux de vous convier au baptême de leur fille.",
+};
+
+export function demoForTemplate(tpl: Template | undefined): Partial<Invitation> {
+  return tpl && tpl.cats.includes("bapteme") && !tpl.cats.includes("mariage") ? BAPTEME_DEMO : {};
+}
 
 /** Décor du modèle choisi (s'il y en a un). */
 export function templateArt(inv: Pick<Invitation, "tpl">): string | undefined {
