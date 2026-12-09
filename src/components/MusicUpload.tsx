@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { uploadMusic } from "@/lib/music-upload.functions";
 import { MUSIC_ACCEPT, musicFileError, musicFileType } from "@/lib/music-upload";
 
-export function MusicUpload({ id, ownerKey, connected, onConnect, onUploaded }: {
-  id: string | undefined; ownerKey: string; connected: boolean; onConnect: () => void; onUploaded: (url: string) => void;
+export function MusicUpload({ id, ownerKey, onUploaded }: {
+  id: string | undefined; ownerKey: string; onUploaded: (url: string) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const upload = useServerFn(uploadMusic);
@@ -32,7 +32,7 @@ export function MusicUpload({ id, ownerKey, connected, onConnect, onUploaded }: 
     finally { setBusy(false); }
   };
   return <div className="space-y-2">
-    <Button type="button" variant="outline" disabled={busy || !id || !ownerKey} onClick={() => connected ? input.current?.click() : onConnect()}>
+    <Button type="button" variant="outline" disabled={busy || !id || !ownerKey} onClick={() => input.current?.click()}>
       {busy ? <LoaderCircle className="size-4 animate-spin" /> : <Upload className="size-4" />}
       {busy ? "Import en cours…" : "Importer ma musique"}
     </Button>

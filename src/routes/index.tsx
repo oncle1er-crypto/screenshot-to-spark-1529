@@ -86,9 +86,9 @@ function Index() {
             <div className="phone-screen aspect-[9/18]">
               <img src={THEME_ART.royal} alt="Invitation Royal Gold sur téléphone" width={1024} height={1536} className="absolute inset-0 h-full w-full object-cover" />
               <div className="cover-fg absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-                <p className="text-[0.55rem] uppercase tracking-[0.5em] text-accent">Mariage</p>
+                <p className="text-[0.55rem] uppercase tracking-[0.5em] text-gold">Mariage</p>
                 <p className="mt-3 font-script text-4xl leading-tight">Awa &amp; Kouadio</p>
-                <div className="my-3 h-px w-14 bg-accent" />
+                <div className="my-3 h-px w-14 bg-gold" />
                 <p className="font-display text-sm tracking-[0.2em]">14 · 02 · 2027</p>
               </div>
             </div>
@@ -121,7 +121,7 @@ function Index() {
           <div className="mt-12 grid gap-10 md:grid-cols-3">
             {STEPS.map(([n, t, d]) => (
               <div key={n}>
-                <p className="font-display text-5xl text-gold-gradient">{n}</p>
+                <p className="font-display text-5xl text-background">{n}</p>
                 <h3 className="mt-3 text-2xl">{t}</h3>
                 <p className="mt-2 text-sm opacity-75">{d}</p>
               </div>
@@ -148,12 +148,12 @@ function Index() {
       <section id="video" className="bg-foreground py-20 text-background">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 md:grid-cols-[1.3fr_1fr]">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-primary/50 bg-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary">▶ Vidéo de faire-part</p>
-            <h2 className="mt-5 text-4xl text-background md:text-5xl">Votre faire-part en <span className="font-script text-primary">Stories et Reels</span></h2>
+            <p className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-gold/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-gold">▶ Vidéo de faire-part</p>
+            <h2 className="mt-5 text-4xl text-background md:text-5xl">Votre faire-part en <span className="font-script text-gold">Stories et Reels</span></h2>
             <p className="mt-4 text-background/70">Tout votre faire-part en une vidéo, prête pour les réseaux et à garder pour vous.</p>
             <ul className="mt-6 space-y-3 text-background/85">
               {["Full HD vertical, au bon format pour une story, un reel ou le groupe de la famille.", "Même musique, mêmes photos, mêmes mots que ce que lisent vos invités.", "Un seul clic. Aucun montage, aucune compétence vidéo.", "Modifiez l'invitation, refaites la vidéo : elle est toujours à jour.", "Se télécharge facilement sur votre appareil."].map((t) => (
-                <li key={t} className="flex gap-3"><span className="text-primary">✓</span>{t}</li>
+                <li key={t} className="flex gap-3"><span className="text-gold">✓</span>{t}</li>
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap items-center gap-5">

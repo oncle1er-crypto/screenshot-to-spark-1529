@@ -2,7 +2,7 @@ import { ELITE, ELITE_BY_ID } from "@/lib/elite";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { uploadPhoto } from "@/lib/responses.functions";
+import { registerOwner, uploadPhoto } from "@/lib/responses.functions";
 import { randomId, decodeInvitation } from "@/lib/invitation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { LivePreview } from "@/components/LivePreview";
@@ -44,9 +44,10 @@ const DRAFT_KEY = "ecf-draft";
 const field = "w-full rounded-md border bg-card px-3 py-2.5 text-sm outline-none focus:border-accent";
 
 function Creer() {
-  const { user, ready } = useAccount();
+  const { user } = useAccount();
   const navigate = useNavigate();
   const accountSave = useServerFn(saveAccountInvitation);
+  const ownerSave = useServerFn(registerOwner);
   const { theme, type, tpl, elite } = Route.useSearch();
   const tplPatch = (): Partial<Invitation> => { const t = tpl ? TEMPLATE_BY_ID[tpl] : undefined; return elite ? { elite: elite as Invitation["elite"], tpl: undefined, ambiance: undefined } : { ...(t ? { tpl: t.id, theme: t.theme, ambiance: t.ambiance, elite: undefined } : {}), ...(theme && !t ? { theme: theme as ThemeId, elite: undefined, tpl: undefined, ambiance: undefined } : {}) }; };
   const [inv, setInv] = useState<Invitation>({ ...DEMO, ...(type ? { type } : {}), theme: theme && THEMES.some((t) => t.id === theme) ? theme : DEMO.theme, ...tplPatch() });
@@ -116,21 +117,17 @@ function Creer() {
   const [shortLink, setShortLink] = useState<{ url: string; code: string; guest: string } | null>(null);
   const save = async (): Promise<boolean> => {
     if (!inv.id || !ownerKey || saving) return false;
-    if (!user) {
-      try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ inv, key: ownerKey })); } catch { /* ignore */ }
-      if (ready) void navigate({ to: "/auth", search: { next: "/creer" } });
-      return false;
-    }
     setSaving(true);
     try {
       try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ inv, key: ownerKey })); }
       catch { /* Online persistence is still available when browser storage is full. */ }
       const data = { id: inv.id, key: ownerKey, title: inv.title.slice(0, 200), code: encodeInvitation(inv) };
-      const r = await accountSave({ data });
-      if (r.ok) setPublishedCode(data.code);
-      setSaved(r.ok ? "Invitation sauvegardée ✓" : "Sauvegarde en ligne impossible. Réessayez avant de partager.");
+      // Sans compte, la clé propriétaire suffit : l'invitation reste rattachable à un compte plus tard.
+      const ok = user ? await accountSave({ data }).then(() => true).catch(() => false) : (await ownerSave({ data })).ok;
+      if (ok) setPublishedCode(data.code);
+      setSaved(ok ? "Invitation sauvegardée ✓" : "Sauvegarde en ligne impossible. Réessayez avant de partager.");
       setTimeout(() => setSaved(""), 2500);
-      return r.ok;
+      return ok;
     } catch { setSaved("Sauvegarde en ligne impossible. Réessayez avant de partager."); return false; }
     finally { setSaving(false); }
   };
@@ -187,7 +184,7 @@ function Creer() {
           <div>
             <h1 className="text-4xl">Votre invitation</h1>
             <p className="text-sm text-muted-foreground">L'aperçu se met à jour pendant que vous écrivez.</p>
-            <p role="status" className="mt-2 text-sm text-muted-foreground">{!user ? "Connectez-vous pour sauvegarder et partager : l'invitation sera rangée dans votre espace." : saving ? "Sauvegarde en cours…" : publishedCode === code ? "Version partagée à jour" : publishedCode ? "Modifications à sauvegarder pour actualiser le lien partagé" : "Brouillon sur cet appareil · sauvegardez pour partager"}</p>
+            <p role="status" className="mt-2 text-sm text-muted-foreground">{saving ? "Sauvegarde en cours…" : publishedCode === code ? "Version partagée à jour" : publishedCode ? "Modifications à sauvegarder pour actualiser le lien partagé" : "Brouillon sur cet appareil · copiez le lien pour le publier"}</p>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3" data-testid="model-summary">
@@ -288,7 +285,7 @@ function Creer() {
               Importez votre musique depuis votre appareil ou collez un lien audio ou YouTube.
             </p>
             <MusicAdvisor eventType={inv.type} />
-            <MusicUpload id={inv.id} ownerKey={ownerKey} connected={Boolean(user)} onConnect={() => { void save(); }}
+            <MusicUpload id={inv.id} ownerKey={ownerKey}
               onUploaded={(url) => setInv((v) => ({ ...v, music: { enabled: true, url, volume: v.music?.volume ?? 0.25 } }))} />
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={inv.music?.enabled ?? false}
@@ -381,7 +378,7 @@ function Creer() {
             </label>
             <div className="mt-4 flex flex-wrap gap-3">
               <Button disabled={saving} onClick={() => void share()} className="h-auto rounded-full px-6 py-2.5">
-                {!user ? "Se connecter pour partager" : saving ? "Sauvegarde…" : copied ? "Lien copié ✓" : "Copier le lien"}
+                {saving ? "Sauvegarde…" : copied ? "Lien copié ✓" : "Copier le lien"}
               </Button>
               <Button variant="outline" disabled={saving} onClick={() => void save()} className="h-auto rounded-full px-6 py-2.5">Sauvegarder</Button>
               <Link to="/invitation" search={{ d: code, n: guest || undefined }} className="rounded-full border px-6 py-2.5 text-sm">
@@ -393,6 +390,7 @@ function Creer() {
                 Lien unique à envoyer : <a href={shortLink.url} target="_blank" rel="noreferrer" className="font-medium text-primary underline" data-testid="short-link">{shortLink.url}</a>
               </p>
             )}
+            {!user && <p className="text-xs text-muted-foreground">Aucun compte requis. Conservez le lien de suivi et la clé de votre invitation sur cet appareil ; vous pourrez créer un compte plus tard pour les retrouver.</p>}
           </EditorPanel>
           {inv.id && ownerKey && (
             <section className="rounded-xl border bg-card p-5">
